@@ -112,18 +112,20 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         if weights is not None:
             weights = torch.tensor(weights)
 
+        # Callbacks are small extras skorch runs during training
         callbacks = []
         if self.verbose:
             callbacks.append(('progress', EpochProgressBar(self.max_epochs)))
-        callbacks += [
-            # learning rate rises linearly during warmup, then falls linearly to 0
-            ('lr_schedule', LRScheduler(
-                get_linear_schedule_with_warmup, step_every='batch',
-                num_warmup_steps=int(self.warmup_ratio * total_steps),
-                num_training_steps=total_steps)),
-            ('clip', GradientNormClipping(self.grad_clip)),
-            ('early_stopping', EarlyStopping(patience=self.patience, load_best=True)),
-        ]
+        # Learning rate rises linearly during warmup, then falls linearly to 0
+        learning_rate_schedule = LRScheduler(
+            get_linear_schedule_with_warmup, step_every='batch',
+            num_warmup_steps=int(self.warmup_ratio * total_steps),
+            num_training_steps=total_steps)
+        callbacks.append(('lr_schedule', learning_rate_schedule))
+        # Gradient clipping stops one bad batch from making a huge update
+        callbacks.append(('clip', GradientNormClipping(self.grad_clip)))
+        # Stop when the validation loss gets worse, and keep the best epoch
+        callbacks.append(('early_stopping', EarlyStopping(patience=self.patience, load_best=True)))
         self.net_ = NeuralNetClassifier(
             TransformerModule,
             module__model_name=self.model_name,
@@ -165,14 +167,19 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         return self
 
     def predict_proba(self, X):
+        """Returns one probability per genre for every song."""
         check_is_fitted(self, 'net_')
         return self.net_.predict_proba(self._encode(X))
 
     def predict(self, X):
+        """Returns the genre with the highest probability for every song."""
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
 
 class NeuralNetworkModel:
+    """Gives the neural network the same build_features / build_classifier methods
+    as the classical models, so ClassificationModel can use any of them."""
+
     def __init__(self, **parameters):
         self.parameters = parameters
         NeuralNetworkClassifier(**parameters)  # fail fast on unknown names

@@ -68,7 +68,7 @@ def compare(baseline='roberta', data_dir=RUN['data_dir'], sample_size=None):
                                      random_state=RUN['random_state'])
     print(f'Base fit: {len(fit):,}; score combiner fit: {len(blend):,}', flush=True)
 
-    preprocessing = PreprocessingPipeline(**{**PREPROCESSING, 'input_fields': 'lyrics',
+    preprocessing = PreprocessingPipeline(**{**PREPROCESSING,
                                              'remove_section_headers': True})
     text_column = preprocessing.output_column
     fit_text = preprocessing.fit_transform(fit[['lyrics']])[text_column]
