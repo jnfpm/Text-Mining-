@@ -1,3 +1,5 @@
+# Settings for every model and run - change values here instead of in the code
+
 MODEL = 'tfidf'
 
 PREPROCESSING = {
@@ -14,7 +16,6 @@ PREPROCESSING = {
     'lowercase': True,
     'strip_punctuation': False,
     'preserve_lines': True,
-    'input_fields': 'lyrics',   # 'lyrics' | 'lyrics_artist' | 'lyrics_artist_year' | 'all'
     'n_jobs': -1,               # clean lyrics in parallel on all CPU cores
 }
 
@@ -59,15 +60,17 @@ NEURAL_SEARCH = {
     'output_path': 'data/submission_neural.csv',
 }
 
-_PREPROCESSING_SPACE = {
-    'preprocessing__input_fields': ['lyrics', 'lyrics_artist', 'lyrics_artist_year', 'all'],
+# Cleaning options the search can try (only the lyrics are used, never artist or year)
+PREPROCESSING_SPACE = {
     'preprocessing__remove_section_headers': [False, True],
     'preprocessing__remove_repeated_lines': [False, True],
     'preprocessing__lowercase': [False, True],
     'preprocessing__strip_punctuation': [False, True],
     'remove_duplicates': [False, True],
 }
-_TRAINING_SPACE = {
+
+# Training options the search can try
+TRAINING_SPACE = {
     'classifier__truncation': ['head', 'head_tail'],
     'classifier__pooling': ['cls', 'mean'],
     'classifier__dropout': [0.1, 0.2, 0.3],
@@ -78,15 +81,22 @@ _TRAINING_SPACE = {
     'classifier__class_weight': [None, 'sqrt', 'balanced'],
     'classifier__label_smoothing': [0.0, 0.1],
 }
-# roberta-base only at 256 tokens: at 512 it is ~4x slower than the distilled models.
-NEURAL_SEARCH_SPACE = [
-    {**_PREPROCESSING_SPACE, **_TRAINING_SPACE,
-     'classifier__model_name': ['distilroberta-base', 'distilbert-base-uncased'],
-     'classifier__max_length': [256, 384, 512]},
-    {**_PREPROCESSING_SPACE, **_TRAINING_SPACE,
-     'classifier__model_name': ['roberta-base'],
-     'classifier__max_length': [256]},
-]
+
+# Smaller (distilled) models can read up to 512 tokens
+DISTILLED_MODELS_SPACE = {}
+DISTILLED_MODELS_SPACE.update(PREPROCESSING_SPACE)
+DISTILLED_MODELS_SPACE.update(TRAINING_SPACE)
+DISTILLED_MODELS_SPACE['classifier__model_name'] = ['distilroberta-base', 'distilbert-base-uncased']
+DISTILLED_MODELS_SPACE['classifier__max_length'] = [256, 384, 512]
+
+# roberta-base only at 256 tokens: at 512 it is about 4x slower than the distilled models
+ROBERTA_BASE_SPACE = {}
+ROBERTA_BASE_SPACE.update(PREPROCESSING_SPACE)
+ROBERTA_BASE_SPACE.update(TRAINING_SPACE)
+ROBERTA_BASE_SPACE['classifier__model_name'] = ['roberta-base']
+ROBERTA_BASE_SPACE['classifier__max_length'] = [256]
+
+NEURAL_SEARCH_SPACE = [DISTILLED_MODELS_SPACE, ROBERTA_BASE_SPACE]
 
 RUN = {
     'data_dir': 'data',

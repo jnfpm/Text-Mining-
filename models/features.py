@@ -25,17 +25,26 @@ class TextModel:
         self.sublinear_tf = sublinear_tf
 
     def build_features(self):
-        options = dict(ngram_range=self.ngram_range, min_df=self.min_df, max_df=self.max_df,
-                       max_features=self.max_features, stop_words=self.stop_words,
-                       lowercase=False, token_pattern=TOKEN_PATTERN)
+        """Returns the vectorizer that turns each song into a row of word scores."""
+        # lowercase=False: the preprocessing step already decides about lower case
         if self.representation == 'tfidf':
-            return TfidfVectorizer(**options, sublinear_tf=self.sublinear_tf, dtype=np.float32)
+            # TF-IDF: words that appear in every song (like "the") get a low score
+            return TfidfVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
+                                   max_df=self.max_df, max_features=self.max_features,
+                                   stop_words=self.stop_words, lowercase=False,
+                                   token_pattern=TOKEN_PATTERN,
+                                   sublinear_tf=self.sublinear_tf, dtype=np.float32)
         if self.representation == 'count':
-            return CountVectorizer(**options)
+            # Plain word counts (what Multinomial Naive Bayes expects)
+            return CountVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
+                                   max_df=self.max_df, max_features=self.max_features,
+                                   stop_words=self.stop_words, lowercase=False,
+                                   token_pattern=TOKEN_PATTERN)
         raise ValueError("representation must be 'tfidf' or 'count' (word2vec only for tfidf model).")
 
 
 def tokenize_corpus(texts):
+    """Splits every song into a list of words."""
     return [tokenize_text(text) for text in texts]
 
 
@@ -52,6 +61,7 @@ class MeanWord2Vec(TransformerMixin, BaseEstimator):
     def fit(self, X, y=None):
         from gensim.models import Word2Vec  # optional dependency
 
+        # Word2Vec learns one vector of numbers per word from the training lyrics
         sentences = [list(tokens) for tokens in X]
         self.model_ = Word2Vec(vector_size=self.vector_size, window=self.window,
                                min_count=self.min_count, workers=1, seed=self.random_state)
@@ -65,14 +75,17 @@ class MeanWord2Vec(TransformerMixin, BaseEstimator):
         check_is_fitted(self, 'model_')
         sentences = list(X)
         vectors = np.zeros((len(sentences), self.vector_size), dtype=np.float32)
+        # A song becomes the average of the vectors of its words.
+        # Words never seen in training are skipped; a song with none stays all zeros.
         for index, tokens in enumerate(sentences):
-            known = [token for token in tokens if token in self.model_.wv]
-            if known:
-                vectors[index] = self.model_.wv[known].mean(axis=0)
+            known_words = [token for token in tokens if token in self.model_.wv]
+            if len(known_words) > 0:
+                vectors[index] = self.model_.wv[known_words].mean(axis=0)
         return vectors
 
 
 def build_word2vec_features(vector_size, window, min_count, epochs, random_state):
+    """Returns the steps: split into words -> average Word2Vec vector -> scale."""
     return Pipeline([
         ('tokens', FunctionTransformer(tokenize_corpus, validate=False)),
         ('embeddings', MeanWord2Vec(vector_size, window, min_count, epochs, random_state)),

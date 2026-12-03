@@ -26,3 +26,4 @@ data/predictions*.csv
 
 # Project virtualenv (CUDA PyTorch)
 .venv/
+data/cache/

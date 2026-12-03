@@ -1,0 +1,19 @@
+[
+  {"name": "smoke_test", "hours": 0.1,
+   "parameters": {"model_name": "distilroberta-base", "max_length": 64, "max_epochs": 1, "batch_size": 32}},
+  {"name": "roberta_large_256", "hours": 3.0,
+   "parameters": {"model_name": "roberta-large", "max_length": 256, "truncation": "head_tail",
+                  "pooling": "cls", "dropout": 0.1, "learning_rate": 1e-5, "weight_decay": 0.01,
+                  "warmup_ratio": 0.06, "batch_size": 16, "max_epochs": 3, "patience": 1,
+                  "class_weight": "sqrt", "label_smoothing": 0.1}},
+  {"name": "roberta_base_512", "hours": 2.2,
+   "parameters": {"model_name": "roberta-base", "max_length": 512, "truncation": "head_tail",
+                  "pooling": "cls", "dropout": 0.1, "learning_rate": 2e-5, "weight_decay": 0.01,
+                  "warmup_ratio": 0.06, "batch_size": 16, "max_epochs": 3, "patience": 1,
+                  "class_weight": "sqrt", "label_smoothing": 0.1}},
+  {"name": "distilroberta_512_balanced", "hours": 1.2,
+   "parameters": {"model_name": "distilroberta-base", "max_length": 512, "truncation": "head_tail",
+                  "pooling": "mean", "dropout": 0.1, "learning_rate": 4e-5, "weight_decay": 0.01,
+                  "warmup_ratio": 0.06, "batch_size": 16, "max_epochs": 3, "patience": 1,
+                  "class_weight": "balanced", "label_smoothing": 0.1}}
+]
