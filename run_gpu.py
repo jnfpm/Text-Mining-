@@ -2,9 +2,8 @@
 
     .venv\\Scripts\\python.exe run_gpu.py
 
-Runs sklearn's HalvingRandomSearchCV over preprocessing + transformer settings
-(config.NEURAL_SEARCH / NEURAL_SEARCH_SPACE), refits the winner on the full
-training set and writes data/submission_neural.csv. Extra arguments are passed
+Runs the Optuna Hyperband search over cleaning + RoBERTa settings
+(config.SEARCH_SPACES['roberta']) and saves the results in reports/search/. Extra arguments are passed
 through, e.g. `--sample-size 3000` for a quick test.
 """
 import os
@@ -35,4 +34,4 @@ if __name__ == '__main__':
                  '(PyTorch CUDA build), not the system Python.')
     print(f'CUDA OK: {torch.cuda.get_device_name(0)} | torch {torch.__version__} '
           f'(CUDA {torch.version.cuda})', flush=True)
-    main(['--model', 'neural_network', '--halving-search', *sys.argv[1:]])
+    main(['--model', 'roberta', '--search', 'hyperband', *sys.argv[1:]])

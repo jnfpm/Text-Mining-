@@ -38,18 +38,34 @@ def truncate_ids(ids, budget, mode):
     return ids[:head_size] + ids[-tail_size:]
 
 
+def split_into_pieces(ids, budget, max_pieces):
+    """Splits a song's token ids into pieces of `budget` tokens (at most max_pieces pieces).
+
+    Used with truncation='chunks' so RoBERTa reads the whole song, not only the start.
+    """
+    pieces = []
+    for start in range(0, len(ids), budget):
+        pieces.append(ids[start:start + budget])
+        if len(pieces) == max_pieces:
+            break
+    if len(pieces) == 0:
+        pieces.append([])     # empty lyrics still get one (empty) piece
+    return pieces
+
+
 class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
     """sklearn-compatible wrapper: tokenizer + skorch NeuralNetClassifier."""
 
     def __init__(self, model_name='distilroberta-base', max_length=256,
-                 truncation='head_tail', pooling='cls', dropout=0.1,
+                 truncation='head_tail', max_pieces=4, pooling='cls', dropout=0.1,
                  learning_rate=3e-5, weight_decay=0.01, warmup_ratio=0.06,
                  batch_size=32, max_epochs=4, patience=1, valid_fraction=0.1,
                  class_weight='sqrt', label_smoothing=0.0, grad_clip=1.0,
                  bf16=True, device='cuda', random_state=39, verbose=1):
         self.model_name = model_name
         self.max_length = max_length
-        self.truncation = truncation
+        self.truncation = truncation    # 'head', 'head_tail' or 'chunks' (whole song in pieces)
+        self.max_pieces = max_pieces    # only for 'chunks': at most this many pieces per song
         self.pooling = pooling
         self.dropout = dropout
         self.learning_rate = learning_rate
@@ -68,20 +84,38 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         self.verbose = verbose
 
     def _encode(self, texts):
-        """Token ids padded to max_length, with the model's start/end tokens around them."""
+        """Token ids padded to max_length, with the model's start/end tokens around them.
+
+        Returns the encoded rows and, for every row, the number of the song it came from
+        (with truncation='chunks' one song gives several rows).
+        """
         ids = self.tokenizer_([str(text) for text in texts], add_special_tokens=False,
-                              verbose=False)['input_ids']  # no too-long warnings: we truncate below
+                              verbose=False)['input_ids']  # no too-long warnings: we cut them below
         # Tokenizing an empty string gives just the model's start and end tokens,
         # e.g. [<s>, </s>] for RoBERTa or [CLS, SEP] for BERT.
         start_token, end_token = self.tokenizer_('')['input_ids']
         budget = self.max_length - 2
-        input_ids = np.full((len(ids), self.max_length), self.tokenizer_.pad_token_id, dtype=np.int64)
-        attention_mask = np.zeros((len(ids), self.max_length), dtype=np.int64)  # 1 = real token, 0 = padding
-        for row, song_ids in enumerate(ids):
-            sequence = [start_token] + truncate_ids(song_ids, budget, self.truncation) + [end_token]
+
+        # Decide which token pieces each song becomes
+        sequences = []
+        song_of_row = []
+        for song_number, song_ids in enumerate(ids):
+            if self.truncation == 'chunks':
+                pieces = split_into_pieces(song_ids, budget, self.max_pieces)
+            else:
+                pieces = [truncate_ids(song_ids, budget, self.truncation)]
+            for piece in pieces:
+                sequences.append([start_token] + piece + [end_token])
+                song_of_row.append(song_number)
+
+        input_ids = np.full((len(sequences), self.max_length), self.tokenizer_.pad_token_id,
+                            dtype=np.int64)
+        attention_mask = np.zeros((len(sequences), self.max_length), dtype=np.int64)  # 1 = real token
+        for row, sequence in enumerate(sequences):
             input_ids[row, :len(sequence)] = sequence
             attention_mask[row, :len(sequence)] = 1
-        return {'input_ids': input_ids, 'attention_mask': attention_mask}
+        encoded = {'input_ids': input_ids, 'attention_mask': attention_mask}
+        return encoded, np.array(song_of_row)
 
     def fit(self, X, y):
         import torch
@@ -103,8 +137,14 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
 
         self.label_encoder_ = LabelEncoder().fit(y)
         self.classes_ = self.label_encoder_.classes_
-        encoded = self.label_encoder_.transform(y).astype(np.int64)
+        genre_numbers = self.label_encoder_.transform(y).astype(np.int64)
         self.tokenizer_ = AutoTokenizer.from_pretrained(self.model_name)
+
+        # Each row (a song, or a piece of a song) gets its song's genre
+        # shortcut: with 'chunks', pieces of one song can fall on both sides of skorch's
+        # early-stopping split; only early stopping is affected, not our validation scores
+        inputs, song_of_row = self._encode(X)
+        encoded = genre_numbers[song_of_row]
 
         train_rows = len(encoded) * (1 - self.valid_fraction)
         total_steps = self.max_epochs * math.ceil(train_rows / self.batch_size)
@@ -153,7 +193,7 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         if self.verbose:
             print(f'[neural] {self.model_name} | {len(encoded):,} rows | max_length={self.max_length} '
                   f'| up to {self.max_epochs} epochs | device={self.device}', flush=True)
-        self.net_.fit(self._encode(X), encoded)
+        self.net_.fit(inputs, encoded)
         # Keep the per-epoch losses for the report.
         self.history_ = []
         for epoch in self.net_.history:
@@ -169,7 +209,17 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
     def predict_proba(self, X):
         """Returns one probability per genre for every song."""
         check_is_fitted(self, 'net_')
-        return self.net_.predict_proba(self._encode(X))
+        inputs, song_of_row = self._encode(X)
+        row_probabilities = self.net_.predict_proba(inputs)
+
+        # Average the probabilities of all the pieces of the same song
+        number_of_songs = song_of_row.max() + 1
+        song_probabilities = np.zeros((number_of_songs, row_probabilities.shape[1]))
+        pieces_per_song = np.zeros(number_of_songs)
+        for row, song_number in enumerate(song_of_row):
+            song_probabilities[song_number] += row_probabilities[row]
+            pieces_per_song[song_number] += 1
+        return song_probabilities / pieces_per_song[:, None]
 
     def predict(self, X):
         """Returns the genre with the highest probability for every song."""
@@ -189,9 +239,3 @@ class NeuralNetworkModel:
 
     def build_classifier(self):
         return NeuralNetworkClassifier(**self.parameters)
-
-    def parameter_grid(self):
-        return {
-            'classifier__learning_rate': [2e-5, 4e-5],
-            'classifier__max_length': [256, 512],
-        }

@@ -54,7 +54,7 @@ def lyric_features(texts):
 
 
 def compare(baseline='roberta', data_dir=RUN['data_dir'], sample_size=None):
-    model_name = 'neural_network' if baseline == 'roberta' else 'tfidf'
+    model_name = 'roberta' if baseline == 'roberta' else 'tfidf'
     parameters = MODEL_PARAMETERS[model_name].copy()
     if baseline == 'roberta':
         parameters['model_name'] = 'roberta-base'

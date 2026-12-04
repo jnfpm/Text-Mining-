@@ -35,10 +35,3 @@ class TfidfModel(TextModel):
     def build_classifier(self):
         return LinearSVC(C=self.C, class_weight=self.class_weight, max_iter=self.max_iter,
                          dual=self.dual, random_state=self.random_state)
-
-    def parameter_grid(self):
-        """Settings tried by the grid search."""
-        grid = {'classifier__C': [0.5, 1.0, 2.0]}
-        if self.representation != 'word2vec':
-            grid['features__ngram_range'] = [(1, 1), (1, 2)]
-        return grid

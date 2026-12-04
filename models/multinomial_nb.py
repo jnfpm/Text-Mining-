@@ -19,10 +19,3 @@ class MultinomialNaiveBayesModel(TextModel):
 
     def build_classifier(self):
         return MultinomialNB(alpha=self.alpha, fit_prior=self.fit_prior)
-
-    def parameter_grid(self):
-        """Settings tried by the grid search."""
-        return {
-            'features__ngram_range': [(1, 1), (1, 2)],
-            'classifier__alpha': [0.1, 0.5, 1.0],
-        }
