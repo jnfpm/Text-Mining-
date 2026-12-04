@@ -1,0 +1,52 @@
+{
+  "name": "distilbert_512",
+  "parameters": {
+    "model_name": "distilbert-base-uncased",
+    "max_length": 512,
+    "truncation": "head_tail",
+    "pooling": "cls",
+    "dropout": 0.1,
+    "learning_rate": 4e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "batch_size": 16,
+    "max_epochs": 2,
+    "patience": 1,
+    "class_weight": "sqrt",
+    "label_smoothing": 0.1
+  },
+  "metrics": {
+    "accuracy": 0.6901789352795169,
+    "f1_macro": 0.609574462443302,
+    "f1_weighted": 0.6930310048701094,
+    "balanced_accuracy": 0.6039320643247988
+  },
+  "f1_per_genre": {
+    "country": 0.42481456507080245,
+    "misc": 0.7892107892107892,
+    "pop": 0.682031427920747,
+    "rap": 0.8822155921650019,
+    "rb": 0.35108024691358025,
+    "rock": 0.5280941533788914
+  },
+  "training_songs": 107831,
+  "validation_songs": 26993,
+  "hours": 0.5,
+  "finished_at": "2026-12-04 03:55",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.335146489866339,
+      "valid_loss": 1.290606352624978,
+      "valid_acc": 0.6723850148367952,
+      "dur": 794.825602054596
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.194838176013447,
+      "valid_loss": 1.2683884876418186,
+      "valid_acc": 0.6810089020771514,
+      "dur": 794.7995367050171
+    }
+  ]
+}
