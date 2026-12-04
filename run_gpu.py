@@ -31,11 +31,11 @@ from classification_model import main
 
 # Hyperband and TPE always get the same time, so they can be compared
 PLANS = {
-    # About 3 h 20 min: only the MLP, because one RoBERTa trial takes 1-1.5 h.
-    # 2.5 h of searching + up to ~50 min for the last trials to finish.
+    # About 3 h 10 min: only the MLP, because one RoBERTa trial takes 1-1.5 h.
+    # 2 h 24 min of searching + up to ~45 min for the last trials to finish.
     'afternoon': [
-        ('neural_network', 'hyperband', 1.25),
-        ('neural_network', 'tpe', 1.25),
+        ('neural_network', 'hyperband', 1.2),
+        ('neural_network', 'tpe', 1.2),
     ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
