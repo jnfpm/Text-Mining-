@@ -5,8 +5,12 @@
 
 from concurrent.futures import ProcessPoolExecutor
 
+import numpy as np
 import pandas as pd
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.preprocessing import StandardScaler
 
 from tools.lyric_cleaning import (
     clean_brackets,
@@ -16,9 +20,41 @@ from tools.lyric_cleaning import (
     tokenize_text,
 )
 from tools.text_quality import normalize_lyrics
+from lyric_features import (
+    GenreWordShares,
+    RobertaEmbedding,
+    SongStatistics,
+    TfidfEmbedding,
+    Word2VecEmbedding,
+)
 
 # Below this many songs it is faster to clean on one core than to start processes
 MIN_SONGS_FOR_PARALLEL = 2000
+
+ENGLISH_STOPWORDS = set(stopwords.words('english'))   # "the", "and", "is", ...
+STEMMER = PorterStemmer()          # "loving" -> "love", "happily" -> "happili"
+LEMMATIZER = WordNetLemmatizer()   # "loving" -> "love", "was" -> "be" (real dictionary words)
+
+
+def change_words(text, remove_stopwords, word_form):
+    """Removes stopwords and/or stems or lemmatizes every word, keeping the lines.
+
+    word_form: 'none', 'stem' or 'lemma'.
+    """
+    new_lines = []
+    for line in text.split('\n'):
+        new_words = []
+        for word in tokenize_text(line):
+            if remove_stopwords and word.lower() in ENGLISH_STOPWORDS:
+                continue
+            if word_form == 'stem':
+                word = STEMMER.stem(word)
+            elif word_form == 'lemma':
+                # try the word as a noun first, then as a verb
+                word = LEMMATIZER.lemmatize(LEMMATIZER.lemmatize(word, 'n'), 'v')
+            new_words.append(word)
+        new_lines.append(' '.join(new_words))
+    return '\n'.join(new_lines)
 
 
 def flatten_lines(text):
@@ -44,6 +80,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                  remove_bracket_symbols=False, remove_sung_brackets=False,
                  remove_unbracketed_headers=True, remove_repeated_lines=False,
                  lowercase=True, strip_punctuation=False, preserve_lines=True,
+                 remove_stopwords=False, word_form='none',
                  n_jobs=1, text_column='lyrics', output_column='lyrics_processed'):
         self.normalize_unicode = normalize_unicode
         self.repair_mixed_script = repair_mixed_script
@@ -58,6 +95,8 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         self.lowercase = lowercase
         self.strip_punctuation = strip_punctuation
         self.preserve_lines = preserve_lines
+        self.remove_stopwords = remove_stopwords
+        self.word_form = word_form
         self.n_jobs = n_jobs
         self.text_column = text_column
         self.output_column = output_column
@@ -107,6 +146,8 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
             text = remove_punctuation(text)
         if self.lowercase:
             text = text.lower()
+        if self.remove_stopwords or self.word_form != 'none':
+            text = change_words(text, self.remove_stopwords, self.word_form)
         if not self.preserve_lines:
             text = flatten_lines(text)
         return text
@@ -163,3 +204,50 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         frame = self.transform(X)
         frame['tokens'] = frame[self.output_column].map(tokenize_text)
         return frame
+
+
+class LyricsFeatures(TransformerMixin, BaseEstimator):
+    """Turns the cleaned lyrics into one table of numbers for the neural network.
+
+    embedding: 'tfidf', 'word2vec' or 'roberta' (how the words become numbers)
+    add_statistics: also add the song statistics (word count, swear rate, emotions, ...)
+    add_genre_words: also add the share of typical words of each genre
+    All columns are scaled (mean 0, standard deviation 1) so no column dominates.
+    """
+
+    def __init__(self, embedding='tfidf', add_statistics=True, add_genre_words=True):
+        self.embedding = embedding
+        self.add_statistics = add_statistics
+        self.add_genre_words = add_genre_words
+
+    def make_parts(self):
+        """Returns the list of feature makers that are switched on."""
+        if self.embedding == 'tfidf':
+            parts = [TfidfEmbedding()]
+        elif self.embedding == 'word2vec':
+            parts = [Word2VecEmbedding()]
+        elif self.embedding == 'roberta':
+            parts = [RobertaEmbedding()]
+        else:
+            raise ValueError("embedding must be 'tfidf', 'word2vec' or 'roberta'.")
+        if self.add_statistics:
+            parts.append(SongStatistics())
+        if self.add_genre_words:
+            parts.append(GenreWordShares())
+        return parts
+
+    def fit(self, X, y=None):
+        texts = list(X)
+        self.parts_ = self.make_parts()
+        columns = []
+        for part in self.parts_:
+            columns.append(part.fit(texts, y).transform(texts))
+        self.scaler_ = StandardScaler().fit(np.hstack(columns))
+        return self
+
+    def transform(self, X):
+        texts = list(X)
+        columns = []
+        for part in self.parts_:
+            columns.append(part.transform(texts))
+        return self.scaler_.transform(np.hstack(columns)).astype(np.float32)

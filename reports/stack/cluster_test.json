@@ -1,0 +1,233 @@
+{
+  "seed": 39,
+  "pca_size": 50,
+  "results": [
+    {
+      "algorithm": "kmeans",
+      "settings": {
+        "n_clusters": 20
+      },
+      "number_of_clusters": 20,
+      "noise_share": 0.0,
+      "normalized_mutual_information": 0.16806285301297305,
+      "adjusted_rand_index": 0.08161779089921305,
+      "voter_metrics": {
+        "accuracy": 0.6114548216204201,
+        "f1_macro": 0.34212404369127264,
+        "f1_weighted": 0.5427948821691267,
+        "balanced_accuracy": 0.3436385611409347,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.4695767195767196,
+          "pop": 0.6658870224679283,
+          "rap": 0.7739449541284403,
+          "rb": 0.0,
+          "rock": 0.14333556597454788
+        }
+      },
+      "seconds": 7.7
+    },
+    {
+      "algorithm": "kmeans",
+      "settings": {
+        "n_clusters": 50
+      },
+      "number_of_clusters": 50,
+      "noise_share": 0.0,
+      "normalized_mutual_information": 0.1586254959958318,
+      "adjusted_rand_index": 0.037723686241101805,
+      "voter_metrics": {
+        "accuracy": 0.6288296965880042,
+        "f1_macro": 0.3584134284753964,
+        "f1_weighted": 0.5586855150465478,
+        "balanced_accuracy": 0.36727676967531014,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.5289895085588073,
+          "pop": 0.6816468847955482,
+          "rap": 0.8010742614452564,
+          "rb": 0.0,
+          "rock": 0.13876991605276684
+        }
+      },
+      "seconds": 9.1
+    },
+    {
+      "algorithm": "kmeans",
+      "settings": {
+        "n_clusters": 100
+      },
+      "number_of_clusters": 100,
+      "noise_share": 0.0,
+      "normalized_mutual_information": 0.15258101011688857,
+      "adjusted_rand_index": 0.02109703767752034,
+      "voter_metrics": {
+        "accuracy": 0.6370910976919942,
+        "f1_macro": 0.3801454535500955,
+        "f1_weighted": 0.570862127456341,
+        "balanced_accuracy": 0.38966638374625956,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.6209048361934477,
+          "pop": 0.6841571976550626,
+          "rap": 0.8066613991369355,
+          "rb": 0.0,
+          "rock": 0.16914928831512743
+        }
+      },
+      "seconds": 13.3
+    },
+    {
+      "algorithm": "dbscan",
+      "settings": {
+        "eps": 1.3153814673423767,
+        "min_samples": 10
+      },
+      "number_of_clusters": 3,
+      "noise_share": 0.16575,
+      "normalized_mutual_information": 0.02140458363499143,
+      "adjusted_rand_index": 0.008263831145219743,
+      "voter_metrics": {
+        "accuracy": 0.41410736116771013,
+        "f1_macro": 0.09955200381211093,
+        "f1_weighted": 0.245089033237398,
+        "balanced_accuracy": 0.16744087935686022,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.0,
+          "pop": 0.5847366347037961,
+          "rap": 0.012575388168869498,
+          "rb": 0.0,
+          "rock": 0.0
+        }
+      },
+      "seconds": 1.8
+    },
+    {
+      "algorithm": "dbscan",
+      "settings": {
+        "eps": 1.7099959075450897,
+        "min_samples": 10
+      },
+      "number_of_clusters": 1,
+      "noise_share": 0.0166,
+      "normalized_mutual_information": 0.00715252410457473,
+      "adjusted_rand_index": 0.003335534924399433,
+      "voter_metrics": {
+        "accuracy": 0.4129959619160523,
+        "f1_macro": 0.09742796465745523,
+        "f1_weighted": 0.24142413588737321,
+        "balanced_accuracy": 0.16666666666666666,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.0,
+          "pop": 0.5845677879447314,
+          "rap": 0.0,
+          "rb": 0.0,
+          "rock": 0.0
+        }
+      },
+      "seconds": 2.2
+    },
+    {
+      "algorithm": "hdbscan",
+      "settings": {
+        "min_cluster_size": 25
+      },
+      "number_of_clusters": 2,
+      "noise_share": 0.3489,
+      "normalized_mutual_information": 0.06616664459682096,
+      "adjusted_rand_index": 0.0336619923808739,
+      "voter_metrics": {
+        "accuracy": 0.3643907679768829,
+        "f1_macro": 0.1694568574744838,
+        "f1_weighted": 0.2745441501831721,
+        "balanced_accuracy": 0.2140938412967235,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.22362204724409449,
+          "pop": 0.3025428447689167,
+          "rap": 0.49057625283389167,
+          "rb": 0.0,
+          "rock": 0.0
+        }
+      },
+      "seconds": 17.3
+    },
+    {
+      "algorithm": "hdbscan",
+      "settings": {
+        "min_cluster_size": 100
+      },
+      "number_of_clusters": 0,
+      "noise_share": 1.0,
+      "normalized_mutual_information": 0.0,
+      "adjusted_rand_index": 0.0,
+      "voter_metrics": {
+        "accuracy": 0.4129959619160523,
+        "f1_macro": 0.09742796465745523,
+        "f1_weighted": 0.24142413588737321,
+        "balanced_accuracy": 0.16666666666666666,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.0,
+          "pop": 0.5845677879447314,
+          "rap": 0.0,
+          "rb": 0.0,
+          "rock": 0.0
+        }
+      },
+      "seconds": 17.8
+    },
+    {
+      "algorithm": "optics",
+      "settings": {
+        "min_samples": 20
+      },
+      "number_of_clusters": 1,
+      "noise_share": 0.0,
+      "normalized_mutual_information": 0.0,
+      "adjusted_rand_index": 0.0,
+      "voter_metrics": {
+        "accuracy": 0.4129959619160523,
+        "f1_macro": 0.09742796465745523,
+        "f1_weighted": 0.24142413588737321,
+        "balanced_accuracy": 0.16666666666666666,
+        "f1_per_genre": {
+          "country": 0.0,
+          "misc": 0.0,
+          "pop": 0.5845677879447314,
+          "rap": 0.0,
+          "rb": 0.0,
+          "rock": 0.0
+        }
+      },
+      "seconds": 60.7
+    }
+  ],
+  "winner": {
+    "algorithm": "kmeans",
+    "settings": {
+      "n_clusters": 100
+    },
+    "number_of_clusters": 100,
+    "noise_share": 0.0,
+    "normalized_mutual_information": 0.15258101011688857,
+    "adjusted_rand_index": 0.02109703767752034,
+    "voter_metrics": {
+      "accuracy": 0.6370910976919942,
+      "f1_macro": 0.3801454535500955,
+      "f1_weighted": 0.570862127456341,
+      "balanced_accuracy": 0.38966638374625956,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.6209048361934477,
+        "pop": 0.6841571976550626,
+        "rap": 0.8066613991369355,
+        "rb": 0.0,
+        "rock": 0.16914928831512743
+      }
+    },
+    "seconds": 13.3
+  }
+}

@@ -21,10 +21,3 @@ class ComplementNaiveBayesModel(TextModel):
 
     def build_classifier(self):
         return ComplementNB(alpha=self.alpha, fit_prior=self.fit_prior, norm=self.norm)
-
-    def parameter_grid(self):
-        """Settings tried by the grid search."""
-        return {
-            'features__ngram_range': [(1, 1), (1, 2)],
-            'classifier__alpha': [0.1, 0.5, 1.0],
-        }
