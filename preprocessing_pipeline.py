@@ -1,7 +1,12 @@
-# Preprocessing pipeline - cleans the song lyrics before a model sees them
+# Preprocessing pipeline - cleans the song lyrics and adds numbers about each song
 #
 # Only the lyrics are used: the artist, year, title and features columns are
 # never given to the models, so they have to guess the genre from the words.
+#
+# Output: the input table plus
+#   lyrics_processed - the cleaned lyrics
+#   number_...       - song statistics, one switch per group (number_length, number_emotions, ...)
+# Every model can use the number columns or not: the search decides with the number_ options.
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -23,13 +28,14 @@ from tools.text_quality import normalize_lyrics
 from lyric_features import (
     GenreWordShares,
     RobertaEmbedding,
-    SongStatistics,
     TfidfEmbedding,
     Word2VecEmbedding,
+    song_numbers,
 )
 
 # Below this many songs it is faster to clean on one core than to start processes
 MIN_SONGS_FOR_PARALLEL = 2000
+NUMBER_PREFIX = 'number_'     # every number column starts with this, so models can find them
 
 ENGLISH_STOPWORDS = set(stopwords.words('english'))   # "the", "and", "is", ...
 STEMMER = PorterStemmer()          # "loving" -> "love", "happily" -> "happili"
@@ -67,11 +73,23 @@ def select_processed_text(frame, column='lyrics_processed'):
     return frame[column]
 
 
-class PreprocessingPipeline(TransformerMixin, BaseEstimator):
-    """Cleans the lyrics column and adds the result as a new column.
+def select_model_columns(frame, text_column='lyrics_processed'):
+    """Keeps only what a model may see: the cleaned lyrics and the number columns.
 
-    Each option switches one cleaning step on or off, so the grid search
-    can try different combinations.
+    This also makes sure columns like artist or year never reach a model.
+    """
+    columns = [text_column]
+    for column in frame.columns:
+        if column.startswith(NUMBER_PREFIX):
+            columns.append(column)
+    return frame[columns]
+
+
+class PreprocessingPipeline(TransformerMixin, BaseEstimator):
+    """Cleans the lyrics column and adds the result (and the song numbers) as new columns.
+
+    Each option switches one cleaning step or one group of numbers on or off,
+    so the search can try different combinations.
     """
 
     def __init__(self, normalize_unicode=True, repair_mixed_script=False,
@@ -81,6 +99,9 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                  remove_unbracketed_headers=True, remove_repeated_lines=False,
                  lowercase=True, strip_punctuation=False, preserve_lines=True,
                  remove_stopwords=False, word_form='none',
+                 number_length=False, number_richness=False, number_repetition=False,
+                 number_swearing=False, number_pronouns=False, number_sentiment=False,
+                 number_emotions=False, number_genre_words=False,
                  n_jobs=1, text_column='lyrics', output_column='lyrics_processed'):
         self.normalize_unicode = normalize_unicode
         self.repair_mixed_script = repair_mixed_script
@@ -97,6 +118,14 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         self.preserve_lines = preserve_lines
         self.remove_stopwords = remove_stopwords
         self.word_form = word_form
+        self.number_length = number_length            # word count, words per line
+        self.number_richness = number_richness        # unique words / all words
+        self.number_repetition = number_repetition    # share of repeated lines
+        self.number_swearing = number_swearing        # swear word and slur rates
+        self.number_pronouns = number_pronouns        # "I", "you", "we" rates
+        self.number_sentiment = number_sentiment      # VADER positive/negative score
+        self.number_emotions = number_emotions        # NRC emotions (joy, anger, ...)
+        self.number_genre_words = number_genre_words  # share of typical words of each genre
         self.n_jobs = n_jobs
         self.text_column = text_column
         self.output_column = output_column
@@ -113,8 +142,30 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         ]
         return any(bracket_options)
 
+    def chosen_groups(self):
+        """Returns the names of the song statistic groups that are switched on."""
+        switches = {
+            'length': self.number_length,
+            'richness': self.number_richness,
+            'repetition': self.number_repetition,
+            'swearing': self.number_swearing,
+            'pronouns': self.number_pronouns,
+            'sentiment': self.number_sentiment,
+            'emotions': self.number_emotions,
+        }
+        groups = []
+        for group, is_on in switches.items():
+            if is_on:
+                groups.append(group)
+        return groups
+
     def clean_text(self, text):
         """Runs every cleaning step that is switched on, in order, on one song."""
+        cleaned, numbers = self.process_song(text)
+        return cleaned
+
+    def process_song(self, text):
+        """Cleans one song and computes its statistics. Returns (cleaned text, numbers)."""
         # Fix broken accents and strange unicode characters first
         if self.normalize_unicode:
             text = normalize_lyrics(text, repair_mixed_script=self.repair_mixed_script,
@@ -140,6 +191,10 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                 remove_production_credits=self.remove_production_credits,
             )
 
+        # Statistics are measured here: after removing the headers, but before
+        # removing repeated lines or stopwords (those would change the counts)
+        numbers = song_numbers(text, self.chosen_groups())
+
         if self.remove_repeated_lines:
             text = deduplicate_lines(text)
         if self.strip_punctuation:
@@ -150,15 +205,18 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
             text = change_words(text, self.remove_stopwords, self.word_form)
         if not self.preserve_lines:
             text = flatten_lines(text)
-        return text
+        return text, numbers
 
     def clean_many(self, texts):
-        """Cleans a list of songs, on all CPU cores when the list is big."""
+        """Cleans a list of songs, on all CPU cores when the list is big.
+
+        Returns a list of (cleaned text, numbers) pairs.
+        """
         if self.n_jobs == 1 or len(texts) < MIN_SONGS_FOR_PARALLEL:
-            cleaned = []
+            results = []
             for text in texts:
-                cleaned.append(self.clean_text(text))
-            return cleaned
+                results.append(self.process_song(text))
+            return results
 
         # Cleaning the training set takes about 4 minutes on one core,
         # so we split the songs between several processes
@@ -167,15 +225,39 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         else:
             number_of_workers = self.n_jobs
         with ProcessPoolExecutor(max_workers=number_of_workers) as pool:
-            cleaned = list(pool.map(self.clean_text, texts, chunksize=500))
-        return cleaned
+            results = list(pool.map(self.process_song, texts, chunksize=500))
+        return results
 
     def fit(self, X, y=None):
-        # Nothing to learn: cleaning works the same way on every song
+        self.fit_transform(X, y)
         return self
 
+    def fit_transform(self, X, y=None):
+        """Cleans the songs and, if switched on, learns the typical words of each genre."""
+        frame = self.clean_frame(X)
+        if self.number_genre_words:
+            if y is None:
+                raise ValueError('number_genre_words needs the genres (y) to learn the word lists.')
+            self.genre_words_ = GenreWordShares().fit(frame[self.output_column], np.asarray(y))
+            frame = self.add_genre_word_columns(frame)
+        return frame
+
     def transform(self, X):
-        """Returns a copy of the table with the cleaned lyrics in output_column."""
+        """Returns a copy of the table with the cleaned lyrics and the number columns."""
+        frame = self.clean_frame(X)
+        if self.number_genre_words:
+            frame = self.add_genre_word_columns(frame)
+        return frame
+
+    def add_genre_word_columns(self, frame):
+        """Adds one number column per genre: the share of the song's words typical for it."""
+        shares = self.genre_words_.transform(frame[self.output_column])
+        for genre_number, genre in enumerate(self.genre_words_.genres_):
+            frame[f'{NUMBER_PREFIX}{genre}_words'] = shares[:, genre_number]
+        return frame
+
+    def clean_frame(self, X):
+        """Cleans the lyrics and adds the song statistics (everything except genre words)."""
         # Accept a DataFrame, a Series or a plain list of lyrics
         if isinstance(X, pd.DataFrame):
             frame = X.copy()
@@ -195,8 +277,18 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
             if not isinstance(text, str):
                 raise TypeError('Lyrics must contain strings or missing values.')
 
-        cleaned = self.clean_many(lyrics)
+        results = self.clean_many(lyrics)
+        cleaned = []
+        number_rows = []
+        for cleaned_text, numbers in results:
+            cleaned.append(cleaned_text)
+            number_rows.append(numbers)
         frame[self.output_column] = pd.Series(cleaned, index=frame.index, dtype=object)
+
+        # One column per statistic, e.g. number_swear_rate
+        numbers_table = pd.DataFrame(number_rows, index=frame.index)
+        for name in numbers_table.columns:
+            frame[NUMBER_PREFIX + name] = numbers_table[name].astype(np.float32)
         return frame
 
     def transform_tokens(self, X):
@@ -207,47 +299,29 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
 
 
 class LyricsFeatures(TransformerMixin, BaseEstimator):
-    """Turns the cleaned lyrics into one table of numbers for the neural network.
+    """Turns the cleaned lyrics into a table of numbers for the neural network.
 
-    embedding: 'tfidf', 'word2vec' or 'roberta' (how the words become numbers)
-    add_statistics: also add the song statistics (word count, swear rate, emotions, ...)
-    add_genre_words: also add the share of typical words of each genre
-    All columns are scaled (mean 0, standard deviation 1) so no column dominates.
+    embedding: 'tfidf', 'word2vec' or 'roberta' (how the words become numbers).
+    The columns are scaled (mean 0, standard deviation 1) so no column dominates.
     """
 
-    def __init__(self, embedding='tfidf', add_statistics=True, add_genre_words=True):
+    def __init__(self, embedding='tfidf'):
         self.embedding = embedding
-        self.add_statistics = add_statistics
-        self.add_genre_words = add_genre_words
-
-    def make_parts(self):
-        """Returns the list of feature makers that are switched on."""
-        if self.embedding == 'tfidf':
-            parts = [TfidfEmbedding()]
-        elif self.embedding == 'word2vec':
-            parts = [Word2VecEmbedding()]
-        elif self.embedding == 'roberta':
-            parts = [RobertaEmbedding()]
-        else:
-            raise ValueError("embedding must be 'tfidf', 'word2vec' or 'roberta'.")
-        if self.add_statistics:
-            parts.append(SongStatistics())
-        if self.add_genre_words:
-            parts.append(GenreWordShares())
-        return parts
 
     def fit(self, X, y=None):
         texts = list(X)
-        self.parts_ = self.make_parts()
-        columns = []
-        for part in self.parts_:
-            columns.append(part.fit(texts, y).transform(texts))
-        self.scaler_ = StandardScaler().fit(np.hstack(columns))
+        if self.embedding == 'tfidf':
+            self.embedder_ = TfidfEmbedding()
+        elif self.embedding == 'word2vec':
+            self.embedder_ = Word2VecEmbedding()
+        elif self.embedding == 'roberta':
+            self.embedder_ = RobertaEmbedding()
+        else:
+            raise ValueError("embedding must be 'tfidf', 'word2vec' or 'roberta'.")
+        vectors = self.embedder_.fit(texts, y).transform(texts)
+        self.scaler_ = StandardScaler().fit(vectors)
         return self
 
     def transform(self, X):
-        texts = list(X)
-        columns = []
-        for part in self.parts_:
-            columns.append(part.transform(texts))
-        return self.scaler_.transform(np.hstack(columns)).astype(np.float32)
+        vectors = self.embedder_.transform(list(X))
+        return self.scaler_.transform(vectors).astype(np.float32)

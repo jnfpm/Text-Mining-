@@ -7,8 +7,9 @@ import gc
 import math
 
 import numpy as np
+import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.preprocessing import FunctionTransformer, LabelEncoder
+from sklearn.preprocessing import FunctionTransformer, LabelEncoder, MinMaxScaler
 from sklearn.utils.validation import check_is_fitted
 
 
@@ -53,6 +54,20 @@ def split_into_pieces(ids, budget, max_pieces):
     return pieces
 
 
+def split_table(X):
+    """Splits the model input into the lyrics and the number columns (None if there are none).
+
+    The input is the table from select_model_columns (lyrics first, then number_ columns),
+    or just a list of lyrics.
+    """
+    if not isinstance(X, pd.DataFrame):
+        return list(X), None
+    texts = X.iloc[:, 0].tolist()
+    if X.shape[1] == 1:
+        return texts, None
+    return texts, X.iloc[:, 1:].to_numpy(dtype=np.float32)
+
+
 class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
     """sklearn-compatible wrapper: tokenizer + skorch NeuralNetClassifier."""
 
@@ -83,12 +98,13 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
         self.verbose = verbose
 
-    def _encode(self, texts):
+    def _encode(self, X):
         """Token ids padded to max_length, with the model's start/end tokens around them.
 
         Returns the encoded rows and, for every row, the number of the song it came from
         (with truncation='chunks' one song gives several rows).
         """
+        texts, numbers = split_table(X)
         ids = self.tokenizer_([str(text) for text in texts], add_special_tokens=False,
                               verbose=False)['input_ids']  # no too-long warnings: we cut them below
         # Tokenizing an empty string gives just the model's start and end tokens,
@@ -115,7 +131,12 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
             input_ids[row, :len(sequence)] = sequence
             attention_mask[row, :len(sequence)] = 1
         encoded = {'input_ids': input_ids, 'attention_mask': attention_mask}
-        return encoded, np.array(song_of_row)
+        song_of_row = np.array(song_of_row)
+
+        # Song statistics, scaled to 0-1, repeated for every piece of the same song
+        if numbers is not None:
+            encoded['numbers'] = self.number_scaler_.transform(numbers)[song_of_row].astype(np.float32)
+        return encoded, song_of_row
 
     def fit(self, X, y):
         import torch
@@ -143,6 +164,11 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         # Each row (a song, or a piece of a song) gets its song's genre
         # shortcut: with 'chunks', pieces of one song can fall on both sides of skorch's
         # early-stopping split; only early stopping is affected, not our validation scores
+        texts, numbers = split_table(X)
+        self.number_of_numbers_ = 0
+        if numbers is not None:
+            self.number_scaler_ = MinMaxScaler().fit(numbers)
+            self.number_of_numbers_ = numbers.shape[1]
         inputs, song_of_row = self._encode(X)
         encoded = genre_numbers[song_of_row]
 
@@ -173,6 +199,7 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
             module__dropout=self.dropout,
             module__pooling=self.pooling,
             module__bf16=self.bf16,
+            module__number_of_numbers=self.number_of_numbers_,
             criterion=torch.nn.CrossEntropyLoss,
             criterion__label_smoothing=self.label_smoothing,
             criterion__weight=weights,
@@ -229,6 +256,8 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
 class NeuralNetworkModel:
     """Gives the neural network the same build_features / build_classifier methods
     as the classical models, so ClassificationModel can use any of them."""
+
+    reads_table = True     # gets the cleaned lyrics + number columns, not a word matrix
 
     def __init__(self, **parameters):
         self.parameters = parameters

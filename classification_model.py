@@ -17,13 +17,14 @@ from pathlib import Path
 
 import numpy as np
 from sklearn.base import clone
+from sklearn.compose import ColumnTransformer, make_column_selector
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer
+from sklearn.preprocessing import FunctionTransformer, MinMaxScaler
 
 from models import get_model
-from preprocessing_pipeline import PreprocessingPipeline, select_processed_text
+from preprocessing_pipeline import NUMBER_PREFIX, PreprocessingPipeline, select_model_columns
 from tools.datasets import (
     build_submission,
     load_datasets,
@@ -90,17 +91,28 @@ class ClassificationModel:
         self.validation_size = validation_size
         self.random_state = random_state
 
+    def build_features(self):
+        """Returns the step that turns the cleaned table into what the classifier needs.
+
+        RoBERTa and the stack read the table themselves (cleaned lyrics + number columns).
+        The other models get one matrix: their word features next to the number columns
+        scaled to 0-1 (0-1 because Naive Bayes cannot use negative numbers).
+        """
+        text_column = self.preprocessing.output_column
+        if getattr(self.model, "reads_table", False):
+            return FunctionTransformer(select_model_columns, validate=False,
+                                       kw_args={"text_column": text_column})
+        number_columns = make_column_selector(pattern=f"^{NUMBER_PREFIX}")
+        return ColumnTransformer([
+            ("text", self.model.build_features(), text_column),
+            ("numbers", MinMaxScaler(), number_columns),   # skipped when there are no numbers
+        ])
+
     def build_pipeline(self):
-        """Returns the four steps: clean -> take the text -> features -> classifier."""
-        take_text = FunctionTransformer(
-            select_processed_text,
-            kw_args={"column": self.preprocessing.output_column},
-            validate=False,
-        )
+        """Returns the three steps: clean (+ numbers) -> features -> classifier."""
         steps = [
             ("preprocessing", clone(self.preprocessing)),
-            ("text", take_text),
-            ("features", self.model.build_features()),
+            ("features", self.build_features()),
             ("classifier", self.model.build_classifier()),
         ]
         return TrainingPipeline(steps, remove_duplicates=self.remove_duplicates)

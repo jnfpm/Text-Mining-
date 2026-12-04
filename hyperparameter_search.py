@@ -22,6 +22,7 @@ from sklearn.metrics import balanced_accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 
 from classification_model import compute_metrics, save_submission
+from overnight_experiments import keep_computer_awake
 
 SEARCH_FOLDER = Path('reports') / 'search'
 DATA_FRACTIONS = [1 / 9, 1 / 3, 1.0]   # Hyperband steps: share of training songs used
@@ -163,6 +164,7 @@ class Search:
 def run_search(experiment, model_name, method, search_space, data_dir,
                number_of_trials, timeout_hours, sample_size=None):
     """Runs a Hyperband or TPE search and returns the best settings."""
+    keep_computer_awake()     # long searches run unattended: Windows must not sleep
     data = experiment.load_data(data_dir, sample_size)
     seed = experiment.random_state
 

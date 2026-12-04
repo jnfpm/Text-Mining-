@@ -10,7 +10,8 @@
 #   majority    - every voter votes, most votes wins (the main voter breaks ties)
 #   specialists - trust the voter that is most precise for the genre it predicts
 #   confidence  - use the main voter when it is sure, otherwise average all voters
-#   stacker     - logistic regression on all the probabilities + song statistics
+#   stacker     - logistic regression on all the probabilities + the number columns
+#                 of the preprocessing pipeline (if any are switched on)
 #                 ('stacker_balanced': the same, but small genres count more)
 # No boosting is used anywhere.
 
@@ -26,7 +27,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from tqdm.auto import tqdm
 
-from lyric_features import GenreWordShares, RobertaEmbedding, SongStatistics
+from lyric_features import RobertaEmbedding
+from .neural_network import split_table
 
 MAX_SONGS_FOR_DENSITY_CLUSTERING = 20_000   # DBSCAN/HDBSCAN/OPTICS get slow on more songs
 
@@ -238,18 +240,27 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y):
-        texts = np.array(list(X), dtype=object)
+        texts, numbers = split_table(X)
+        texts = np.array(texts, dtype=object)
         y = np.asarray(y)
         self.classes_ = np.unique(y)
-        voter_texts, combiner_texts, voter_y, combiner_y = train_test_split(
-            texts, y, test_size=self.combiner_share, stratify=y, random_state=self.random_state)
+        song_numbers = np.arange(len(y))
+        voter_songs, combiner_songs = train_test_split(
+            song_numbers, test_size=self.combiner_share, stratify=y, random_state=self.random_state)
+        voter_texts = texts[voter_songs]
+        voter_y = y[voter_songs]
+        combiner_texts = texts[combiner_songs]
+        combiner_y = y[combiner_songs]
+        combiner_numbers = None
+        if numbers is not None:
+            combiner_numbers = numbers[combiner_songs]
         print(f'[stack] voters train on {len(voter_y):,} songs, '
               f'the combiner on {len(combiner_y):,}', flush=True)
 
         self.fit_voters(voter_texts, voter_y)
-        voter_probabilities, extra_features = self.voter_outputs(combiner_texts)
+        voter_probabilities = self.voter_outputs(combiner_texts)
         self.combiner_ = COMBINERS[self.combiner]()
-        self.combiner_.fit(voter_probabilities, extra_features, combiner_y, self.classes_)
+        self.combiner_.fit(voter_probabilities, combiner_numbers, combiner_y, self.classes_)
         return self
 
     def fit_voters(self, texts, y):
@@ -274,12 +285,8 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
         progress.update(1)
         progress.close()
 
-        # Song statistics and genre word shares, used by the 'stacker' combiner
-        self.statistics_ = SongStatistics()
-        self.genre_words_ = GenreWordShares().fit(texts, y)
-
     def voter_outputs(self, texts):
-        """Returns the list of voter probabilities and the extra song features."""
+        """Returns the list of probabilities of the four voters."""
         vectors = self.pca_.transform(self.embedder_.transform(texts))
         voter_probabilities = [
             self.main_.predict_proba(texts),
@@ -287,18 +294,18 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
             self.knn_.predict_proba(vectors),
             self.clusters_.predict_proba(vectors),
         ]
-        extra_features = np.hstack([self.statistics_.transform(texts),
-                                    self.genre_words_.transform(texts)])
-        return voter_probabilities, extra_features
+        return voter_probabilities
 
     def predict(self, X):
-        texts = np.array(list(X), dtype=object)
-        voter_probabilities, extra_features = self.voter_outputs(texts)
-        return self.combiner_.predict(voter_probabilities, extra_features)
+        texts, numbers = split_table(X)
+        voter_probabilities = self.voter_outputs(np.array(texts, dtype=object))
+        return self.combiner_.predict(voter_probabilities, numbers)
 
 
 class StackModel:
     """Gives the stack the same build_features / build_classifier methods as the other models."""
+
+    reads_table = True     # gets the cleaned lyrics + number columns, not a word matrix
 
     def __init__(self, **settings):
         self.settings = settings
