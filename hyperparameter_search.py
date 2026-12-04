@@ -22,6 +22,7 @@ from sklearn.metrics import balanced_accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 
 from classification_model import compute_metrics, save_submission
+from config import NATURAL_TEXT
 from overnight_experiments import keep_computer_awake
 
 SEARCH_FOLDER = Path('reports') / 'search'
@@ -54,6 +55,10 @@ def choose_settings(trial, search_space):
     for name, values in search_space.items():
         position = trial.suggest_categorical(name, list(range(len(values))))
         settings[name] = values[position]
+
+    # RoBERTa embeddings need natural text: no stopword removal, punctuation removal or stemming
+    if settings.get('features__text__embedding') == 'roberta':
+        settings.update(NATURAL_TEXT)
     return settings
 
 
