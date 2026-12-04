@@ -1,0 +1,36 @@
+{
+  "name": "smoke_test",
+  "parameters": {
+    "model_name": "distilroberta-base",
+    "max_length": 64,
+    "max_epochs": 1,
+    "batch_size": 32
+  },
+  "metrics": {
+    "accuracy": 0.6352017189641759,
+    "f1_macro": 0.5522824938670343,
+    "f1_weighted": 0.6418674775561304,
+    "balanced_accuracy": 0.5499409925125212
+  },
+  "f1_per_genre": {
+    "country": 0.2964793082149475,
+    "misc": 0.8299516908212561,
+    "pop": 0.6367130307467057,
+    "rap": 0.8228119555019434,
+    "rb": 0.2484076433121019,
+    "rock": 0.4793313346052512
+  },
+  "training_songs": 107831,
+  "validation_songs": 26993,
+  "hours": 0.08,
+  "finished_at": "2026-12-03 22:33",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0734186796667535,
+      "valid_loss": 1.004020183659449,
+      "valid_acc": 0.6330675074183977,
+      "dur": 151.14465403556824
+    }
+  ]
+}
