@@ -1,10 +1,11 @@
 # Run GPU - runs a list of long searches one after another (e.g. over a weekend)
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe run_gpu.py
-#     macOS:   .venv/bin/python run_gpu.py
+#     Windows: .venv\Scripts\python.exe run_gpu.py weekend
+#     macOS:   .venv/bin/python run_gpu.py weekend
+#     (or 'afternoon' instead of 'weekend' for the short plan)
 #
-# Each line of SEARCH_PLAN is one search: (model, method, hours).
+# Each line of a plan is one search: (model, method, hours).
 # The hours are a time limit: the search stops starting new trials after it.
 # The trial that is running at that moment still finishes, so leave some spare time.
 # Results go to reports/search/<model>_<method>.json (+ probabilities and submission).
@@ -28,13 +29,23 @@ for stream in [sys.stdout, sys.stderr]:
 
 from classification_model import main
 
-# Weekend plan (about 44 hours): Hyperband and TPE get the same time, so they can be compared
-SEARCH_PLAN = [
-    ('neural_network', 'hyperband', 4),
-    ('neural_network', 'tpe', 4),
-    ('roberta', 'hyperband', 16),
-    ('roberta', 'tpe', 16),
-]
+# Hyperband and TPE always get the same time, so they can be compared
+PLANS = {
+    # About 3 h 20 min: only the MLP, because one RoBERTa trial takes 1-1.5 h.
+    # 2.5 h of searching + up to ~50 min for the last trials to finish.
+    'afternoon': [
+        ('neural_network', 'hyperband', 1.25),
+        ('neural_network', 'tpe', 1.25),
+    ],
+    # About 44 hours, ends with one stack run using the winners in config.py
+    'weekend': [
+        ('neural_network', 'hyperband', 4),
+        ('neural_network', 'tpe', 4),
+        ('roberta', 'hyperband', 16),
+        ('roberta', 'tpe', 16),
+        ('stack', 'none', 0),
+    ],
+}
 TRIALS_LIMIT = 1000     # high on purpose: the hours decide when each search stops
 
 
@@ -46,7 +57,15 @@ if __name__ == '__main__':
                  '(PyTorch CUDA build), not the system Python.')
     print(f'Using GPU: {torch.cuda.get_device_name(0)}', flush=True)
 
-    for model_name, method, hours in SEARCH_PLAN:
+    # Pick the plan from the command line (weekend if nothing is given)
+    plan_name = 'weekend'
+    if len(sys.argv) > 1:
+        plan_name = sys.argv[1]
+    if plan_name not in PLANS:
+        sys.exit(f'Unknown plan {plan_name}. Choose one of: {list(PLANS)}')
+    print(f'Plan: {plan_name}', flush=True)
+
+    for model_name, method, hours in PLANS[plan_name]:
         print(f'\n========== {model_name} | {method} | {hours} h ==========', flush=True)
         # One search crashing must not stop the rest of the weekend
         try:
@@ -55,7 +74,3 @@ if __name__ == '__main__':
         except Exception:
             traceback.print_exc()
             print(f'{model_name} {method} failed, going on with the next search.', flush=True)
-
-    # Finally one stack run with the winners already in config.py
-    print('\n========== stack ==========', flush=True)
-    main(['--model', 'stack', '--search', 'none', '--output', 'data/submission_stack.csv'])
