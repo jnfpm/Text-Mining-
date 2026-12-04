@@ -1,8 +1,8 @@
 # MLP neural network - a small feed-forward network (skorch + PyTorch)
 #
-# Its input is a table of numbers made by preprocessing_pipeline.LyricsFeatures:
-# an embedding of the lyrics (TF-IDF, Word2Vec or RoBERTa) plus, optionally,
-# the song statistics and the genre word shares.
+# Its input: an embedding of the lyrics (TF-IDF, Word2Vec or RoBERTa, made by
+# preprocessing_pipeline.LyricsFeatures) next to the number columns of the
+# preprocessing pipeline that are switched on (song statistics, genre words).
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -92,12 +92,9 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
 class MLPModel:
     """Gives the MLP the same build_features / build_classifier methods as the other models."""
 
-    def __init__(self, embedding='tfidf', add_statistics=True, add_genre_words=True,
-                 hidden_size=512, dropout=0.3, learning_rate=1e-3, batch_size=256,
+    def __init__(self, embedding='tfidf', hidden_size=512, dropout=0.3, learning_rate=1e-3, batch_size=256,
                  max_epochs=30, patience=3, class_weight='sqrt', random_state=39):
         self.embedding = embedding
-        self.add_statistics = add_statistics
-        self.add_genre_words = add_genre_words
         self.hidden_size = hidden_size
         self.dropout = dropout
         self.learning_rate = learning_rate
@@ -111,7 +108,7 @@ class MLPModel:
         # imported here: preprocessing_pipeline imports the models package (circular import)
         from preprocessing_pipeline import LyricsFeatures
 
-        return LyricsFeatures(self.embedding, self.add_statistics, self.add_genre_words)
+        return LyricsFeatures(self.embedding)
 
     def build_classifier(self):
         return MLPClassifier(self.hidden_size, self.dropout, self.learning_rate,

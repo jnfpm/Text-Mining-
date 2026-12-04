@@ -30,10 +30,31 @@ GROUP_WORDS = {'we', 'us', 'our', "we're", "we've"}
 EMOTIONS = ['anger', 'anticipation', 'disgust', 'fear', 'joy',
             'sadness', 'surprise', 'trust', 'positive', 'negative']
 
-STATISTIC_NAMES = ['log_word_count', 'vocabulary_richness', 'repeated_lines',
-                   'words_per_line', 'swear_rate', 'slur_rate',
-                   'first_person_rate', 'second_person_rate', 'group_rate',
-                   'vader_compound'] + EMOTIONS
+# The song statistics, in groups that can be switched on or off one by one
+NUMBER_GROUPS = ['length', 'richness', 'repetition', 'swearing',
+                 'pronouns', 'sentiment', 'emotions']
+
+# VADER and NRC take a moment to load, so each process loads them only once
+loaded_vader = None
+loaded_nrc = None
+
+
+def get_vader():
+    """Returns the VADER sentiment analyser (loads it the first time)."""
+    global loaded_vader
+    if loaded_vader is None:
+        from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+        loaded_vader = SentimentIntensityAnalyzer()
+    return loaded_vader
+
+
+def get_nrc():
+    """Returns the NRC emotion lexicon (loads it the first time)."""
+    global loaded_nrc
+    if loaded_nrc is None:
+        from nrclex import NRCLex
+        loaded_nrc = NRCLex()
+    return loaded_nrc
 
 
 def find_words(text):
@@ -50,48 +71,53 @@ def count_in(words, word_set):
     return count
 
 
-def song_statistics(text, vader, nrc):
-    """Returns the list of statistics (STATISTIC_NAMES) for one song."""
+def song_numbers(text, groups):
+    """Returns a dictionary {statistic name: value} for one song.
+
+    groups: the statistic groups to compute (names from NUMBER_GROUPS).
+    """
     words = find_words(text)
     lines = [line.strip().lower() for line in text.split('\n') if line.strip()]
     number_of_words = max(len(words), 1)    # max(...,1) avoids dividing by zero
     number_of_lines = max(len(lines), 1)
 
-    row = [
-        np.log1p(len(words)),                               # log: long songs don't dominate
-        len(set(words)) / number_of_words,                  # unique words / all words
-        (len(lines) - len(set(lines))) / number_of_lines,   # share of repeated lines
-        len(words) / number_of_lines,
-        count_in(words, SWEAR_WORDS) / number_of_words,
-        count_in(words, SLURS) / number_of_words,
-        count_in(words, FIRST_PERSON) / number_of_words,
-        count_in(words, SECOND_PERSON) / number_of_words,
-        count_in(words, GROUP_WORDS) / number_of_words,
-        vader.polarity_scores(text[:5000])['compound'],     # -1 very negative, +1 very positive
-    ]
-
-    # NRC lexicon: share of the song's emotional words in each emotion
-    nrc.load_raw_text(text)
-    for emotion in EMOTIONS:
-        row.append(nrc.affect_frequencies.get(emotion, 0.0))
-    return row
+    numbers = {}
+    if 'length' in groups:
+        numbers['log_word_count'] = np.log1p(len(words))    # log: long songs don't dominate
+        numbers['words_per_line'] = len(words) / number_of_lines
+    if 'richness' in groups:
+        numbers['vocabulary_richness'] = len(set(words)) / number_of_words   # unique / all words
+    if 'repetition' in groups:
+        numbers['repeated_lines'] = (len(lines) - len(set(lines))) / number_of_lines
+    if 'swearing' in groups:
+        numbers['swear_rate'] = count_in(words, SWEAR_WORDS) / number_of_words
+        numbers['slur_rate'] = count_in(words, SLURS) / number_of_words
+    if 'pronouns' in groups:
+        numbers['first_person_rate'] = count_in(words, FIRST_PERSON) / number_of_words
+        numbers['second_person_rate'] = count_in(words, SECOND_PERSON) / number_of_words
+        numbers['group_rate'] = count_in(words, GROUP_WORDS) / number_of_words
+    if 'sentiment' in groups:
+        # -1 very negative, +1 very positive (only the first 5000 characters, for speed)
+        numbers['vader_compound'] = get_vader().polarity_scores(text[:5000])['compound']
+    if 'emotions' in groups:
+        # NRC lexicon: share of the song's emotional words in each emotion
+        nrc = get_nrc()
+        nrc.load_raw_text(text)
+        for emotion in EMOTIONS:
+            numbers[f'emotion_{emotion}'] = nrc.affect_frequencies.get(emotion, 0.0)
+    return numbers
 
 
 class SongStatistics(TransformerMixin, BaseEstimator):
-    """Turns each song into the numbers in STATISTIC_NAMES (no learning needed)."""
+    """Turns each song into all the song statistics (used by stack_experiments.py)."""
 
     def fit(self, X, y=None):
         return self
 
     def transform(self, X):
-        from nrclex import NRCLex
-        from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-
-        vader = SentimentIntensityAnalyzer()
-        nrc = NRCLex()
         rows = []
         for text in X:
-            rows.append(song_statistics(text, vader, nrc))
+            rows.append(list(song_numbers(text, NUMBER_GROUPS).values()))
         return np.array(rows, dtype=np.float32)
 
 
@@ -263,7 +289,8 @@ if __name__ == '__main__':
     genres = ['country', 'rap', 'pop']
     statistics = SongStatistics().fit_transform(songs)
     print('Statistics per song:', statistics.shape)
-    assert statistics.shape == (3, len(STATISTIC_NAMES))
+    assert statistics.shape == (3, 20)
+    assert list(song_numbers(songs[0], ['length'])) == ['log_word_count', 'words_per_line']
     shares = GenreWordShares(words_per_genre=3, min_count=1).fit(songs, genres)
     print('Country words:', shares.genre_words_['country'])
     print('Genre shares:\n', shares.transform(songs).round(2))

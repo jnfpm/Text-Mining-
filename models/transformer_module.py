@@ -46,17 +46,22 @@ class EpochProgressBar(Callback):
 
 
 class TransformerModule(nn.Module):
-    """Pretrained transformer encoder followed by a dropout + linear genre head."""
+    """Pretrained transformer encoder followed by a dropout + linear genre head.
 
-    def __init__(self, model_name, num_classes, dropout=0.1, pooling='cls', bf16=True):
+    number_of_numbers: how many song statistics are added next to the text vector
+    before the genre head (0 = text only).
+    """
+
+    def __init__(self, model_name, num_classes, dropout=0.1, pooling='cls', bf16=True,
+                 number_of_numbers=0):
         super().__init__()
         self.encoder = AutoModel.from_pretrained(model_name)
         self.dropout = nn.Dropout(dropout)
-        self.head = nn.Linear(self.encoder.config.hidden_size, num_classes)
+        self.head = nn.Linear(self.encoder.config.hidden_size + number_of_numbers, num_classes)
         self.pooling = pooling
         self.bf16 = bf16
 
-    def forward(self, input_ids, attention_mask):
+    def forward(self, input_ids, attention_mask, numbers=None):
         # Batches arrive padded to max_length; trim to the longest real sequence
         # in this batch so short lyrics do not pay for padding.
         length = int(attention_mask.sum(dim=1).max())
@@ -74,5 +79,9 @@ class TransformerModule(nn.Module):
         else:
             # vector of the first token (<s> / [CLS])
             pooled = hidden[:, 0]
-        return self.head(self.dropout(pooled))
+        pooled = self.dropout(pooled)
+        if numbers is not None:
+            # glue the song statistics to the text vector: [text vector | numbers]
+            pooled = torch.cat([pooled, numbers.float()], dim=1)
+        return self.head(pooled)
 
