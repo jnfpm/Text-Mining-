@@ -22,7 +22,9 @@ from tools.lyric_cleaning import (
     clean_unbracketed_headers,
     deduplicate_lines,
     remove_punctuation,
+    remove_snippet_notice,
     tokenize_text,
+    transcription_flags,
 )
 from tools.text_quality import normalize_lyrics
 from lyric_features import (
@@ -98,10 +100,10 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                  remove_bracket_symbols=False, remove_sung_brackets=False,
                  remove_unbracketed_headers=True, remove_repeated_lines=False,
                  lowercase=True, strip_punctuation=False, preserve_lines=True,
-                 remove_stopwords=False, word_form='none',
+                 remove_stopwords=False, word_form='none', remove_snippet_notice=True,
                  number_length=False, number_richness=False, number_repetition=False,
                  number_swearing=False, number_pronouns=False, number_sentiment=False,
-                 number_emotions=False, number_genre_words=False,
+                 number_emotions=False, number_genre_words=False, number_quality=False,
                  n_jobs=1, text_column='lyrics', output_column='lyrics_processed'):
         self.normalize_unicode = normalize_unicode
         self.repair_mixed_script = repair_mixed_script
@@ -118,6 +120,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         self.preserve_lines = preserve_lines
         self.remove_stopwords = remove_stopwords
         self.word_form = word_form
+        self.remove_snippet_notice = remove_snippet_notice   # drop "Lyrics from Snippet" lines
         self.number_length = number_length            # word count, words per line
         self.number_richness = number_richness        # unique words / all words
         self.number_repetition = number_repetition    # share of repeated lines
@@ -126,6 +129,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         self.number_sentiment = number_sentiment      # VADER positive/negative score
         self.number_emotions = number_emotions        # NRC emotions (joy, anger, ...)
         self.number_genre_words = number_genre_words  # share of typical words of each genre
+        self.number_quality = number_quality          # is it a snippet, how many [?] markers
         self.n_jobs = n_jobs
         self.text_column = text_column
         self.output_column = output_column
@@ -166,10 +170,19 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
 
     def process_song(self, text):
         """Cleans one song and computes its statistics. Returns (cleaned text, numbers)."""
+        # Transcription quality is measured on the original text, before [?] markers are removed
+        quality = None
+        if self.number_quality:
+            quality = transcription_flags(text)
+
         # Fix broken accents and strange unicode characters first
         if self.normalize_unicode:
             text = normalize_lyrics(text, repair_mixed_script=self.repair_mixed_script,
                                     preserve_lines=True)
+
+        # "Lyrics from Snippet" is a note from the website, not part of the song
+        if self.remove_snippet_notice:
+            text = remove_snippet_notice(text)
 
         # Remove things like [Chorus], [Verse 1: Drake] or [Produced by ...]
         if self.uses_brackets():
@@ -194,6 +207,8 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         # Statistics are measured here: after removing the headers, but before
         # removing repeated lines or stopwords (those would change the counts)
         numbers = song_numbers(text, self.chosen_groups())
+        if quality is not None:
+            numbers.update(quality)
 
         if self.remove_repeated_lines:
             text = deduplicate_lines(text)
