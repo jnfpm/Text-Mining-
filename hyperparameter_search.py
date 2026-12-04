@@ -179,7 +179,9 @@ def run_search(experiment, model_name, method, search_space, data_dir,
         pruner = optuna.pruners.HyperbandPruner(min_resource=1, max_resource=len(DATA_FRACTIONS),
                                                 reduction_factor=3)
     elif method == 'tpe':
-        sampler = optuna.samplers.TPESampler(seed=seed)
+        # Other seed than Hyperband, or its first random trials copy Hyperband's ones.
+        # TPE starts learning after 5 random trials (10 is too many for slow RoBERTa trials).
+        sampler = optuna.samplers.TPESampler(seed=seed + 1, n_startup_trials=5)
         pruner = optuna.pruners.NopPruner()     # TPE: no early stopping
     else:
         raise ValueError("method must be 'hyperband' or 'tpe'.")

@@ -37,6 +37,13 @@ PLANS = {
         ('neural_network', 'hyperband', 1.2),
         ('neural_network', 'tpe', 1.2),
     ],
+    # About 11 hours: fine-tuned RoBERTa, every combination of whole song / start+end,
+    # 256 / 512 tokens, number columns on/off, cleaning and model settings.
+    # One RoBERTa trial takes 1-3 h, so leave ~1 h for the last trial of each search.
+    'overnight': [
+        ('roberta', 'hyperband', 5),
+        ('roberta', 'tpe', 5),
+    ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
         ('neural_network', 'hyperband', 4),

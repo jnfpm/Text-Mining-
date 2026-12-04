@@ -123,7 +123,8 @@ MODEL_SPACES = {
     },
     'roberta': {
         'classifier__model_name': ['distilroberta-base', 'roberta-base'],
-        'classifier__truncation': ['head_tail', 'chunks'],
+        'classifier__max_length': [256, 512],          # tokens per piece
+        'classifier__truncation': ['head_tail', 'chunks'],   # start+end only, or the whole song in pieces
         'classifier__pooling': ['cls', 'mean'],
         'classifier__learning_rate': [2e-5, 3e-5, 4e-5],
         'classifier__class_weight': [None, 'sqrt'],
