@@ -9,10 +9,15 @@
 # The hours are a time limit: the search stops starting new trials after it.
 # The trial that is running at that moment still finishes, so leave some spare time.
 # Results go to reports/search/<model>_<method>.json (+ probabilities and submission).
+#
+# A ('stack', ...) line trains the stack once, with the best RoBERTa settings the
+# searches before it found as its main voter (report in reports/runs/).
 
+import json
 import os
 import sys
 import traceback
+from pathlib import Path
 
 # Quiet, offline-safe Hugging Face setup (the models are already downloaded)
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
@@ -27,7 +32,13 @@ for stream in [sys.stdout, sys.stderr]:
     except (AttributeError, ValueError):
         pass
 
-from classification_model import main
+from classification_model import ClassificationModel, main
+from config import MODEL_PARAMETERS, PREPROCESSING, RUN
+from models import get_model
+from overnight_experiments import keep_computer_awake
+from preprocessing_pipeline import PreprocessingPipeline
+
+SEARCH_FOLDER = Path('reports') / 'search'
 
 # Hyperband and TPE always get the same time, so they can be compared
 PLANS = {
@@ -37,12 +48,14 @@ PLANS = {
         ('neural_network', 'hyperband', 1.2),
         ('neural_network', 'tpe', 1.2),
     ],
-    # About 11 hours: fine-tuned RoBERTa, every combination of whole song / start+end,
-    # 256 / 512 tokens, number columns on/off, cleaning and model settings.
-    # One RoBERTa trial takes 1-3 h, so leave ~1 h for the last trial of each search.
+    # About 16 hours: fine-tuned RoBERTa, every combination of whole song / start+end,
+    # 256 / 512 tokens, number columns on/off, cleaning and model settings
+    # (4 h + 4 h, ~1 h each for the last trial), then the stack with the best RoBERTa
+    # (it trains RoBERTa twice: once to score it, once on all songs, ~4-6 h).
     'overnight': [
-        ('roberta', 'hyperband', 5),
-        ('roberta', 'tpe', 5),
+        ('roberta', 'hyperband', 4),
+        ('roberta', 'tpe', 4),
+        ('stack', 'none', 0),
     ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
@@ -56,6 +69,60 @@ PLANS = {
 TRIALS_LIMIT = 1000     # high on purpose: the hours decide when each search stops
 
 
+def load_best_roberta_settings():
+    """Returns the settings of the best RoBERTa trial of the Hyperband and TPE searches.
+
+    returns an empty dict if no RoBERTa search has finished a trial yet
+    """
+    best_settings = {}
+    best_accuracy = -1.0
+    for method in ['hyperband', 'tpe']:
+        report_file = SEARCH_FOLDER / f'roberta_{method}.json'
+        if not report_file.exists():
+            continue
+        with open(report_file, encoding='utf-8') as json_file:
+            report = json.load(json_file)
+        if report['best'] is None:
+            continue
+        accuracy = report['best']['metrics']['accuracy']
+        print(f'Best RoBERTa with {method}: accuracy {accuracy:.4f}', flush=True)
+        if accuracy > best_accuracy:
+            best_accuracy = accuracy
+            best_settings = report['best']['settings']
+    return best_settings
+
+
+def run_stack_with_best_roberta():
+    """Trains the stack once, with the best RoBERTa found so far as its main voter."""
+    settings = load_best_roberta_settings()
+    preprocessing_settings = dict(PREPROCESSING)
+    roberta_settings = dict(MODEL_PARAMETERS['roberta'])
+    remove_duplicates = RUN['remove_duplicates']
+
+    # Search settings look like 'preprocessing__lowercase' or 'classifier__learning_rate'
+    for name, value in settings.items():
+        if name.startswith('preprocessing__'):
+            preprocessing_settings[name.replace('preprocessing__', '')] = value
+        elif name.startswith('classifier__'):
+            roberta_settings[name.replace('classifier__', '')] = value
+        elif name == 'remove_duplicates':
+            remove_duplicates = value
+    print(f'Stack main voter (RoBERTa) settings: {roberta_settings}', flush=True)
+    print(f'Stack preprocessing: {preprocessing_settings}', flush=True)
+
+    stack_settings = dict(MODEL_PARAMETERS['stack'])
+    stack_settings['main_model'] = 'roberta'
+    stack_settings['main_parameters'] = roberta_settings
+    experiment = ClassificationModel(
+        model=get_model('stack', **stack_settings),
+        preprocessing=PreprocessingPipeline(**preprocessing_settings),
+        remove_duplicates=remove_duplicates,
+        validation_size=RUN['validation_size'],
+        random_state=RUN['random_state'],
+    )
+    experiment.run(RUN['data_dir'], 'data/submission_stack.csv', None, RUN['report_dir'])
+
+
 if __name__ == '__main__':
     import torch
 
@@ -63,6 +130,7 @@ if __name__ == '__main__':
         sys.exit('CUDA is not available. Run this with .venv\\Scripts\\python.exe '
                  '(PyTorch CUDA build), not the system Python.')
     print(f'Using GPU: {torch.cuda.get_device_name(0)}', flush=True)
+    keep_computer_awake()     # the whole plan runs unattended: Windows must not sleep
 
     # Pick the plan from the command line (weekend if nothing is given)
     plan_name = 'weekend'
@@ -76,8 +144,11 @@ if __name__ == '__main__':
         print(f'\n========== {model_name} | {method} | {hours} h ==========', flush=True)
         # One search crashing must not stop the rest of the weekend
         try:
-            main(['--model', model_name, '--search', method, '--trials', str(TRIALS_LIMIT),
-                  '--timeout-hours', str(hours)])
+            if model_name == 'stack':
+                run_stack_with_best_roberta()
+            else:
+                main(['--model', model_name, '--search', method, '--trials', str(TRIALS_LIMIT),
+                      '--timeout-hours', str(hours)])
         except Exception:
             traceback.print_exc()
             print(f'{model_name} {method} failed, going on with the next search.', flush=True)

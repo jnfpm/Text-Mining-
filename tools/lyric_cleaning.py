@@ -167,3 +167,45 @@ def remove_punctuation(text):
     result = re.sub(r"[ \t]+", " ", "".join(output))
     result = re.sub(r" *([\r\n]) *", r"\1", result)
     return result.strip(" ")
+
+
+# --- Incomplete transcriptions ---
+# Some songs start with a notice like "Lyrics from Snippet" or "[Lyrics from the snippets]":
+# only part of the song was heard. The notice is not part of the lyrics.
+_SNIPPET_NOTICE = re.compile(
+    r"^[\s\[\(\*]*lyrics\s+from\b[^\n]{0,40}?\bsnippets?\b[^\n]{0,40}$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def remove_snippet_notice(text):
+    """Removes the "Lyrics from Snippet" notice lines and keeps the rest of the song.
+
+    text: the lyrics of one song
+    returns the lyrics without the notice
+    """
+    _require_text(text)
+    cleaned = _SNIPPET_NOTICE.sub("", text)
+    if cleaned == text:
+        return text
+    return cleaned.strip()
+
+
+def transcription_flags(text):
+    """Measures how complete the transcription of one song is.
+
+    text: the original lyrics (before the [?] markers are removed)
+    returns a dict with is_snippet (1 or 0) and unknown_markers (how many [?] spans)
+    """
+    _require_text(text)
+    is_snippet = 0
+    if _SNIPPET_NOTICE.search(text):
+        is_snippet = 1
+
+    # Count the brackets that only hold an unknown-word marker, like [?] or [inaudible]
+    unknown_markers = 0
+    for match in _BRACKETS.finditer(text):
+        content = match.group(1).strip()
+        if content and _UNKNOWN.fullmatch(content):
+            unknown_markers = unknown_markers + 1
+    return {"is_snippet": is_snippet, "unknown_markers": unknown_markers}

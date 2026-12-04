@@ -19,6 +19,7 @@ PREPROCESSING = {
     'preserve_lines': True,
     'remove_stopwords': False,
     'word_form': 'none',        # 'none' | 'stem' | 'lemma'
+    'remove_snippet_notice': True,  # drop "Lyrics from Snippet" notes
     # Song numbers added as number_ columns (every model can use them)
     'number_length': False,         # word count, words per line
     'number_richness': False,       # unique words / all words
@@ -28,6 +29,7 @@ PREPROCESSING = {
     'number_sentiment': False,      # VADER sentiment
     'number_emotions': False,       # NRC emotions
     'number_genre_words': False,    # share of typical words of each genre (learned)
+    'number_quality': False,        # is it a snippet, how many [?] unknown words
     'n_jobs': -1,               # clean lyrics in parallel on all CPU cores
 }
 
@@ -89,6 +91,7 @@ PREPROCESSING_SPACE = {
     'preprocessing__strip_punctuation': [False, True],
     'preprocessing__remove_stopwords': [False, True],
     'preprocessing__word_form': ['none', 'stem', 'lemma'],
+    'preprocessing__remove_snippet_notice': [False, True],
     'preprocessing__number_length': [False, True],
     'preprocessing__number_richness': [False, True],
     'preprocessing__number_repetition': [False, True],
@@ -97,6 +100,7 @@ PREPROCESSING_SPACE = {
     'preprocessing__number_sentiment': [False, True],
     'preprocessing__number_emotions': [False, True],
     'preprocessing__number_genre_words': [False, True],
+    'preprocessing__number_quality': [False, True],
     'remove_duplicates': [False, True],
 }
 

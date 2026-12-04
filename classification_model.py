@@ -35,6 +35,27 @@ from tools.datasets import (
 # Files the submission must never overwrite
 INPUT_FILES = ["train.csv", "test.csv", "sample_submission.csv"]
 
+# Reviewed non-songs (adverts, articles...) found with find_mislabels.py
+EXCLUDED_IDS_FILE = "excluded_ids.txt"
+
+
+def load_excluded_ids(data_dir):
+    """Reads the ids of the training songs to leave out (the first word of each line).
+
+    Lines that are empty or start with # are skipped. Returns a set of ids.
+    """
+    excluded_file = Path(data_dir) / EXCLUDED_IDS_FILE
+    excluded_ids = set()
+    if not excluded_file.exists():
+        return excluded_ids
+    with open(excluded_file, encoding="utf-8") as text_file:
+        for line in text_file:
+            line = line.strip()
+            if line == "" or line.startswith("#"):
+                continue
+            excluded_ids.add(int(line.split()[0]))
+    return excluded_ids
+
 
 def compute_metrics(y_true, y_pred):
     """Returns accuracy and two kinds of F1 score in a dictionary.
@@ -134,6 +155,15 @@ class ClassificationModel:
         # Copies of the same lyrics always stay on the same side of the split
         training, validation = split_training_data(
             train, validation_size=self.validation_size, random_state=self.random_state)
+
+        # Leave the reviewed non-songs out of training. Validation is not touched,
+        # otherwise the validation score would look better than it really is.
+        excluded_ids = load_excluded_ids(data_dir)
+        is_excluded = training["id"].isin(excluded_ids)
+        training = training[~is_excluded]
+        # The final model is retrained on all labelled songs: leave them out there too
+        train = train[~train["id"].isin(excluded_ids)]
+        print(f"Left out {is_excluded.sum()} reviewed non-songs from training ({EXCLUDED_IDS_FILE})")
         print(f"Training: {len(training):,}; validation: {len(validation):,}; test: {len(test):,}")
         return train, training, validation, test, template
 
