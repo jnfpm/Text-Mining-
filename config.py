@@ -131,12 +131,24 @@ MODEL_SPACES = {
     },
 }
 
+# RoBERTa learned from normal English, so it must read the lyrics without these changes
+# (used for the roberta model and for the MLP when its embedding is 'roberta')
+NATURAL_TEXT = {
+    'preprocessing__remove_stopwords': False,
+    'preprocessing__strip_punctuation': False,
+    'preprocessing__word_form': 'none',
+}
+
 # The full search space of each model = cleaning + number options + its model options
 SEARCH_SPACES = {}
 for model_name, model_space in MODEL_SPACES.items():
     SEARCH_SPACES[model_name] = {}
     SEARCH_SPACES[model_name].update(PREPROCESSING_SPACE)
     SEARCH_SPACES[model_name].update(model_space)
+
+# The roberta model only searches the cleaning options that keep the text natural
+for setting_name, value in NATURAL_TEXT.items():
+    SEARCH_SPACES['roberta'][setting_name] = [value]
 
 SEARCH = {
     'method': 'hyperband',      # 'hyperband' | 'tpe' | 'none'
