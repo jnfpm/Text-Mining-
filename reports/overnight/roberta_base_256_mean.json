@@ -1,0 +1,52 @@
+{
+  "name": "roberta_base_256_mean",
+  "parameters": {
+    "model_name": "roberta-base",
+    "max_length": 256,
+    "truncation": "head",
+    "pooling": "mean",
+    "dropout": 0.1,
+    "learning_rate": 3e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "batch_size": 32,
+    "max_epochs": 2,
+    "patience": 1,
+    "class_weight": null,
+    "label_smoothing": 0.0
+  },
+  "metrics": {
+    "accuracy": 0.7259659911828993,
+    "f1_macro": 0.6243517145746873,
+    "f1_weighted": 0.7165300896558426,
+    "balanced_accuracy": 0.594033162513002
+  },
+  "f1_per_genre": {
+    "country": 0.4423407917383821,
+    "misc": 0.8653022370299858,
+    "pop": 0.7320688355734204,
+    "rap": 0.8880210000640246,
+    "rb": 0.28788701792504073,
+    "rock": 0.5304904051172707
+  },
+  "training_songs": 107831,
+  "validation_songs": 26993,
+  "hours": 0.46,
+  "finished_at": "2026-12-04 03:25",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8222002529915058,
+      "valid_loss": 0.7319529567698697,
+      "valid_acc": 0.7104970326409495,
+      "dur": 716.2340519428253
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6681705966727108,
+      "valid_loss": 0.7115541208391727,
+      "valid_acc": 0.7174517804154302,
+      "dur": 718.4483063220978
+    }
+  ]
+}

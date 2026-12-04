@@ -1,0 +1,52 @@
+{
+  "name": "distilroberta_512_balanced",
+  "parameters": {
+    "model_name": "distilroberta-base",
+    "max_length": 512,
+    "truncation": "head_tail",
+    "pooling": "mean",
+    "dropout": 0.1,
+    "learning_rate": 4e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "batch_size": 16,
+    "max_epochs": 2,
+    "patience": 1,
+    "class_weight": "balanced",
+    "label_smoothing": 0.1
+  },
+  "metrics": {
+    "accuracy": 0.6226058607787204,
+    "f1_macro": 0.5858597896590169,
+    "f1_weighted": 0.6350381133677451,
+    "balanced_accuracy": 0.6671347598199705
+  },
+  "f1_per_genre": {
+    "country": 0.336283185840708,
+    "misc": 0.865546218487395,
+    "pop": 0.5318950437317784,
+    "rap": 0.8744217230975528,
+    "rb": 0.3503792512845608,
+    "rock": 0.5566333155121057
+  },
+  "training_songs": 107831,
+  "validation_songs": 26993,
+  "hours": 0.54,
+  "finished_at": "2026-12-04 02:57",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6053977512579467,
+      "valid_loss": 1.518941870075305,
+      "valid_acc": 0.5448813056379822,
+      "dur": 841.3280894756317
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.4774533153895841,
+      "valid_loss": 1.46977406368765,
+      "valid_acc": 0.6162833827893175,
+      "dur": 843.9009289741516
+    }
+  ]
+}
