@@ -86,6 +86,11 @@ MODEL_PARAMETERS = {
 # Cleaning and song-number options every search tries
 PREPROCESSING_SPACE = {
     'preprocessing__remove_section_headers': [False, True],
+    # Bracket cleaning: what to do with [?] and [Stressed].
+    # Performer names and production credits are always removed (artist info, not lyrics)
+    'preprocessing__remove_unknown_markers': [False, True],
+    'preprocessing__remove_bracket_symbols': [False, True],
+    'preprocessing__remove_sung_brackets': [False, True],
     'preprocessing__remove_repeated_lines': [False, True],
     'preprocessing__lowercase': [False, True],
     'preprocessing__strip_punctuation': [False, True],
