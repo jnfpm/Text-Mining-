@@ -1,0 +1,106 @@
+"""Compare K-means clusters based on the structure of song lyrics."""
+
+import re
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.preprocessing import StandardScaler
+
+
+SEED = 39
+
+
+def _fit_kmeans(matrix, k):
+    # Reuse the same seed and ten initialisations for every fit.
+    return KMeans(n_clusters=k, random_state=SEED, n_init=10).fit(matrix)
+
+
+def plot_cluster_elbow(curve, *, title):
+    """Plot inertia against k."""
+    # Plot total squared distance to cluster centres for each fitted k.
+    fig, axis = plt.subplots(figsize=(8, 4))
+    axis.plot(curve["k"], curve["inertia"], "o-", color="#4166c4")
+    axis.set(
+        title=title,
+        xlabel="Number of clusters (k)",
+        ylabel="Within-cluster sum of squares",
+    )
+    axis.set_xticks(curve["k"])
+    fig.tight_layout()
+    plt.show()
+
+
+def _song_structure(lyrics):
+    # Remove bracketed annotations from the line counts, but check for a chorus in the original text.
+    lines = [line.strip() for line in re.sub(r"\[[^\]]*\]", "", lyrics).splitlines()
+             if line.strip()]
+    line_count = len(lines)
+
+    # The repeated-line rate counts occurrences beyond the first exact match.
+    return (
+        bool(re.search(r"\[(?:chorus|hook|refrain)", lyrics, re.I)),
+        line_count,
+        sum(map(len, lines)) / line_count if line_count else 0.0,
+        1 - len(set(lines)) / line_count if line_count else 0.0,
+    )
+
+
+def _structure_vectors(lyrics):
+    # Extract the same four measures for every lyric, treating missing text as empty.
+    structure = pd.DataFrame(
+        lyrics.fillna("").map(_song_structure).tolist(),
+        columns=[
+            "has_chorus_marker", "line_count", "avg_line_length", "repeated_line_rate",
+        ],
+    )
+    # Put counts, lengths and proportions on comparable scales before K-means.
+    return StandardScaler().fit_transform(structure)
+
+
+def compare_structure_cluster_counts(lyrics, max_k=12):
+    """Report inertia and sampled silhouette by k for the lyric structure measures."""
+    vectors = _structure_vectors(lyrics)
+    # Reuse one sample for silhouette because it compares pairs of songs.
+    sample_positions = np.random.default_rng(SEED).choice(
+        len(lyrics), size=min(1100, len(lyrics)), replace=False
+    )
+    sample = vectors[sample_positions]
+    results = []
+    for k in range(1, max_k + 1):
+        # Fit on the whole training split for both inertia and cluster assignments.
+        model = _fit_kmeans(vectors, k)
+        sample_labels = model.labels_[sample_positions]
+        # Silhouette is undefined for one cluster or when every sampled song is its own cluster.
+        valid_silhouette = 1 < np.unique(sample_labels).size < len(sample_labels)
+        score = silhouette_score(sample, sample_labels) if valid_silhouette else np.nan
+        results.append((k, model.inertia_, score))
+    return pd.DataFrame(results, columns=["k", "inertia", "silhouette"])
+
+
+def structure_genre_distribution(lyrics, genres, k):
+    """Return original genre counts and the fitted cluster ID of each song."""
+    if not lyrics.index.equals(genres.index) or genres.isna().any():
+        raise ValueError("Training lyrics and complete genre labels must have matching indices.")
+    clusters = _fit_kmeans(_structure_vectors(lyrics), k).labels_
+    # Bring in the recorded genres only after the lyrics have been grouped.
+    counts = pd.crosstab(clusters, genres.to_numpy()).rename_axis(
+        index="Cluster", columns="Recorded genre"
+    )
+    return counts, pd.Series(clusters, index=lyrics.index, name="cluster")
+
+
+def prepare_genre_review(features, genres, clusters, genre_counts):
+    """Return a training copy with new tags only in clusters with a strict majority."""
+    if not features.index.equals(genres.index) or not features.index.equals(clusters.index):
+        raise ValueError("Training features, genres and cluster assignments must be aligned.")
+    if features["id"].duplicated().any():
+        raise ValueError("Training song IDs must be unique.")
+    # A genre must account for more than half of the cluster to replace any labels.
+    majority_share = genre_counts.max(axis=1).div(genre_counts.sum(axis=1))
+    majority = genre_counts.idxmax(axis=1).where(majority_share.gt(0.5))
+    proposed = clusters.map(majority)
+    # Keep the original label for auditing and use it when the cluster has no majority.
+    return features.assign(tag=genres.where(proposed.isna(), proposed), tag_original=genres)
