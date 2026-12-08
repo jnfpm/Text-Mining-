@@ -1,3 +1,5 @@
+# Sentiment analysis - helpers for notebooks/3_sentiment_analysis.ipynb
+
 """Helper functions for the lyrics sentiment analysis notebook."""
 
 import re

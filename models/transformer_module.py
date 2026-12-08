@@ -1,3 +1,5 @@
+# Transformer module - the PyTorch network inside models/transformer.py
+
 """PyTorch network used by models.transformer (imported lazily: needs torch)."""
 import math
 import sys

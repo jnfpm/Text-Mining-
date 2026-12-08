@@ -1,3 +1,5 @@
+# Test pipeline - checks the preprocessing and training pipeline
+
 import unittest
 from unittest import mock
 

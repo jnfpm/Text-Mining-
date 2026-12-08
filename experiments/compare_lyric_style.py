@@ -1,3 +1,5 @@
+# Compare lyric style - lyrics baseline vs a small classifier on its scores + lyric features
+
 """Compare a lyrics baseline with a small classifier on its scores and lyric features."""
 
 import argparse

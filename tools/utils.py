@@ -1,4 +1,5 @@
-# file used to store relevant functions that we may need
+# Utils - Genius API look-ups and helpers used by the notebooks
+
 # In a notebook, install dependencies with:
 #!pip install pandas requests python-dotenv unidecode nltk
 # and then:

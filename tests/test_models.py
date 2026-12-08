@@ -1,3 +1,5 @@
+# Test models - checks every model can be built
+
 from pathlib import Path
 import subprocess
 import sys

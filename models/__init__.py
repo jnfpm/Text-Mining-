@@ -1,4 +1,4 @@
-# The models the project can train, by name (used by --model)
+# Models - the models the project can train, by name (used by --model)
 
 from .complement_nb import ComplementNaiveBayesModel
 from .mlp import MLPModel

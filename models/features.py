@@ -1,3 +1,5 @@
+# Features - word counts, TF-IDF and Word2Vec settings shared by the classical models
+
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
