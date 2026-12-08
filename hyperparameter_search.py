@@ -24,7 +24,7 @@ from sklearn.model_selection import train_test_split
 
 from classification_model import compute_metrics, save_submission
 from config import NATURAL_TEXT, SEARCH
-from overnight_experiments import keep_computer_awake
+from tools.keep_awake import keep_computer_awake
 
 SEARCH_FOLDER = Path('reports') / 'search'
 TRIALS_FOLDER = SEARCH_FOLDER / 'trials'   # probabilities of every finished trial (to average later)

@@ -12,7 +12,6 @@
 #                                       used later by ensemble.py to combine models
 # Only the lyrics are used: artist, year, title and features are never given to the models.
 
-import ctypes
 import json
 import sys
 import time
@@ -28,6 +27,7 @@ from classification_model import ClassificationModel, compute_metrics
 from config import PREPROCESSING, RUN
 from models.neural_network import NeuralNetworkClassifier
 from preprocessing_pipeline import PreprocessingPipeline
+from tools.keep_awake import keep_computer_awake
 from tools.datasets import training_keep_mask
 
 # --- Settings ---
@@ -41,16 +41,6 @@ CLEANING = dict(PREPROCESSING)
 CLEANING['lowercase'] = False             # RoBERTa knows upper and lower case
 CLEANING['remove_repeated_lines'] = True  # repeated chorus lines waste tokens
 CLEANING['remove_section_headers'] = False
-
-
-def keep_computer_awake():
-    """Asks Windows not to sleep while this script runs (does nothing on macOS)."""
-    if sys.platform != 'win32':
-        return
-    ES_CONTINUOUS = 0x80000000
-    ES_SYSTEM_REQUIRED = 0x00000001
-    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
-    print('Windows will not go to sleep while the experiments run.')
 
 
 def hours_until_stop():
