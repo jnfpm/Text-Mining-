@@ -1,8 +1,8 @@
 # Overnight experiments - fine-tunes RoBERTa models on the GPU, one after another
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe overnight_experiments.py
-#     macOS:   .venv/bin/python overnight_experiments.py
+#     Windows: .venv\Scripts\python.exe -m experiments.overnight_experiments
+#     macOS:   .venv/bin/python -m experiments.overnight_experiments
 #
 # The list of experiments is read from experiments_queue.json before each new
 # experiment, so experiments can be added or changed while the script runs.
@@ -31,7 +31,7 @@ from tools.keep_awake import keep_computer_awake
 from tools.datasets import training_keep_mask
 
 # --- Settings ---
-QUEUE_FILE = Path('experiments_queue.json')
+QUEUE_FILE = Path('experiments') / 'experiments_queue.json'
 RESULTS_FOLDER = Path('reports') / 'overnight'
 CACHE_FILE = Path('data') / 'cache' / 'lyrics_only_cleaned.pkl'
 STOP_HOUR = 6            # do not start an experiment that would end after 06:00

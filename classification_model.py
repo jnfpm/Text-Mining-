@@ -35,7 +35,7 @@ from tools.datasets import (
 # Files the submission must never overwrite
 INPUT_FILES = ["train.csv", "test.csv", "sample_submission.csv"]
 
-# Reviewed non-songs (adverts, articles...) found with find_mislabels.py
+# Reviewed non-songs (adverts, articles...) found with experiments/find_mislabels.py
 EXCLUDED_IDS_FILE = "excluded_ids.txt"
 
 
@@ -280,7 +280,7 @@ def main(argv=None):
         random_state=RUN["random_state"],
     )
 
-    # The stack uses the winners of stack_experiments.py, so it is not searched again
+    # The stack uses the winners of experiments/stack_experiments.py, so it is not searched again
     search = args.search
     if search != "none" and args.model not in SEARCH_SPACES:
         print(f"No search space for '{args.model}' in config.py: running it once instead.")

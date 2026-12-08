@@ -75,7 +75,7 @@ MODEL_PARAMETERS = {
         'max_epochs': 2,
         'class_weight': None,
     },
-    'stack': {                  # winners of stack_experiments.py (see reports/stack/)
+    'stack': {                  # winners of experiments/stack_experiments.py (see reports/stack/)
         'main_model': 'neural_network',
         'cluster_algorithm': 'kmeans',
         'cluster_settings': {'n_clusters': 100},

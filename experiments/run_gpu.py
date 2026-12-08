@@ -1,8 +1,8 @@
 # Run GPU - runs a list of long searches one after another (e.g. over a weekend)
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe run_gpu.py weekend
-#     macOS:   .venv/bin/python run_gpu.py weekend
+#     Windows: .venv\Scripts\python.exe -m experiments.run_gpu weekend
+#     macOS:   .venv/bin/python -m experiments.run_gpu weekend
 #     (or 'afternoon' instead of 'weekend' for the short plan)
 #
 # Each line of a plan is one search: (model, method, hours).
@@ -171,7 +171,7 @@ if __name__ == '__main__':
                 run_stack_with_best_roberta()
             elif model_name == 'stack_check':
                 # imported here: check_stack.py imports this file (circular import)
-                from check_stack import run_stack_check
+                from experiments.check_stack import run_stack_check
                 run_stack_check()
             else:
                 main(['--model', model_name, '--search', method, '--trials', str(TRIALS_LIMIT),

@@ -1,7 +1,8 @@
 # Stack experiments - which clustering algorithm and which voting method work best?
 #
-# How to run (after overnight_experiments.py, it reuses its cleaned lyrics and RoBERTa probabilities):
-#     python stack_experiments.py
+# How to run (from the project folder, after overnight_experiments.py and ensemble.py:
+# it reuses their cleaned lyrics, RoBERTa and TF-IDF probabilities):
+#     python -m experiments.stack_experiments
 #
 # Step 1: frozen RoBERTa embeddings of every song, compressed with PCA
 # Step 2: clustering test - k-means, DBSCAN, HDBSCAN and OPTICS group the training songs
