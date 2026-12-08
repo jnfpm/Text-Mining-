@@ -36,7 +36,7 @@ for stream in [sys.stdout, sys.stderr]:
 from classification_model import ClassificationModel, main
 from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
-from overnight_experiments import keep_computer_awake
+from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
 
 SEARCH_FOLDER = Path('reports') / 'search'

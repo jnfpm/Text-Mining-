@@ -23,7 +23,7 @@ from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
 from models.neural_network import split_table
 from models.stack import COMBINERS, tune_genre_bias
-from overnight_experiments import keep_computer_awake
+from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
 from run_gpu import load_best_roberta_settings
 from stack_experiments import all_metrics
