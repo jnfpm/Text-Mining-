@@ -1,0 +1,231 @@
+{
+  "seed": 39,
+  "roberta_settings": {
+    "model_name": "distilroberta-base",
+    "max_length": 64,
+    "truncation": "head_tail",
+    "max_pieces": 4,
+    "pooling": "cls",
+    "learning_rate": 2e-05,
+    "batch_size": 32,
+    "max_epochs": 1,
+    "class_weight": "balanced",
+    "label_smoothing": 0.1
+  },
+  "preprocessing": {
+    "normalize_unicode": true,
+    "repair_mixed_script": false,
+    "remove_section_headers": false,
+    "remove_performer_names": true,
+    "remove_production_credits": true,
+    "remove_unknown_markers": true,
+    "remove_bracket_symbols": false,
+    "remove_sung_brackets": false,
+    "remove_unbracketed_headers": true,
+    "remove_repeated_lines": false,
+    "lowercase": true,
+    "strip_punctuation": false,
+    "preserve_lines": true,
+    "remove_stopwords": false,
+    "word_form": "none",
+    "remove_snippet_notice": false,
+    "number_length": false,
+    "number_richness": false,
+    "number_repetition": false,
+    "number_swearing": false,
+    "number_pronouns": false,
+    "number_sentiment": false,
+    "number_emotions": true,
+    "number_genre_words": true,
+    "number_quality": true,
+    "n_jobs": -1
+  },
+  "results": {
+    "roberta alone": {
+      "accuracy": 0.02666666666666667,
+      "f1_macro": 0.008658008658008658,
+      "f1_weighted": 0.0013852813852813853,
+      "balanced_accuracy": 0.16666666666666666,
+      "f1_per_genre": {
+        "country": 0.05194805194805195,
+        "misc": 0.0,
+        "pop": 0.0,
+        "rap": 0.0,
+        "rb": 0.0,
+        "rock": 0.0
+      }
+    },
+    "tfidf alone": {
+      "accuracy": 0.62,
+      "f1_macro": 0.396861999729804,
+      "f1_weighted": 0.587950749793859,
+      "balanced_accuracy": 0.3837324462694622,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.5882352941176471,
+        "pop": 0.6376811594202898,
+        "rap": 0.8415300546448088,
+        "rb": 0.0,
+        "rock": 0.3137254901960784
+      }
+    },
+    "knn alone": {
+      "accuracy": 0.5933333333333334,
+      "f1_macro": 0.37445829452799,
+      "f1_weighted": 0.5444527590599063,
+      "balanced_accuracy": 0.37011774873542946,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.6666666666666666,
+        "pop": 0.6360424028268551,
+        "rap": 0.78125,
+        "rb": 0.0,
+        "rock": 0.16279069767441862
+      }
+    },
+    "clusters alone": {
+      "accuracy": 0.6166666666666667,
+      "f1_macro": 0.4058132057854588,
+      "f1_weighted": 0.5691683843348659,
+      "balanced_accuracy": 0.41271721439131714,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.7619047619047619,
+        "pop": 0.6641509433962264,
+        "rap": 0.75,
+        "rb": 0.0,
+        "rock": 0.25882352941176473
+      }
+    },
+    "majority": {
+      "accuracy": 0.6233333333333333,
+      "f1_macro": 0.38912363587969123,
+      "f1_weighted": 0.5700479845030018,
+      "balanced_accuracy": 0.38438831199027823,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.6666666666666666,
+        "pop": 0.671280276816609,
+        "rap": 0.7916666666666666,
+        "rb": 0.0,
+        "rock": 0.20512820512820512
+      }
+    },
+    "specialists": {
+      "accuracy": 0.6066666666666667,
+      "f1_macro": 0.3602375695350353,
+      "f1_weighted": 0.5290602198383648,
+      "balanced_accuracy": 0.3721440228478172,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.6666666666666666,
+        "pop": 0.657243816254417,
+        "rap": 0.7407407407407407,
+        "rb": 0.0,
+        "rock": 0.0967741935483871
+      }
+    },
+    "confidence": {
+      "accuracy": 0.63,
+      "f1_macro": 0.3875173328510279,
+      "f1_weighted": 0.5704639175257732,
+      "balanced_accuracy": 0.38609049192122596,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.6666666666666666,
+        "pop": 0.6804123711340206,
+        "rap": 0.7938144329896907,
+        "rb": 0.0,
+        "rock": 0.18421052631578946
+      }
+    },
+    "stacker": {
+      "accuracy": 0.5766666666666667,
+      "f1_macro": 0.37680733178454356,
+      "f1_weighted": 0.5655761426048085,
+      "balanced_accuracy": 0.37456445757863216,
+      "f1_per_genre": {
+        "country": 0.0,
+        "misc": 0.43478260869565216,
+        "pop": 0.6183206106870229,
+        "rap": 0.7976878612716763,
+        "rb": 0.09523809523809523,
+        "rock": 0.3148148148148148
+      }
+    },
+    "stacker_balanced": {
+      "accuracy": 0.5633333333333334,
+      "f1_macro": 0.4084267310779919,
+      "f1_weighted": 0.5666454833563991,
+      "balanced_accuracy": 0.4317706450904224,
+      "f1_per_genre": {
+        "country": 0.21052631578947367,
+        "misc": 0.3870967741935484,
+        "pop": 0.5775862068965517,
+        "rap": 0.7885714285714286,
+        "rb": 0.08,
+        "rock": 0.4067796610169492
+      }
+    }
+  },
+  "confusion_matrix_confidence": {
+    "genres": [
+      "country",
+      "misc",
+      "pop",
+      "rap",
+      "rb",
+      "rock"
+    ],
+    "rows_true_columns_predicted": [
+      [
+        0,
+        0,
+        7,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        6,
+        3,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        99,
+        16,
+        0,
+        9
+      ],
+      [
+        0,
+        0,
+        8,
+        77,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        7,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        43,
+        7,
+        0,
+        7
+      ]
+    ]
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "model": "roberta",
+  "method": "hyperband",
+  "seed": 39,
+  "search_space": {
+    "preprocessing__remove_section_headers": [
+      false,
+      true
+    ],
+    "preprocessing__remove_repeated_lines": [
+      false,
+      true
+    ],
+    "preprocessing__lowercase": [
+      false,
+      true
+    ],
+    "preprocessing__strip_punctuation": [
+      false
+    ],
+    "preprocessing__remove_stopwords": [
+      false
+    ],
+    "preprocessing__word_form": [
+      "none"
+    ],
+    "preprocessing__remove_snippet_notice": [
+      false,
+      true
+    ],
+    "preprocessing__number_length": [
+      false,
+      true
+    ],
+    "preprocessing__number_richness": [
+      false,
+      true
+    ],
+    "preprocessing__number_repetition": [
+      false,
+      true
+    ],
+    "preprocessing__number_swearing": [
+      false,
+      true
+    ],
+    "preprocessing__number_pronouns": [
+      false,
+      true
+    ],
+    "preprocessing__number_sentiment": [
+      false,
+      true
+    ],
+    "preprocessing__number_emotions": [
+      false,
+      true
+    ],
+    "preprocessing__number_genre_words": [
+      false,
+      true
+    ],
+    "preprocessing__number_quality": [
+      false,
+      true
+    ],
+    "remove_duplicates": [
+      false,
+      true
+    ],
+    "classifier__model_name": [
+      "distilroberta-base",
+      "roberta-base"
+    ],
+    "classifier__max_length": [
+      256,
+      512
+    ],
+    "classifier__truncation": [
+      "head_tail",
+      "chunks"
+    ],
+    "classifier__pooling": [
+      "cls",
+      "mean"
+    ],
+    "classifier__learning_rate": [
+      2e-05,
+      3e-05,
+      4e-05
+    ],
+    "classifier__class_weight": [
+      null,
+      "sqrt"
+    ],
+    "classifier__label_smoothing": [
+      0.0,
+      0.1
+    ]
+  },
+  "hours": 5.37,
+  "number_of_trials": 4,
+  "best": {
+    "trial": 1,
+    "settings": {
+      "preprocessing__remove_section_headers": false,
+      "preprocessing__remove_repeated_lines": false,
+      "preprocessing__lowercase": true,
+      "preprocessing__strip_punctuation": false,
+      "preprocessing__remove_stopwords": false,
+      "preprocessing__word_form": "none",
+      "preprocessing__remove_snippet_notice": false,
+      "preprocessing__number_length": false,
+      "preprocessing__number_richness": false,
+      "preprocessing__number_repetition": false,
+      "preprocessing__number_swearing": false,
+      "preprocessing__number_pronouns": false,
+      "preprocessing__number_sentiment": false,
+      "preprocessing__number_emotions": true,
+      "preprocessing__number_genre_words": true,
+      "preprocessing__number_quality": true,
+      "remove_duplicates": false,
+      "classifier__model_name": "roberta-base",
+      "classifier__max_length": 512,
+      "classifier__truncation": "head_tail",
+      "classifier__pooling": "cls",
+      "classifier__learning_rate": 2e-05,
+      "classifier__class_weight": null,
+      "classifier__label_smoothing": 0.1
+    },
+    "metrics": {
+      "accuracy": 0.727670136702108,
+      "f1_macro": 0.613300630931079,
+      "f1_weighted": 0.7151874883586101,
+      "balanced_accuracy": 0.5772161459754719
+    },
+    "classification_report": {
+      "country": {
+        "precision": 0.568019093078759,
+        "recall": 0.3434343434343434,
+        "f1-score": 0.42805755395683454,
+        "support": 693.0
+      },
+      "misc": {
+        "precision": 0.9312977099236641,
+        "recall": 0.7570921985815603,
+        "f1-score": 0.8352078239608802,
+        "support": 1128.0
+      },
+      "pop": {
+        "precision": 0.6788398754840179,
+        "recall": 0.802027269465375,
+        "f1-score": 0.7353098400427649,
+        "support": 11148.0
+      },
+      "rap": {
+        "precision": 0.8778126964173476,
+        "recall": 0.9048853181288066,
+        "f1-score": 0.8911434405308831,
+        "support": 7717.0
+      },
+      "rb": {
+        "precision": 0.4808510638297872,
+        "recall": 0.18211120064464142,
+        "f1-score": 0.26417299824663937,
+        "support": 1241.0
+      },
+      "rock": {
+        "precision": 0.5909874415168678,
+        "recall": 0.47374654559810503,
+        "f1-score": 0.5259121288484716,
+        "support": 5066.0
+      },
+      "accuracy": 0.727670136702108,
+      "macro avg": {
+        "precision": 0.6879679800417405,
+        "recall": 0.5772161459754719,
+        "f1-score": 0.613300630931079,
+        "support": 26993.0
+      },
+      "weighted avg": {
+        "precision": 0.7178382212937869,
+        "recall": 0.727670136702108,
+        "f1-score": 0.7151874883586101,
+        "support": 26993.0
+      }
+    },
+    "preprocessing": {
+      "lowercase": true,
+      "n_jobs": -1,
+      "normalize_unicode": true,
+      "number_emotions": true,
+      "number_genre_words": true,
+      "number_length": false,
+      "number_pronouns": false,
+      "number_quality": true,
+      "number_repetition": false,
+      "number_richness": false,
+      "number_sentiment": false,
+      "number_swearing": false,
+      "output_column": "lyrics_processed",
+      "preserve_lines": true,
+      "remove_bracket_symbols": false,
+      "remove_performer_names": true,
+      "remove_production_credits": true,
+      "remove_repeated_lines": false,
+      "remove_section_headers": false,
+      "remove_snippet_notice": false,
+      "remove_stopwords": false,
+      "remove_sung_brackets": false,
+      "remove_unbracketed_headers": true,
+      "remove_unknown_markers": true,
+      "repair_mixed_script": false,
+      "strip_punctuation": false,
+      "text_column": "lyrics",
+      "word_form": "none"
+    },
+    "features": {
+      "accept_sparse": false,
+      "check_inverse": true,
+      "feature_names_out": null,
+      "func": "<function select_model_columns at 0x000001E9A6B459E0>",
+      "inv_kw_args": null,
+      "inverse_func": null,
+      "kw_args": {
+        "text_column": "lyrics_processed"
+      },
+      "validate": false
+    },
+    "classifier": {
+      "batch_size": 32,
+      "bf16": true,
+      "class_weight": null,
+      "device": "cuda",
+      "dropout": 0.1,
+      "grad_clip": 1.0,
+      "label_smoothing": 0.1,
+      "learning_rate": 2e-05,
+      "max_epochs": 2,
+      "max_length": 512,
+      "max_pieces": 4,
+      "model_name": "roberta-base",
+      "patience": 1,
+      "pooling": "cls",
+      "random_state": 39,
+      "truncation": "head_tail",
+      "valid_fraction": 0.1,
+      "verbose": 1,
+      "warmup_ratio": 0.06,
+      "weight_decay": 0.01
+    }
+  },
+  "trials": [
+    {
+      "trial": 0,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_repeated_lines": false,
+        "preprocessing__lowercase": false,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": false,
+        "preprocessing__word_form": "none",
+        "preprocessing__remove_snippet_notice": true,
+        "preprocessing__number_length": true,
+        "preprocessing__number_richness": true,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": true,
+        "preprocessing__number_pronouns": false,
+        "preprocessing__number_sentiment": true,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": false,
+        "classifier__model_name": "distilroberta-base",
+        "classifier__max_length": 256,
+        "classifier__truncation": "chunks",
+        "classifier__pooling": "mean",
+        "classifier__learning_rate": 3e-05,
+        "classifier__class_weight": null,
+        "classifier__label_smoothing": 0.1
+      },
+      "steps": [
+        {
+          "training_songs": 11993,
+          "metrics": {
+            "accuracy": 0.6906605416219019,
+            "f1_macro": 0.5133420208592385,
+            "f1_weighted": 0.6657340908842528,
+            "balanced_accuracy": 0.4868202756005262
+          }
+        },
+        {
+          "training_songs": 35981,
+          "metrics": {
+            "accuracy": 0.7069240173378283,
+            "f1_macro": 0.5486702012665532,
+            "f1_weighted": 0.6853874155996922,
+            "balanced_accuracy": 0.5196858365790226
+          }
+        },
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.7220390471603749,
+            "f1_macro": 0.5883857118782722,
+            "f1_weighted": 0.7041245621544956,
+            "balanced_accuracy": 0.5547901604405426
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 2956
+    },
+    {
+      "trial": 1,
+      "settings": {
+        "preprocessing__remove_section_headers": false,
+        "preprocessing__remove_repeated_lines": false,
+        "preprocessing__lowercase": true,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": false,
+        "preprocessing__word_form": "none",
+        "preprocessing__remove_snippet_notice": false,
+        "preprocessing__number_length": false,
+        "preprocessing__number_richness": false,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": false,
+        "preprocessing__number_pronouns": false,
+        "preprocessing__number_sentiment": false,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": true,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": false,
+        "classifier__model_name": "roberta-base",
+        "classifier__max_length": 512,
+        "classifier__truncation": "head_tail",
+        "classifier__pooling": "cls",
+        "classifier__learning_rate": 2e-05,
+        "classifier__class_weight": null,
+        "classifier__label_smoothing": 0.1
+      },
+      "steps": [
+        {
+          "training_songs": 11993,
+          "metrics": {
+            "accuracy": 0.689104582669581,
+            "f1_macro": 0.523274467576819,
+            "f1_weighted": 0.6713906490493214,
+            "balanced_accuracy": 0.49489071868521695
+          }
+        },
+        {
+          "training_songs": 35981,
+          "metrics": {
+            "accuracy": 0.7115178009113474,
+            "f1_macro": 0.5641940230094039,
+            "f1_weighted": 0.694327487047805,
+            "balanced_accuracy": 0.5255580508876055
+          }
+        },
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.727670136702108,
+            "f1_macro": 0.613300630931079,
+            "f1_weighted": 0.7151874883586101,
+            "balanced_accuracy": 0.5772161459754719
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 4968
+    },
+    {
+      "trial": 2,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_repeated_lines": false,
+        "preprocessing__lowercase": false,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": false,
+        "preprocessing__word_form": "none",
+        "preprocessing__remove_snippet_notice": true,
+        "preprocessing__number_length": true,
+        "preprocessing__number_richness": true,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": false,
+        "preprocessing__number_pronouns": true,
+        "preprocessing__number_sentiment": false,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": false,
+        "remove_duplicates": true,
+        "classifier__model_name": "roberta-base",
+        "classifier__max_length": 256,
+        "classifier__truncation": "chunks",
+        "classifier__pooling": "cls",
+        "classifier__learning_rate": 3e-05,
+        "classifier__class_weight": "sqrt",
+        "classifier__label_smoothing": 0.0
+      },
+      "steps": [
+        {
+          "training_songs": 11993,
+          "metrics": {
+            "accuracy": 0.6647649390582744,
+            "f1_macro": 0.5762415025564945,
+            "f1_weighted": 0.6672084801294691,
+            "balanced_accuracy": 0.5745873709489925
+          }
+        },
+        {
+          "training_songs": 35981,
+          "metrics": {
+            "accuracy": 0.6765457711258475,
+            "f1_macro": 0.6048338208959464,
+            "f1_weighted": 0.6807629099838142,
+            "balanced_accuracy": 0.6118184938696536
+          }
+        },
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.6986626162338384,
+            "f1_macro": 0.6271529460352391,
+            "f1_weighted": 0.7005566565122505,
+            "balanced_accuracy": 0.6304386950594179
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 5083
+    },
+    {
+      "trial": 3,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_repeated_lines": false,
+        "preprocessing__lowercase": true,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": false,
+        "preprocessing__word_form": "none",
+        "preprocessing__remove_snippet_notice": true,
+        "preprocessing__number_length": true,
+        "preprocessing__number_richness": true,
+        "preprocessing__number_repetition": true,
+        "preprocessing__number_swearing": true,
+        "preprocessing__number_pronouns": true,
+        "preprocessing__number_sentiment": true,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": false,
+        "remove_duplicates": false,
+        "classifier__model_name": "roberta-base",
+        "classifier__max_length": 256,
+        "classifier__truncation": "chunks",
+        "classifier__pooling": "cls",
+        "classifier__learning_rate": 4e-05,
+        "classifier__class_weight": null,
+        "classifier__label_smoothing": 0.0
+      },
+      "steps": [
+        {
+          "training_songs": 11993,
+          "metrics": {
+            "accuracy": 0.6962175378801911,
+            "f1_macro": 0.5386725042470415,
+            "f1_weighted": 0.6730570918537305,
+            "balanced_accuracy": 0.5055596246631396
+          }
+        },
+        {
+          "training_songs": 35981,
+          "metrics": {
+            "accuracy": 0.7058867113696143,
+            "f1_macro": 0.5658614591188744,
+            "f1_weighted": 0.6887783238805006,
+            "balanced_accuracy": 0.5311748417471712
+          }
+        },
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.7229281665617012,
+            "f1_macro": 0.599547655679137,
+            "f1_weighted": 0.7065371721298328,
+            "balanced_accuracy": 0.5603709904367908
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 5103
+    }
+  ]
+}

@@ -27,3 +27,6 @@ data/predictions*.csv
 # Project virtualenv (CUDA PyTorch)
 .venv/
 data/cache/
+
+# Run logs (progress bars, results are in the json reports)
+reports/*.log
