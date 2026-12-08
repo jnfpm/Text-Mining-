@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import confusion_matrix
 
-from classification_model import ClassificationModel
+from classification_model import ClassificationModel, compute_metrics
 from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
 from models.transformer import split_table
@@ -26,7 +26,6 @@ from models.stack import COMBINERS, tune_genre_bias
 from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
 from experiments.run_gpu import load_best_roberta_settings
-from experiments.stack_experiments import all_metrics
 
 OUTPUT_FOLDER = Path('reports') / 'search'
 VOTER_NAMES = ['roberta', 'tfidf', 'knn', 'clusters']
@@ -89,13 +88,13 @@ def run_stack_check(is_quick=False):
     results = {}
     for voter_number, voter_name in enumerate(VOTER_NAMES):
         prediction = stack.classes_[validation_probabilities[voter_number].argmax(axis=1)]
-        results[f'{voter_name} alone'] = all_metrics(y_valid, prediction)
+        results[f'{voter_name} alone'] = compute_metrics(y_valid, prediction)
     combiner_probabilities, combiner_numbers, combiner_y = stack.combiner_inputs_
     for combiner_name, combiner_class in COMBINERS.items():
         combiner = combiner_class().fit(combiner_probabilities, combiner_numbers,
                                         combiner_y, stack.classes_)
         prediction = combiner.predict(validation_probabilities, numbers)
-        results[combiner_name] = all_metrics(y_valid, prediction)
+        results[combiner_name] = compute_metrics(y_valid, prediction)
         if not hasattr(combiner, 'predict_proba'):
             continue
         # The same combiner, with the per-genre bias tuned on the combiner's songs
@@ -103,7 +102,7 @@ def run_stack_check(is_quick=False):
                                combiner_y, stack.classes_)
         probabilities = combiner.predict_proba(validation_probabilities, numbers)
         prediction = stack.classes_[(np.log(probabilities + 1e-9) + bias).argmax(axis=1)]
-        results[f'{combiner_name} + bias'] = all_metrics(y_valid, prediction)
+        results[f'{combiner_name} + bias'] = compute_metrics(y_valid, prediction)
         results[f'{combiner_name} + bias']['bias'] = dict(zip(stack.classes_, bias.round(2)))
         if combiner_name == stack_settings['combiner']:
             chosen_prediction = prediction

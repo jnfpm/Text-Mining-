@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer, make_column_selector
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, classification_report, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, MinMaxScaler
@@ -58,15 +58,22 @@ def load_excluded_ids(data_dir):
 
 
 def compute_metrics(y_true, y_pred):
-    """Returns accuracy and two kinds of F1 score in a dictionary.
+    """Returns accuracy, F1 scores, balanced accuracy and the F1 of each genre in a dictionary.
 
     f1_macro treats every genre the same (good for small genres like country),
     f1_weighted gives big genres like pop more weight.
+    balanced_accuracy is the average of the recall of each genre.
     """
     metrics = {}
     metrics["accuracy"] = float(accuracy_score(y_true, y_pred))
     metrics["f1_macro"] = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
     metrics["f1_weighted"] = float(f1_score(y_true, y_pred, average="weighted", zero_division=0))
+    metrics["balanced_accuracy"] = float(balanced_accuracy_score(y_true, y_pred))
+    genres = np.unique(y_true)
+    genre_scores = f1_score(y_true, y_pred, labels=genres, average=None, zero_division=0)
+    metrics["f1_per_genre"] = {}
+    for genre, genre_score in zip(genres, genre_scores):
+        metrics["f1_per_genre"][str(genre)] = float(genre_score)
     return metrics
 
 

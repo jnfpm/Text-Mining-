@@ -20,12 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
-from sklearn.metrics import (
-    adjusted_rand_score,
-    balanced_accuracy_score,
-    classification_report,
-    normalized_mutual_info_score,
-)
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 
 from classification_model import compute_metrics
@@ -40,17 +35,6 @@ RESULTS_FOLDER = Path('reports') / 'stack'
 RANDOM_STATE = 39
 PCA_SIZE = 50
 NEIGHBOURS = 25
-
-
-def all_metrics(y_true, prediction):
-    """Accuracy, F1 scores, balanced accuracy and F1 per genre in one dictionary."""
-    metrics = compute_metrics(y_true, prediction)
-    metrics['balanced_accuracy'] = float(balanced_accuracy_score(y_true, prediction))
-    report = classification_report(y_true, prediction, output_dict=True, zero_division=0)
-    metrics['f1_per_genre'] = {}
-    for genre in np.unique(y_true):
-        metrics['f1_per_genre'][genre] = report[genre]['f1-score']
-    return metrics
 
 
 def save_json(data, file_name):
@@ -100,7 +84,7 @@ def test_clustering(train_vectors, y_train, valid_vectors, y_valid, classes):
             'noise_share': voter.noise_share_,
             'normalized_mutual_information': float(normalized_mutual_info_score(y_valid, valid_clusters)),
             'adjusted_rand_index': float(adjusted_rand_score(y_valid, valid_clusters)),
-            'voter_metrics': all_metrics(y_valid, prediction),
+            'voter_metrics': compute_metrics(y_valid, prediction),
             'seconds': round(time.time() - started, 1),
         }
         results.append(result)
@@ -138,11 +122,11 @@ def test_voting(voter_probabilities, voter_names, extra_features, y_valid, class
     results = {}
     # Baseline: every voter alone, on half B
     for name, probabilities in zip(voter_names, half_b):
-        results[f'{name} alone'] = all_metrics(y_valid[~in_half_a], classes[probabilities.argmax(axis=1)])
+        results[f'{name} alone'] = compute_metrics(y_valid[~in_half_a], classes[probabilities.argmax(axis=1)])
     for combiner_name, combiner_class in COMBINERS.items():
         combiner = combiner_class().fit(half_a, extra_features[in_half_a], y_valid[in_half_a], classes)
         prediction = combiner.predict(half_b, extra_features[~in_half_a])
-        results[combiner_name] = all_metrics(y_valid[~in_half_a], prediction)
+        results[combiner_name] = compute_metrics(y_valid[~in_half_a], prediction)
 
     print(f"\n{'method':22s} accuracy  f1_macro  balanced")
     for name, metrics in results.items():
