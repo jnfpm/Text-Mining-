@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import optuna
-from sklearn.metrics import balanced_accuracy_score, classification_report
+from sklearn.metrics import classification_report
 from sklearn.model_selection import train_test_split
 
 from classification_model import compute_metrics, save_submission
@@ -35,9 +35,7 @@ SEARCH_METRIC = SEARCH['metric']       # accuracy would favour the big genres (p
 def score_model(pipeline, X, y):
     """Returns the metrics dictionary (accuracy, F1 scores, balanced accuracy) of a fitted pipeline."""
     prediction = pipeline.predict(X)
-    metrics = compute_metrics(y, prediction)
-    metrics['balanced_accuracy'] = float(balanced_accuracy_score(y, prediction))
-    return metrics
+    return compute_metrics(y, prediction)
 
 
 def take_fraction(X, y, fraction, random_state):

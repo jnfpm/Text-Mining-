@@ -13,7 +13,6 @@
 # Only the lyrics are used: artist, year, title and features are never given to the models.
 
 import json
-import sys
 import time
 import traceback
 from datetime import datetime, timedelta
@@ -21,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import balanced_accuracy_score, classification_report
+from sklearn.metrics import classification_report
 
 from classification_model import ClassificationModel, compute_metrics
 from config import PREPROCESSING, RUN
@@ -109,17 +108,12 @@ def run_experiment(experiment, data):
     validation_prediction = classes[validation_probabilities.argmax(axis=1)]
 
     metrics = compute_metrics(validation['tag'], validation_prediction)
-    metrics['balanced_accuracy'] = float(
-        balanced_accuracy_score(validation['tag'], validation_prediction))
-    report = classification_report(validation['tag'], validation_prediction,
-                                   output_dict=True, zero_division=0)
     print(classification_report(validation['tag'], validation_prediction, zero_division=0))
 
     result = {
         'name': name,
         'parameters': experiment['parameters'],
         'metrics': metrics,
-        'f1_per_genre': {genre: report[genre]['f1-score'] for genre in classes},
         'training_songs': len(training),
         'validation_songs': len(validation),
         'hours': round((time.time() - started) / 3600, 2),

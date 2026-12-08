@@ -171,8 +171,6 @@ def main():
     check_scores = combine(half_b, weights, bonus)
     check_prediction = classes[check_scores.argmax(axis=1)]
     honest_metrics = compute_metrics(y_valid[~in_half_a], check_prediction)
-    honest_metrics['balanced_accuracy'] = float(
-        balanced_accuracy_score(y_valid[~in_half_a], check_prediction))
     print('Ensemble on the half it was NOT tuned on:')
     print(json.dumps(honest_metrics, indent=2))
     print(classification_report(y_valid[~in_half_a], check_prediction, zero_division=0))
