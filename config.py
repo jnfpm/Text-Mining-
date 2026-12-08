@@ -206,7 +206,6 @@ SEARCH = {
 
 RUN = {
     'data_dir': 'data',
-    'output_path': 'data/predictions.csv',
     'report_dir': 'reports/runs',
     'validation_size': 0.2,
     'random_state': 39,
