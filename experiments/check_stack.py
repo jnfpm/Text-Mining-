@@ -1,8 +1,8 @@
 # Check stack - one stack with the best RoBERTa, scored with every combiner
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe check_stack.py
-#     macOS:   .venv/bin/python check_stack.py
+#     Windows: .venv\Scripts\python.exe -m experiments.check_stack
+#     macOS:   .venv/bin/python -m experiments.check_stack
 #     (add 'quick' at the end for a 2-minute test on 1,500 songs)
 #
 # The main voter is the best RoBERTa of the searches (reports/search/roberta_*.json).
@@ -25,8 +25,8 @@ from models.neural_network import split_table
 from models.stack import COMBINERS, tune_genre_bias
 from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
-from run_gpu import load_best_roberta_settings
-from stack_experiments import all_metrics
+from experiments.run_gpu import load_best_roberta_settings
+from experiments.stack_experiments import all_metrics
 
 OUTPUT_FOLDER = Path('reports') / 'search'
 VOTER_NAMES = ['roberta', 'tfidf', 'knn', 'clusters']

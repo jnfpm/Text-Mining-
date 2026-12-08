@@ -1,8 +1,8 @@
 # Rare genres - helps rb, country and rock with pop-vs-genre models and a per-genre bias
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe rare_genres.py
-#     macOS:   .venv/bin/python rare_genres.py
+#     Windows: .venv\Scripts\python.exe -m experiments.rare_genres
+#     macOS:   .venv/bin/python -m experiments.rare_genres
 #
 # Starts from the probabilities the search models already saved (reports/search*/*_best.npz),
 # so nothing has to be retrained on the GPU.

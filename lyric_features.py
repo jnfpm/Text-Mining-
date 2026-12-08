@@ -109,7 +109,7 @@ def song_numbers(text, groups):
 
 
 class SongStatistics(TransformerMixin, BaseEstimator):
-    """Turns each song into all the song statistics (used by stack_experiments.py)."""
+    """Turns each song into all the song statistics (used by experiments/stack_experiments.py)."""
 
     def fit(self, X, y=None):
         return self

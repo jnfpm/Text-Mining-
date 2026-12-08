@@ -1,8 +1,8 @@
 # Find mislabels - makes a list of training songs that may be wrong, for a person to review
 #
 # How to run (from the project folder):
-#     Windows: .venv\Scripts\python.exe find_mislabels.py
-#     macOS:   .venv/bin/python find_mislabels.py
+#     Windows: .venv\Scripts\python.exe -m experiments.find_mislabels
+#     macOS:   .venv/bin/python -m experiments.find_mislabels
 #
 # Two different problems, two detectors:
 #   1. Not a song at all (adverts, articles, book chapters): the "prose score".

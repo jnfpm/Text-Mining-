@@ -1,7 +1,7 @@
 # Ensemble - combines the saved model probabilities into one final prediction
 #
-# How to run (after overnight_experiments.py has saved some .npz files):
-#     python ensemble.py
+# How to run (from the project folder, after overnight_experiments.py has saved some .npz files):
+#     python -m experiments.ensemble
 #
 # Step 1: train a TF-IDF + logistic regression model on the CPU (it catches
 #         genre words like slang or swear words that are typical for rap).
