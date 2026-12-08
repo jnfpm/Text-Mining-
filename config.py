@@ -79,7 +79,8 @@ MODEL_PARAMETERS = {
         'main_model': 'neural_network',
         'cluster_algorithm': 'kmeans',
         'cluster_settings': {'n_clusters': 100},
-        'combiner': 'stacker',
+        'combiner': 'confidence',   # main voter when it is sure, otherwise the average
+        'tune_bias': True,          # per-genre bias tuned for F1 macro (helps rb, rock, country)
     },
 }
 
@@ -97,6 +98,8 @@ PREPROCESSING_SPACE = {
     'preprocessing__remove_stopwords': [False, True],
     'preprocessing__word_form': ['none', 'stem', 'lemma'],
     'preprocessing__remove_snippet_notice': [False, True],
+    'preprocessing__shorten_elongations': [False, True],     # "ooooooh" -> "ooh"
+    'preprocessing__preserve_lines': [True, False],           # keep line breaks or one long line
     'preprocessing__number_length': [False, True],
     'preprocessing__number_richness': [False, True],
     'preprocessing__number_repetition': [False, True],
@@ -112,8 +115,14 @@ PREPROCESSING_SPACE = {
 # Model options per model (added to the cleaning options)
 MODEL_SPACES = {
     'tfidf': {
-        'features__text__ngram_range': [(1, 1), (1, 2)],
-        'classifier__C': [0.5, 1.0, 2.0],
+        'features__text__ngram_range': [(1, 1), (1, 2), (1, 3)],
+        'features__text__min_df': [1, 2, 3, 5],
+        'features__text__max_df': [0.9, 1.0],
+        'features__text__max_features': [20_000, 50_000, 100_000, 200_000],
+        'features__text__sublinear_tf': [True, False],
+        'features__text__char_ngrams': [False, True],     # + pieces of 3-5 letters
+        'classifier__C': [0.1, 0.5, 1.0, 2.0],
+        'classifier__class_weight': [None, 'balanced'],
     },
     'complement_nb': {
         'features__text__ngram_range': [(1, 1), (1, 2)],
@@ -125,19 +134,46 @@ MODEL_SPACES = {
     },
     'neural_network': {
         'features__text__embedding': ['tfidf', 'word2vec', 'roberta'],
+        'features__text__embedding_size': [100, 200, 300],   # TF-IDF / Word2Vec only
         'classifier__hidden_size': [256, 512, 1024],
+        'classifier__number_of_layers': [1, 2, 3],
         'classifier__dropout': [0.2, 0.3, 0.5],
         'classifier__learning_rate': [3e-4, 1e-3, 3e-3],
+        'classifier__batch_size': [64, 128, 256, 512],
+        'classifier__max_epochs': [30],                     # early stopping decides when to stop
+        'classifier__patience': [3, 5],
         'classifier__class_weight': [None, 'sqrt', 'balanced'],
     },
+    # Wide RoBERTa space of the earlier searches (results in reports/search_2026-12-05 and
+    # reports/search). The settings that did not matter much are now fixed to their best value,
+    # so the few slow trials go to the transformer, the oversampling and the class weights.
+    #     'classifier__model_name': ['distilroberta-base', 'roberta-base'],
+    #     'classifier__max_length': [256, 512],
+    #     'classifier__truncation': ['head_tail', 'chunks'],
+    #     'classifier__max_pieces': [2, 4, 6],
+    #     'classifier__pooling': ['cls', 'mean'],
+    #     'classifier__learning_rate': [1e-5, 2e-5, 3e-5, 4e-5],
+    #     'classifier__max_epochs': [2, 3],
+    #     'classifier__batch_size': [16, 32],
+    #     'classifier__weight_decay': [0.0, 0.01, 0.1],
+    #     'classifier__warmup_ratio': [0.0, 0.06, 0.1],
+    #     'classifier__dropout': [0.1, 0.2],
+    #     'classifier__label_smoothing': [0.0, 0.1, 0.2],
     'roberta': {
-        'classifier__model_name': ['distilroberta-base', 'roberta-base'],
-        'classifier__max_length': [256, 512],          # tokens per piece
-        'classifier__truncation': ['head_tail', 'chunks'],   # start+end only, or the whole song in pieces
-        'classifier__pooling': ['cls', 'mean'],
-        'classifier__learning_rate': [2e-5, 3e-5, 4e-5],
-        'classifier__class_weight': [None, 'sqrt'],
-        'classifier__label_smoothing': [0.0, 0.1],
+        'classifier__model_name': ['roberta-base', 'microsoft/deberta-v3-base'],
+        'classifier__max_length': [256],               # tokens per piece
+        'classifier__truncation': ['chunks'],          # the whole song in pieces
+        'classifier__max_pieces': [4],
+        'classifier__pooling': ['cls'],
+        'classifier__learning_rate': [2e-5, 3e-5],
+        'classifier__max_epochs': [2],
+        'classifier__batch_size': [16],
+        'classifier__weight_decay': [0.01],
+        'classifier__warmup_ratio': [0.06],
+        'classifier__dropout': [0.1],
+        'classifier__label_smoothing': [0.1],
+        'classifier__class_weight': [None, 'sqrt'],         # 'balanced' was too strong (reports/check)
+        'classifier__oversample': [1, 2, 3],                # rb, country, rock seen 1x, 2x or 3x per epoch
     },
 }
 
@@ -147,6 +183,7 @@ NATURAL_TEXT = {
     'preprocessing__remove_stopwords': False,
     'preprocessing__strip_punctuation': False,
     'preprocessing__word_form': 'none',
+    'preprocessing__lowercase': False,      # RoBERTa is case-sensitive
 }
 
 # The full search space of each model = cleaning + number options + its model options
@@ -164,6 +201,7 @@ SEARCH = {
     'method': 'hyperband',      # 'hyperband' | 'tpe' | 'none'
     'trials': 30,
     'timeout_hours': None,      # stop the search after this many hours (None = no limit)
+    'metric': 'f1_macro',       # what the search maximizes (Kaggle score matches F1 macro: every genre counts the same)
 }
 
 RUN = {

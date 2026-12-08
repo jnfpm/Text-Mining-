@@ -7,6 +7,8 @@
 torch>=2.7
 transformers>=4.45
 skorch>=1.0
+sentencepiece     # DeBERTa-v3 tokenizer
+protobuf
 nltk
 unidecode
 regex

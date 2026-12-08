@@ -12,6 +12,7 @@
 #
 # A ('stack', ...) line trains the stack once, with the best RoBERTa settings the
 # searches before it found as its main voter (report in reports/runs/).
+# A ('stack_check', ...) line only scores the stack with every combiner (check_stack.py).
 
 import json
 import os
@@ -33,7 +34,7 @@ for stream in [sys.stdout, sys.stderr]:
         pass
 
 from classification_model import ClassificationModel, main
-from config import MODEL_PARAMETERS, PREPROCESSING, RUN
+from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
 from overnight_experiments import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
@@ -57,6 +58,28 @@ PLANS = {
         ('roberta', 'tpe', 4),
         ('stack', 'none', 0),
     ],
+    # About 10 hours: every model setting searched (TF-IDF with letter pieces, MLP with
+    # layers / batch size / embedding size, RoBERTa with epochs, weight decay, warmup,
+    # dropout...), then one stack check with the best RoBERTa (all combiners, +/- bias).
+    # TF-IDF 1 h + MLP 1.2 h + RoBERTa 2.5 h of searching, plus up to ~2-3 h for the
+    # last trials to finish, plus ~1.5 h for the stack check.
+    'overnight2': [
+        ('tfidf', 'hyperband', 0.5),
+        ('tfidf', 'tpe', 0.5),
+        ('neural_network', 'hyperband', 0.6),
+        ('neural_network', 'tpe', 0.6),
+        ('roberta', 'hyperband', 1.25),
+        ('roberta', 'tpe', 1.25),
+        ('stack_check', 'none', 0),
+    ],
+    # About 10 hours: RoBERTa vs DeBERTa-v3, with oversampling of rb, country and rock
+    # (focused space in config.py). One DeBERTa trial takes ~1.5-2.5 h, so the hours
+    # leave room for the last trial. Every trial's probabilities go to reports/search/trials/
+    # so they can be averaged with rare_genres.py.
+    'overnight3': [
+        ('roberta', 'hyperband', 3.5),
+        ('roberta', 'tpe', 3.5),
+    ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
         ('neural_network', 'hyperband', 4),
@@ -75,7 +98,7 @@ def load_best_roberta_settings():
     returns an empty dict if no RoBERTa search has finished a trial yet
     """
     best_settings = {}
-    best_accuracy = -1.0
+    best_score = -1.0
     for method in ['hyperband', 'tpe']:
         report_file = SEARCH_FOLDER / f'roberta_{method}.json'
         if not report_file.exists():
@@ -84,10 +107,10 @@ def load_best_roberta_settings():
             report = json.load(json_file)
         if report['best'] is None:
             continue
-        accuracy = report['best']['metrics']['accuracy']
-        print(f'Best RoBERTa with {method}: accuracy {accuracy:.4f}', flush=True)
-        if accuracy > best_accuracy:
-            best_accuracy = accuracy
+        score = report['best']['metrics'][SEARCH['metric']]
+        print(f"Best RoBERTa with {method}: {SEARCH['metric']} {score:.4f}", flush=True)
+        if score > best_score:
+            best_score = score
             best_settings = report['best']['settings']
     return best_settings
 
@@ -146,6 +169,10 @@ if __name__ == '__main__':
         try:
             if model_name == 'stack':
                 run_stack_with_best_roberta()
+            elif model_name == 'stack_check':
+                # imported here: check_stack.py imports this file (circular import)
+                from check_stack import run_stack_check
+                run_stack_check()
             else:
                 main(['--model', model_name, '--search', method, '--trials', str(TRIALS_LIMIT),
                       '--timeout-hours', str(hours)])

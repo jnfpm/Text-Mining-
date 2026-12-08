@@ -13,6 +13,7 @@
 # probabilities of the best model are saved in reports/search/.
 
 import json
+import shutil
 import time
 from pathlib import Path
 
@@ -22,11 +23,13 @@ from sklearn.metrics import balanced_accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 
 from classification_model import compute_metrics, save_submission
-from config import NATURAL_TEXT
+from config import NATURAL_TEXT, SEARCH
 from overnight_experiments import keep_computer_awake
 
 SEARCH_FOLDER = Path('reports') / 'search'
+TRIALS_FOLDER = SEARCH_FOLDER / 'trials'   # probabilities of every finished trial (to average later)
 DATA_FRACTIONS = [1 / 9, 1 / 3, 1.0]   # Hyperband steps: share of training songs used
+SEARCH_METRIC = SEARCH['metric']       # accuracy would favour the big genres (pop, rap)
 
 
 def score_model(pipeline, X, y):
@@ -80,7 +83,7 @@ class Search:
         SEARCH_FOLDER.mkdir(parents=True, exist_ok=True)
 
     def objective(self, trial):
-        """Trains one set of settings and returns its validation accuracy."""
+        """Trains one set of settings and returns its validation score (SEARCH_METRIC)."""
         train, training, validation, test, template = self.data
         X_train = training.drop(columns='tag')
         y_train = training['tag'].to_numpy()
@@ -109,7 +112,7 @@ class Search:
                   f"accuracy {metrics['accuracy']:.4f} | f1_macro {metrics['f1_macro']:.4f}",
                   flush=True)
 
-            trial.report(metrics['accuracy'], step)
+            trial.report(metrics[SEARCH_METRIC], step)
             if trial.should_prune():
                 record['state'] = 'pruned'
                 record['seconds'] = round(time.time() - trial_started)
@@ -117,15 +120,34 @@ class Search:
                 self.save_report()
                 raise optuna.TrialPruned()
 
+        trial_file = self.save_probabilities(trial.number, pipeline)
         record['seconds'] = round(time.time() - trial_started)
         self.trials.append(record)
-        if metrics['accuracy'] > self.best_score:
-            self.best_score = metrics['accuracy']
-            self.save_best(trial.number, settings, pipeline, metrics)
+        if metrics[SEARCH_METRIC] > self.best_score:
+            self.best_score = metrics[SEARCH_METRIC]
+            self.save_best(trial.number, settings, pipeline, metrics, trial_file)
         self.save_report()
-        return metrics['accuracy']
+        return metrics[SEARCH_METRIC]
 
-    def save_best(self, trial_number, settings, pipeline, metrics):
+    def save_probabilities(self, trial_number, pipeline):
+        """Saves the validation and test probabilities of one finished trial.
+
+        returns the file name, or None if the model has no probabilities
+        """
+        if not hasattr(pipeline, 'predict_proba'):
+            return None
+        train, training, validation, test, template = self.data
+        TRIALS_FOLDER.mkdir(parents=True, exist_ok=True)
+        trial_file = TRIALS_FOLDER / f'{self.file_name}_trial{trial_number}.npz'
+        np.savez_compressed(trial_file,
+                            classes=pipeline.classes_,
+                            validation_ids=validation['id'].to_numpy(),
+                            validation_probabilities=pipeline.predict_proba(validation.drop(columns='tag')),
+                            test_ids=test['id'].to_numpy(),
+                            test_probabilities=pipeline.predict_proba(test))
+        return trial_file
+
+    def save_best(self, trial_number, settings, pipeline, metrics, trial_file):
         """Saves the probabilities and the submission of the best model so far."""
         train, training, validation, test, template = self.data
         X_valid = validation.drop(columns='tag')
@@ -140,13 +162,9 @@ class Search:
             'features': pipeline.named_steps['features'].get_params(),
             'classifier': pipeline.named_steps['classifier'].get_params(),
         }
-        if hasattr(pipeline, 'predict_proba'):
-            np.savez_compressed(SEARCH_FOLDER / f'{self.file_name}_best.npz',
-                                classes=pipeline.classes_,
-                                validation_ids=validation['id'].to_numpy(),
-                                validation_probabilities=pipeline.predict_proba(X_valid),
-                                test_ids=test['id'].to_numpy(),
-                                test_probabilities=pipeline.predict_proba(test))
+        # The trial's probabilities are already saved: copy them instead of predicting again
+        if trial_file is not None:
+            shutil.copy(trial_file, SEARCH_FOLDER / f'{self.file_name}_best.npz')
         save_submission(pipeline, test, template,
                         SEARCH_FOLDER / f'{self.file_name}_submission.csv', 'data')
 
@@ -156,6 +174,7 @@ class Search:
             'model': self.model_name,
             'method': self.method,
             'seed': self.random_state,
+            'metric': SEARCH_METRIC,
             'search_space': self.search_space,
             'hours': round((time.time() - self.started) / 3600, 2),
             'number_of_trials': len(self.trials),
@@ -198,7 +217,7 @@ def run_search(experiment, model_name, method, search_space, data_dir,
     if search.best is None:
         print('No trial finished, so there is no best model.')
         return None
-    print(f'\nBest trial: {search.best["trial"]} | accuracy {search.best_score:.4f}')
+    print(f'\nBest trial: {search.best["trial"]} | {SEARCH_METRIC} {search.best_score:.4f}')
     print(f'Best settings: {search.best["settings"]}')
     print(f'Saved everything to {SEARCH_FOLDER / search.file_name}.json')
     return search.best

@@ -209,3 +209,17 @@ def transcription_flags(text):
         if content and _UNKNOWN.fullmatch(content):
             unknown_markers = unknown_markers + 1
     return {"is_snippet": is_snippet, "unknown_markers": unknown_markers}
+
+
+# The same letter three or more times in a row ("ooooh", "yeaaah")
+_STRETCHED_LETTERS = re.compile(r"([^\W\d_])\1{2,}")
+
+
+def shorten_elongations(text):
+    """Writes stretched words with two letters: "ooooooh" -> "ooh", "yeaaah" -> "yeaah".
+
+    Stretched words use many RoBERTa tokens and many different TF-IDF words for the
+    same sound. Digits are not touched ("1000" stays "1000").
+    """
+    _require_text(text)
+    return _STRETCHED_LETTERS.sub(r"\1\1", text)

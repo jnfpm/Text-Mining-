@@ -29,11 +29,9 @@ class TextModel:
         # lowercase=False: the preprocessing step already decides about lower case
         if self.representation == 'tfidf':
             # TF-IDF: words that appear in every song (like "the") get a low score
-            return TfidfVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
-                                   max_df=self.max_df, max_features=self.max_features,
-                                   stop_words=self.stop_words, lowercase=False,
-                                   token_pattern=TOKEN_PATTERN,
-                                   sublinear_tf=self.sublinear_tf, dtype=np.float32)
+            return WordAndCharTfidf(ngram_range=self.ngram_range, min_df=self.min_df,
+                                    max_df=self.max_df, max_features=self.max_features,
+                                    stop_words=self.stop_words, sublinear_tf=self.sublinear_tf)
         if self.representation == 'count':
             # Plain word counts (what Multinomial Naive Bayes expects)
             return CountVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
@@ -41,6 +39,53 @@ class TextModel:
                                    stop_words=self.stop_words, lowercase=False,
                                    token_pattern=TOKEN_PATTERN)
         raise ValueError("representation must be 'tfidf' or 'count' (word2vec only for tfidf model).")
+
+
+class WordAndCharTfidf(TransformerMixin, BaseEstimator):
+    """TF-IDF on words, plus (if char_ngrams is True) TF-IDF on pieces of 3 to 5 letters.
+
+    Letter pieces link spellings of the same word: "nothin'", "nothing" and "nuthin"
+    share most of their pieces, so slang still counts even when it is written differently.
+    """
+
+    def __init__(self, ngram_range=(1, 2), min_df=2, max_df=1.0, max_features=20_000,
+                 stop_words=None, sublinear_tf=True, char_ngrams=False,
+                 char_max_features=100_000):
+        self.ngram_range = ngram_range
+        self.min_df = min_df
+        self.max_df = max_df
+        self.max_features = max_features
+        self.stop_words = stop_words
+        self.sublinear_tf = sublinear_tf
+        self.char_ngrams = char_ngrams
+        self.char_max_features = char_max_features
+
+    def fit(self, X, y=None):
+        # lowercase=False: the preprocessing step already decides about lower case
+        self.words_ = TfidfVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
+                                      max_df=self.max_df, max_features=self.max_features,
+                                      stop_words=self.stop_words, lowercase=False,
+                                      token_pattern=TOKEN_PATTERN,
+                                      sublinear_tf=self.sublinear_tf, dtype=np.float32)
+        self.words_.fit(X)
+        self.vocabulary_ = self.words_.vocabulary_
+        self.letters_ = None
+        if self.char_ngrams:
+            # char_wb: letter pieces are taken inside words only, not across spaces
+            self.letters_ = TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 5), min_df=5,
+                                            max_features=self.char_max_features,
+                                            lowercase=False, sublinear_tf=self.sublinear_tf,
+                                            dtype=np.float32)
+            self.letters_.fit(X)
+        return self
+
+    def transform(self, X):
+        from scipy.sparse import hstack
+
+        word_scores = self.words_.transform(X)
+        if self.letters_ is None:
+            return word_scores
+        return hstack([word_scores, self.letters_.transform(X)]).tocsr()
 
 
 def tokenize_corpus(texts):
