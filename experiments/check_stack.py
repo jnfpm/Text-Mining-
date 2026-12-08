@@ -21,7 +21,7 @@ from sklearn.metrics import confusion_matrix
 from classification_model import ClassificationModel
 from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
-from models.neural_network import split_table
+from models.transformer import split_table
 from models.stack import COMBINERS, tune_genre_bias
 from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline

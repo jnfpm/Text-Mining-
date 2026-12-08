@@ -8,7 +8,7 @@ from sklearn.base import clone
 from sklearn.pipeline import Pipeline
 
 from models import get_model
-from models.neural_network import NeuralNetworkClassifier, class_weights, truncate_ids
+from models.transformer import TransformerClassifier, class_weights, truncate_ids
 
 
 class ClassicalModelTests(unittest.TestCase):
@@ -60,7 +60,7 @@ import preprocessing_pipeline
 import classification_model
 from models import get_model
 
-for name in ('tfidf', 'complement_nb', 'multinomial_nb', 'neural_network', 'roberta', 'stack'):
+for name in ('tfidf', 'complement_nb', 'multinomial_nb', 'mlp', 'roberta', 'stack'):
     model = get_model(name)
     model.build_features()
     model.build_classifier()
@@ -79,7 +79,7 @@ class NeuralConfigurationTests(unittest.TestCase):
     def test_neural_configuration_is_cloneable_without_building_a_network(self):
         model = get_model('roberta', device='cpu', max_length=128, max_epochs=2)
         classifier = clone(model.build_classifier())
-        self.assertIsInstance(classifier, NeuralNetworkClassifier)
+        self.assertIsInstance(classifier, TransformerClassifier)
         self.assertEqual(classifier.device, 'cpu')
         self.assertEqual(classifier.max_length, 128)
         self.assertEqual(classifier.max_epochs, 2)

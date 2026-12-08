@@ -46,8 +46,8 @@ PLANS = {
     # About 3 h 10 min: only the MLP, because one RoBERTa trial takes 1-1.5 h.
     # 2 h 24 min of searching + up to ~45 min for the last trials to finish.
     'afternoon': [
-        ('neural_network', 'hyperband', 1.2),
-        ('neural_network', 'tpe', 1.2),
+        ('mlp', 'hyperband', 1.2),
+        ('mlp', 'tpe', 1.2),
     ],
     # About 16 hours: fine-tuned RoBERTa, every combination of whole song / start+end,
     # 256 / 512 tokens, number columns on/off, cleaning and model settings
@@ -66,8 +66,8 @@ PLANS = {
     'overnight2': [
         ('tfidf', 'hyperband', 0.5),
         ('tfidf', 'tpe', 0.5),
-        ('neural_network', 'hyperband', 0.6),
-        ('neural_network', 'tpe', 0.6),
+        ('mlp', 'hyperband', 0.6),
+        ('mlp', 'tpe', 0.6),
         ('roberta', 'hyperband', 1.25),
         ('roberta', 'tpe', 1.25),
         ('stack_check', 'none', 0),
@@ -82,8 +82,8 @@ PLANS = {
     ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
-        ('neural_network', 'hyperband', 4),
-        ('neural_network', 'tpe', 4),
+        ('mlp', 'hyperband', 4),
+        ('mlp', 'tpe', 4),
         ('roberta', 'hyperband', 16),
         ('roberta', 'tpe', 16),
         ('stack', 'none', 0),

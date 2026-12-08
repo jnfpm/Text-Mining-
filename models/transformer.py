@@ -87,7 +87,7 @@ def split_table(X):
     return texts, X.iloc[:, 1:].to_numpy(dtype=np.float32)
 
 
-class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
+class TransformerClassifier(ClassifierMixin, BaseEstimator):
     """sklearn-compatible wrapper: tokenizer + skorch NeuralNetClassifier."""
 
     def __init__(self, model_name='distilroberta-base', max_length=256,
@@ -282,18 +282,18 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
 
-class NeuralNetworkModel:
-    """Gives the neural network the same build_features / build_classifier methods
+class TransformerModel:
+    """Gives the transformer the same build_features / build_classifier methods
     as the classical models, so ClassificationModel can use any of them."""
 
     reads_table = True     # gets the cleaned lyrics + number columns, not a word matrix
 
     def __init__(self, **parameters):
         self.parameters = parameters
-        NeuralNetworkClassifier(**parameters)  # fail fast on unknown names
+        TransformerClassifier(**parameters)  # fail fast on unknown names
 
     def build_features(self):
         return FunctionTransformer(validate=False)  # the classifier tokenizes raw text itself
 
     def build_classifier(self):
-        return NeuralNetworkClassifier(**self.parameters)
+        return TransformerClassifier(**self.parameters)
