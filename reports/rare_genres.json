@@ -1,0 +1,62 @@
+{
+  "seed": 39,
+  "model_files": [
+    "reports\\search_2026-12-05\\roberta_tpe_best.npz",
+    "reports\\search_2026-12-05\\roberta_hyperband_best.npz",
+    "reports\\search\\roberta_tpe_best.npz",
+    "reports\\search\\roberta_hyperband_best.npz"
+  ],
+  "folds": 5,
+  "results": {
+    "average": {
+      "accuracy": 0.7316341273663542,
+      "f1_macro": 0.6173102986587493,
+      "f1_per_genre": {
+        "country": 0.4223,
+        "misc": 0.8464,
+        "pop": 0.7361,
+        "rap": 0.8953,
+        "rb": 0.2614,
+        "rock": 0.5423
+      }
+    },
+    "average + bias": {
+      "accuracy": 0.7204089949246101,
+      "f1_macro": 0.6472307129791965,
+      "f1_per_genre": {
+        "country": 0.4653,
+        "misc": 0.8526,
+        "pop": 0.712,
+        "rap": 0.8949,
+        "rb": 0.3952,
+        "rock": 0.5633
+      }
+    },
+    "average + pop-vs-genre + bias": {
+      "accuracy": 0.7218167673100433,
+      "f1_macro": 0.6453345437172292,
+      "f1_per_genre": {
+        "country": 0.4669,
+        "misc": 0.8512,
+        "pop": 0.7194,
+        "rap": 0.8939,
+        "rb": 0.3893,
+        "rock": 0.5512
+      }
+    }
+  },
+  "final_weights": {
+    "rb": 0.25,
+    "country": 0.25,
+    "rock": 0.25
+  },
+  "final_bias": {
+    "country": 0.0,
+    "misc": 0.4,
+    "pop": -0.2,
+    "rap": -0.2,
+    "rb": 0.2,
+    "rock": -0.3
+  },
+  "submission": "data\\submission_rare_genres.csv"
+}

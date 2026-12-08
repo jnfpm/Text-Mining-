@@ -1,0 +1,531 @@
+{
+  "model": "tfidf",
+  "method": "tpe",
+  "seed": 39,
+  "search_space": {
+    "preprocessing__remove_section_headers": [
+      false,
+      true
+    ],
+    "preprocessing__remove_unknown_markers": [
+      false,
+      true
+    ],
+    "preprocessing__remove_bracket_symbols": [
+      false,
+      true
+    ],
+    "preprocessing__remove_sung_brackets": [
+      false,
+      true
+    ],
+    "preprocessing__remove_repeated_lines": [
+      false,
+      true
+    ],
+    "preprocessing__lowercase": [
+      false,
+      true
+    ],
+    "preprocessing__strip_punctuation": [
+      false,
+      true
+    ],
+    "preprocessing__remove_stopwords": [
+      false,
+      true
+    ],
+    "preprocessing__word_form": [
+      "none",
+      "stem",
+      "lemma"
+    ],
+    "preprocessing__remove_snippet_notice": [
+      false,
+      true
+    ],
+    "preprocessing__shorten_elongations": [
+      false,
+      true
+    ],
+    "preprocessing__preserve_lines": [
+      true,
+      false
+    ],
+    "preprocessing__number_length": [
+      false,
+      true
+    ],
+    "preprocessing__number_richness": [
+      false,
+      true
+    ],
+    "preprocessing__number_repetition": [
+      false,
+      true
+    ],
+    "preprocessing__number_swearing": [
+      false,
+      true
+    ],
+    "preprocessing__number_pronouns": [
+      false,
+      true
+    ],
+    "preprocessing__number_sentiment": [
+      false,
+      true
+    ],
+    "preprocessing__number_emotions": [
+      false,
+      true
+    ],
+    "preprocessing__number_genre_words": [
+      false,
+      true
+    ],
+    "preprocessing__number_quality": [
+      false,
+      true
+    ],
+    "remove_duplicates": [
+      false,
+      true
+    ],
+    "features__text__ngram_range": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "features__text__min_df": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "features__text__max_df": [
+      0.9,
+      1.0
+    ],
+    "features__text__max_features": [
+      20000,
+      50000,
+      100000,
+      200000
+    ],
+    "features__text__sublinear_tf": [
+      true,
+      false
+    ],
+    "features__text__char_ngrams": [
+      false,
+      true
+    ],
+    "classifier__C": [
+      0.1,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "classifier__class_weight": [
+      null,
+      "balanced"
+    ]
+  },
+  "hours": 0.56,
+  "number_of_trials": 4,
+  "best": {
+    "trial": 0,
+    "settings": {
+      "preprocessing__remove_section_headers": false,
+      "preprocessing__remove_unknown_markers": false,
+      "preprocessing__remove_bracket_symbols": false,
+      "preprocessing__remove_sung_brackets": true,
+      "preprocessing__remove_repeated_lines": false,
+      "preprocessing__lowercase": false,
+      "preprocessing__strip_punctuation": false,
+      "preprocessing__remove_stopwords": true,
+      "preprocessing__word_form": "lemma",
+      "preprocessing__remove_snippet_notice": false,
+      "preprocessing__shorten_elongations": true,
+      "preprocessing__preserve_lines": true,
+      "preprocessing__number_length": true,
+      "preprocessing__number_richness": false,
+      "preprocessing__number_repetition": false,
+      "preprocessing__number_swearing": false,
+      "preprocessing__number_pronouns": false,
+      "preprocessing__number_sentiment": true,
+      "preprocessing__number_emotions": true,
+      "preprocessing__number_genre_words": false,
+      "preprocessing__number_quality": true,
+      "remove_duplicates": true,
+      "features__text__ngram_range": [
+        1,
+        1
+      ],
+      "features__text__min_df": 3,
+      "features__text__max_df": 0.9,
+      "features__text__max_features": 100000,
+      "features__text__sublinear_tf": true,
+      "features__text__char_ngrams": true,
+      "classifier__C": 0.5,
+      "classifier__class_weight": null
+    },
+    "metrics": {
+      "accuracy": 0.6724335938947135,
+      "f1_macro": 0.49761442809932976,
+      "f1_weighted": 0.650213177302835,
+      "balanced_accuracy": 0.46136193652740437
+    },
+    "classification_report": {
+      "country": {
+        "precision": 0.5408163265306123,
+        "recall": 0.15295815295815296,
+        "f1-score": 0.23847019122609675,
+        "support": 693.0
+      },
+      "misc": {
+        "precision": 0.8380809595202399,
+        "recall": 0.49556737588652483,
+        "f1-score": 0.6228412256267409,
+        "support": 1128.0
+      },
+      "pop": {
+        "precision": 0.6236918915070834,
+        "recall": 0.785880875493362,
+        "f1-score": 0.6954554475094264,
+        "support": 11148.0
+      },
+      "rap": {
+        "precision": 0.8423541122309319,
+        "recall": 0.8772839186212259,
+        "f1-score": 0.8594642630443062,
+        "support": 7717.0
+      },
+      "rb": {
+        "precision": 0.4280442804428044,
+        "recall": 0.09347300564061241,
+        "f1-score": 0.15343915343915343,
+        "support": 1241.0
+      },
+      "rock": {
+        "precision": 0.4871523178807947,
+        "recall": 0.363008290564548,
+        "f1-score": 0.4160162877502545,
+        "support": 5066.0
+      },
+      "accuracy": 0.6724335938947135,
+      "macro avg": {
+        "precision": 0.6266899813520778,
+        "recall": 0.46136193652740437,
+        "f1-score": 0.49761442809932976,
+        "support": 26993.0
+      },
+      "weighted avg": {
+        "precision": 0.6584159419718163,
+        "recall": 0.6724335938947135,
+        "f1-score": 0.650213177302835,
+        "support": 26993.0
+      }
+    },
+    "preprocessing": {
+      "lowercase": false,
+      "n_jobs": -1,
+      "normalize_unicode": true,
+      "number_emotions": true,
+      "number_genre_words": false,
+      "number_length": true,
+      "number_pronouns": false,
+      "number_quality": true,
+      "number_repetition": false,
+      "number_richness": false,
+      "number_sentiment": true,
+      "number_swearing": false,
+      "output_column": "lyrics_processed",
+      "preserve_lines": true,
+      "remove_bracket_symbols": false,
+      "remove_performer_names": true,
+      "remove_production_credits": true,
+      "remove_repeated_lines": false,
+      "remove_section_headers": false,
+      "remove_snippet_notice": false,
+      "remove_stopwords": true,
+      "remove_sung_brackets": true,
+      "remove_unbracketed_headers": true,
+      "remove_unknown_markers": false,
+      "repair_mixed_script": false,
+      "shorten_elongations": true,
+      "strip_punctuation": false,
+      "text_column": "lyrics",
+      "word_form": "lemma"
+    },
+    "features": {
+      "n_jobs": null,
+      "remainder": "drop",
+      "sparse_threshold": 0.3,
+      "transformer_weights": null,
+      "transformers": [
+        [
+          "text",
+          "WordAndCharTfidf(char_ngrams=True, max_df=0.9, max_features=100000, min_df=3,\n                 ngram_range=(1, 1))",
+          "lyrics_processed"
+        ],
+        [
+          "numbers",
+          "MinMaxScaler()",
+          "<sklearn.compose._column_transformer.make_column_selector object at 0x000001AF5F933800>"
+        ]
+      ],
+      "verbose": false,
+      "verbose_feature_names_out": true,
+      "text": "WordAndCharTfidf(char_ngrams=True, max_df=0.9, max_features=100000, min_df=3,\n                 ngram_range=(1, 1))",
+      "numbers": "MinMaxScaler()",
+      "text__char_max_features": 100000,
+      "text__char_ngrams": true,
+      "text__max_df": 0.9,
+      "text__max_features": 100000,
+      "text__min_df": 3,
+      "text__ngram_range": [
+        1,
+        1
+      ],
+      "text__stop_words": null,
+      "text__sublinear_tf": true,
+      "numbers__clip": false,
+      "numbers__copy": true,
+      "numbers__feature_range": [
+        0,
+        1
+      ]
+    },
+    "classifier": {
+      "C": 0.5,
+      "class_weight": null,
+      "dual": "auto",
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "loss": "squared_hinge",
+      "max_iter": 5000,
+      "multi_class": "ovr",
+      "penalty": "l2",
+      "random_state": 39,
+      "tol": 0.0001,
+      "verbose": 0
+    }
+  },
+  "trials": [
+    {
+      "trial": 0,
+      "settings": {
+        "preprocessing__remove_section_headers": false,
+        "preprocessing__remove_unknown_markers": false,
+        "preprocessing__remove_bracket_symbols": false,
+        "preprocessing__remove_sung_brackets": true,
+        "preprocessing__remove_repeated_lines": false,
+        "preprocessing__lowercase": false,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": true,
+        "preprocessing__word_form": "lemma",
+        "preprocessing__remove_snippet_notice": false,
+        "preprocessing__shorten_elongations": true,
+        "preprocessing__preserve_lines": true,
+        "preprocessing__number_length": true,
+        "preprocessing__number_richness": false,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": false,
+        "preprocessing__number_pronouns": false,
+        "preprocessing__number_sentiment": true,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": true,
+        "features__text__ngram_range": [
+          1,
+          1
+        ],
+        "features__text__min_df": 3,
+        "features__text__max_df": 0.9,
+        "features__text__max_features": 100000,
+        "features__text__sublinear_tf": true,
+        "features__text__char_ngrams": true,
+        "classifier__C": 0.5,
+        "classifier__class_weight": null
+      },
+      "steps": [
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.6724335938947135,
+            "f1_macro": 0.49761442809932976,
+            "f1_weighted": 0.650213177302835,
+            "balanced_accuracy": 0.46136193652740437
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 593
+    },
+    {
+      "trial": 1,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_unknown_markers": true,
+        "preprocessing__remove_bracket_symbols": true,
+        "preprocessing__remove_sung_brackets": false,
+        "preprocessing__remove_repeated_lines": true,
+        "preprocessing__lowercase": true,
+        "preprocessing__strip_punctuation": true,
+        "preprocessing__remove_stopwords": true,
+        "preprocessing__word_form": "stem",
+        "preprocessing__remove_snippet_notice": false,
+        "preprocessing__shorten_elongations": false,
+        "preprocessing__preserve_lines": false,
+        "preprocessing__number_length": true,
+        "preprocessing__number_richness": false,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": true,
+        "preprocessing__number_pronouns": false,
+        "preprocessing__number_sentiment": true,
+        "preprocessing__number_emotions": false,
+        "preprocessing__number_genre_words": true,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": true,
+        "features__text__ngram_range": [
+          1,
+          2
+        ],
+        "features__text__min_df": 1,
+        "features__text__max_df": 1.0,
+        "features__text__max_features": 200000,
+        "features__text__sublinear_tf": true,
+        "features__text__char_ngrams": false,
+        "classifier__C": 1.0,
+        "classifier__class_weight": "balanced"
+      },
+      "steps": [
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.6337939465787427,
+            "f1_macro": 0.5032780600386079,
+            "f1_weighted": 0.6289744142313166,
+            "balanced_accuracy": 0.4894541684337126
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 362
+    },
+    {
+      "trial": 2,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_unknown_markers": true,
+        "preprocessing__remove_bracket_symbols": true,
+        "preprocessing__remove_sung_brackets": true,
+        "preprocessing__remove_repeated_lines": true,
+        "preprocessing__lowercase": false,
+        "preprocessing__strip_punctuation": false,
+        "preprocessing__remove_stopwords": true,
+        "preprocessing__word_form": "stem",
+        "preprocessing__remove_snippet_notice": true,
+        "preprocessing__shorten_elongations": true,
+        "preprocessing__preserve_lines": false,
+        "preprocessing__number_length": false,
+        "preprocessing__number_richness": false,
+        "preprocessing__number_repetition": false,
+        "preprocessing__number_swearing": true,
+        "preprocessing__number_pronouns": false,
+        "preprocessing__number_sentiment": true,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": true,
+        "features__text__ngram_range": [
+          1,
+          1
+        ],
+        "features__text__min_df": 5,
+        "features__text__max_df": 1.0,
+        "features__text__max_features": 100000,
+        "features__text__sublinear_tf": true,
+        "features__text__char_ngrams": false,
+        "classifier__C": 0.5,
+        "classifier__class_weight": null
+      },
+      "steps": [
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.6660986181602637,
+            "f1_macro": 0.46677074500754384,
+            "f1_weighted": 0.6350996378703703,
+            "balanced_accuracy": 0.4353059701375835
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 423
+    },
+    {
+      "trial": 3,
+      "settings": {
+        "preprocessing__remove_section_headers": true,
+        "preprocessing__remove_unknown_markers": false,
+        "preprocessing__remove_bracket_symbols": false,
+        "preprocessing__remove_sung_brackets": true,
+        "preprocessing__remove_repeated_lines": true,
+        "preprocessing__lowercase": true,
+        "preprocessing__strip_punctuation": true,
+        "preprocessing__remove_stopwords": false,
+        "preprocessing__word_form": "none",
+        "preprocessing__remove_snippet_notice": true,
+        "preprocessing__shorten_elongations": true,
+        "preprocessing__preserve_lines": false,
+        "preprocessing__number_length": false,
+        "preprocessing__number_richness": true,
+        "preprocessing__number_repetition": true,
+        "preprocessing__number_swearing": true,
+        "preprocessing__number_pronouns": true,
+        "preprocessing__number_sentiment": false,
+        "preprocessing__number_emotions": true,
+        "preprocessing__number_genre_words": false,
+        "preprocessing__number_quality": true,
+        "remove_duplicates": true,
+        "features__text__ngram_range": [
+          1,
+          1
+        ],
+        "features__text__min_df": 2,
+        "features__text__max_df": 0.9,
+        "features__text__max_features": 20000,
+        "features__text__sublinear_tf": false,
+        "features__text__char_ngrams": true,
+        "classifier__C": 0.1,
+        "classifier__class_weight": "balanced"
+      },
+      "steps": [
+        {
+          "training_songs": 107945,
+          "metrics": {
+            "accuracy": 0.623865446597266,
+            "f1_macro": 0.5168445942707156,
+            "f1_weighted": 0.6299809536440373,
+            "balanced_accuracy": 0.5641150164292686
+          }
+        }
+      ],
+      "state": "complete",
+      "seconds": 470
+    }
+  ]
+}
