@@ -1,4 +1,4 @@
-"""PyTorch network used by models.neural_network (imported lazily: needs torch)."""
+"""PyTorch network used by models.transformer (imported lazily: needs torch)."""
 import math
 import sys
 

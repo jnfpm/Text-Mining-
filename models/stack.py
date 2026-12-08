@@ -1,7 +1,7 @@
 # Stack model - supervised and unsupervised models voting together
 #
 # Voters (each gives every song one probability per genre):
-#   main     - the neural network (MLP on embeddings) or a fine-tuned RoBERTa
+#   main     - the MLP (on embeddings) or a fine-tuned RoBERTa
 #   tfidf    - TF-IDF + logistic regression: exact words, slang, swear words
 #   knn      - k nearest neighbours: the genres of the most similar training songs
 #   clusters - unsupervised clustering (k-means, DBSCAN, HDBSCAN or OPTICS): songs are
@@ -29,7 +29,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from tqdm.auto import tqdm
 
 from lyric_features import RobertaEmbedding
-from .neural_network import split_table
+from .transformer import split_table
 
 MAX_SONGS_FOR_DENSITY_CLUSTERING = 20_000   # DBSCAN/HDBSCAN/OPTICS get slow on more songs
 
@@ -241,15 +241,15 @@ def build_tfidf_voter():
 
 
 def build_main_voter(main_model, main_parameters):
-    """The main neural voter: 'neural_network' (MLP) or 'roberta' (fine-tuned transformer)."""
-    if main_model == 'neural_network':
+    """The main neural voter: 'mlp' (MLP) or 'roberta' (fine-tuned transformer)."""
+    if main_model == 'mlp':
         from .mlp import MLPModel
         model = MLPModel(**main_parameters)
         return make_pipeline(model.build_features(), model.build_classifier())
     if main_model == 'roberta':
-        from .neural_network import NeuralNetworkClassifier
-        return NeuralNetworkClassifier(**main_parameters)
-    raise ValueError("main_model must be 'neural_network' or 'roberta'.")
+        from .transformer import TransformerClassifier
+        return TransformerClassifier(**main_parameters)
+    raise ValueError("main_model must be 'mlp' or 'roberta'.")
 
 
 class StackClassifier(ClassifierMixin, BaseEstimator):
@@ -259,7 +259,7 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
     trust voters that only memorised the training songs.
     """
 
-    def __init__(self, main_model='neural_network', main_parameters=None,
+    def __init__(self, main_model='mlp', main_parameters=None,
                  cluster_algorithm='kmeans', cluster_settings=None, combiner='stacker',
                  neighbours=25, combiner_share=0.2, tune_bias=False, random_state=39):
         self.main_model = main_model

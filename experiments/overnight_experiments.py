@@ -25,7 +25,7 @@ from sklearn.metrics import balanced_accuracy_score, classification_report
 
 from classification_model import ClassificationModel, compute_metrics
 from config import PREPROCESSING, RUN
-from models.neural_network import NeuralNetworkClassifier
+from models.transformer import TransformerClassifier
 from preprocessing_pipeline import PreprocessingPipeline
 from tools.keep_awake import keep_computer_awake
 from tools.datasets import training_keep_mask
@@ -99,7 +99,7 @@ def run_experiment(experiment, data):
     training = data['training']
     validation = data['validation']
     test = data['test']
-    model = NeuralNetworkClassifier(**experiment['parameters'])
+    model = TransformerClassifier(**experiment['parameters'])
     model.fit(training['lyrics_processed'], training['tag'].to_numpy())
 
     # Probabilities for every genre, so models can be averaged later

@@ -2,7 +2,7 @@
 #
 # How to run (from the project folder):
 #     python classification_model.py --model roberta                 (Hyperband search, the default)
-#     python classification_model.py --model neural_network --search tpe
+#     python classification_model.py --model mlp --search tpe
 #     python classification_model.py --model stack --search none     (one run, no search)
 #     python classification_model.py --model tfidf --search none --sample-size 5000
 #

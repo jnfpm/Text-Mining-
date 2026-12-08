@@ -1,6 +1,6 @@
 # Settings for every model and run - change values here instead of in the code
 
-MODEL = 'tfidf'     # tfidf | complement_nb | multinomial_nb | neural_network | roberta | stack
+MODEL = 'tfidf'     # tfidf | complement_nb | multinomial_nb | mlp | roberta | stack
 
 # Text cleaning (only the lyrics are used, never artist or year)
 PREPROCESSING = {
@@ -57,7 +57,7 @@ MODEL_PARAMETERS = {
         'min_df': 2,
         'alpha': 1.0,
     },
-    'neural_network': {         # MLP: embedding of the lyrics (+ the number columns that are on)
+    'mlp': {         # MLP: embedding of the lyrics (+ the number columns that are on)
         'embedding': 'roberta',     # 'tfidf' | 'word2vec' | 'roberta'
         'hidden_size': 512,
         'dropout': 0.3,
@@ -76,7 +76,7 @@ MODEL_PARAMETERS = {
         'class_weight': None,
     },
     'stack': {                  # winners of experiments/stack_experiments.py (see reports/stack/)
-        'main_model': 'neural_network',
+        'main_model': 'mlp',
         'cluster_algorithm': 'kmeans',
         'cluster_settings': {'n_clusters': 100},
         'combiner': 'confidence',   # main voter when it is sure, otherwise the average
@@ -132,7 +132,7 @@ MODEL_SPACES = {
         'features__text__ngram_range': [(1, 1), (1, 2)],
         'classifier__alpha': [0.1, 0.5, 1.0],
     },
-    'neural_network': {
+    'mlp': {
         'features__text__embedding': ['tfidf', 'word2vec', 'roberta'],
         'features__text__embedding_size': [100, 200, 300],   # TF-IDF / Word2Vec only
         'classifier__hidden_size': [256, 512, 1024],

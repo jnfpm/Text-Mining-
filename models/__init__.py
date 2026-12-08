@@ -3,7 +3,7 @@
 from .complement_nb import ComplementNaiveBayesModel
 from .mlp import MLPModel
 from .multinomial_nb import MultinomialNaiveBayesModel
-from .neural_network import NeuralNetworkClassifier, NeuralNetworkModel
+from .transformer import TransformerClassifier, TransformerModel
 from .stack import StackModel
 from .tfidf import TfidfModel
 
@@ -12,8 +12,8 @@ MODELS = {
     'tfidf': TfidfModel,
     'complement_nb': ComplementNaiveBayesModel,
     'multinomial_nb': MultinomialNaiveBayesModel,
-    'neural_network': MLPModel,        # small MLP on embeddings + song statistics
-    'roberta': NeuralNetworkModel,     # fine-tuned RoBERTa (needs an NVIDIA GPU)
+    'mlp': MLPModel,                   # small MLP on embeddings + song statistics
+    'roberta': TransformerModel,       # fine-tuned RoBERTa or DeBERTa (needs an NVIDIA GPU)
     'stack': StackModel,               # supervised + unsupervised voters together
 }
 
