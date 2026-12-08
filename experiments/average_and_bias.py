@@ -13,7 +13,7 @@
 # cross-validation: tune on 4 folds, score on the 5th, repeat for every fold.
 # (A pop-vs-genre TF-IDF model per rare genre was also tried here: no gain, see
 # reports/rare_genres.json.)
-# Saves reports/average_and_bias.json and data/submission_average_bias.csv.
+# Saves reports/average_and_bias.json and data/submissions/submission_average_bias.csv.
 
 import json
 from pathlib import Path
@@ -35,7 +35,7 @@ MODEL_FILES = [
 ]
 NUMBER_OF_FOLDS = 5
 REPORT_FILE = Path('reports') / 'average_and_bias.json'
-SUBMISSION_FILE = Path('data') / 'submission_average_bias.csv'
+SUBMISSION_FILE = Path('data') / 'submissions' / 'submission_average_bias.csv'
 
 
 def load_average_probabilities(model_files):

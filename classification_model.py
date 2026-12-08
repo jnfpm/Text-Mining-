@@ -296,7 +296,7 @@ def main(argv=None):
     if search == "none":
         output = args.output
         if output is None:
-            output = RUN["output_path"]
+            output = f"data/submissions/submission_{args.model}.csv"
         experiment.run(args.data_dir, output, args.sample_size, RUN["report_dir"])
     else:
         from hyperparameter_search import run_search

@@ -10,7 +10,7 @@
 #         (so small genres like country are not always beaten by pop).
 #         We tune on one half of the validation songs and check on the other
 #         half, so the score we report is not tuned on the songs it is measured on.
-# Step 4: save data/submission_ensemble.csv and a report.
+# Step 4: save data/submissions/submission_ensemble.csv and a report.
 
 import json
 from pathlib import Path
@@ -26,7 +26,7 @@ from classification_model import compute_metrics
 
 RESULTS_FOLDER = Path('reports') / 'overnight'
 CACHE_FILE = Path('data') / 'cache' / 'lyrics_only_cleaned.pkl'
-SUBMISSION_FILE = Path('data') / 'submission_ensemble.csv'
+SUBMISSION_FILE = Path('data') / 'submissions' / 'submission_ensemble.csv'
 RANDOM_STATE = 39
 WEIGHT_STEPS = [0.0, 0.5, 1.0, 1.5, 2.0]        # weights tried for each model
 BONUS_STEPS = np.linspace(-1.0, 1.0, 21)        # log-probability bonus tried per genre

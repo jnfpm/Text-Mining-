@@ -143,7 +143,7 @@ def run_stack_with_best_roberta():
         validation_size=RUN['validation_size'],
         random_state=RUN['random_state'],
     )
-    experiment.run(RUN['data_dir'], 'data/submission_stack.csv', None, RUN['report_dir'])
+    experiment.run(RUN['data_dir'], 'data/submissions/submission_stack.csv', None, RUN['report_dir'])
 
 
 if __name__ == '__main__':
