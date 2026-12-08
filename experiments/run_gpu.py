@@ -75,7 +75,7 @@ PLANS = {
     # About 10 hours: RoBERTa vs DeBERTa-v3, with oversampling of rb, country and rock
     # (focused space in config.py). One DeBERTa trial takes ~1.5-2.5 h, so the hours
     # leave room for the last trial. Every trial's probabilities go to reports/search/trials/
-    # so they can be averaged with rare_genres.py.
+    # so they can be averaged with experiments/average_and_bias.py.
     'overnight3': [
         ('roberta', 'hyperband', 3.5),
         ('roberta', 'tpe', 3.5),
