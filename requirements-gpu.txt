@@ -1,17 +1,11 @@
-# Neural model (PyTorch + CUDA). Install into the project venv:
-#   uv venv --python 3.12 .venv
-#   uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cu128
-#   uv pip install --python .venv\Scripts\python.exe -r requirements-gpu.txt
-# (or: .venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu128)
--r requirements-models.txt
-torch>=2.7
-transformers>=4.45
-skorch>=1.0
+# Extra packages for the GPU models (MLP with RoBERTa embedding, fine-tuned RoBERTa / DeBERTa)
+# Install into the project virtual environment, after requirements.txt:
+#   1. PyTorch with CUDA (NVIDIA GPU):
+#        python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   2. The rest:
+#        python -m pip install -r requirements-gpu.txt
+-r requirements.txt
+transformers
+skorch
 sentencepiece     # DeBERTa-v3 tokenizer
 protobuf
-nltk
-unidecode
-regex
-python-dotenv
-requests
-langdetect
