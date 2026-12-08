@@ -1,55 +1,30 @@
-# Text Mining course — pip equivalents of the relevant conda packages
-# Install into the text_mining venv:  pip install -r requirements.txt
+# Packages for the whole project except the GPU models (see requirements-gpu.txt)
+# Install:  python -m pip install -r requirements.txt
 
-# Core scientific stack
+# Data and machine learning
 numpy
 pandas
 scipy
+scikit-learn
+optuna              # Hyperband / TPE hyperparameter search
 
-# Plotting
+# Text tools
+nltk                # stopwords, stemming, lemmatization
+gensim              # Word2Vec
+vaderSentiment      # sentiment scores
+textblob            # sentiment (notebook)
+nrclex              # emotion words
+langdetect          # language of a song (notebook)
+unidecode
+better_profanity    # swear words (EDA notebook)
+
+# Notebooks and plots
 matplotlib
 seaborn
-plotly
-
-# Machine learning
-scikit-learn
-imbalanced-learn
-statsmodels
-
-# Text mining / NLP
-nltk
-vaderSentiment
-textblob
-langdetect
-nrclex
-gensim
-regex
-transformers
-tokenizers
-textdistance
-jellyfish
-unidecode
-python-slugify
+jupyter
+ipykernel
 tqdm
 
-# Web scraping (used in TM01 capstone)
+# Genius API (preprocessing notebook: artist and year look-up)
 requests
-requests-file
 python-dotenv
-beautifulsoup4
-lxml
-scrapy
-tldextract
-w3lib
-
-# Excel / IO
-openpyxl
-
-# Jupyter (mostly already present)
-jupyter
-notebook
-ipykernel
-ipywidgets
-
-# Mentioned in section 0.3 of the notebook
-geocoder
