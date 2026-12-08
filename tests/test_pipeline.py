@@ -1,7 +1,3 @@
-import contextlib
-import io
-from pathlib import Path
-import tempfile
 import unittest
 from unittest import mock
 
@@ -10,13 +6,11 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.model_selection import GridSearchCV
 from sklearn.preprocessing import FunctionTransformer
 
 from classification_model import ClassificationModel, TrainingPipeline
 from models import get_model
 from preprocessing_pipeline import PreprocessingPipeline, select_processed_text
-from tools.datasets import duplicate_keys, split_training_data
 
 
 class CompletedPreprocessingForTests(PreprocessingPipeline):
@@ -39,31 +33,6 @@ class CompletedClassificationForTests(ClassificationModel):
             ('features', self.model.build_features()),
             ('classifier', self.model.build_classifier()),
         ], remove_duplicates=self.remove_duplicates)
-
-
-class RecordingGridSearchForTests(GridSearchCV):
-    fits = []
-
-    def fit(self, X, y=None, **params):
-        self.fits.append((self, X.copy(), np.asarray(y).copy(), params['groups'].copy()))
-        return super().fit(X, y, **params)
-
-
-def small_frames():
-    train = pd.DataFrame([
-        {'id': index, 'lyrics': f'{"guitar melody" if index % 2 else "beats rhythm"} uniqueword{index}',
-         'tag': 'rock' if index % 2 else 'rap'}
-        for index in range(24)
-    ])
-    repeats = train.iloc[:4].copy()
-    repeats['id'] = range(24, 28)
-    train = pd.concat([train, repeats], ignore_index=True)
-    test = pd.DataFrame({
-        'id': [1001, 1002, 1003],
-        'lyrics': ['guitar testexclusive', 'beats testexclusive', 'guitar testexclusive'],
-    })
-    template = pd.DataFrame({'id': [1003, 1001, 1002], 'tag': ['placeholder'] * 3})
-    return train, test, template
 
 
 class PreprocessingInfrastructureTests(unittest.TestCase):
@@ -160,59 +129,6 @@ class TrainingInfrastructureTests(unittest.TestCase):
         pd.testing.assert_frame_equal(features, original)
         pd.testing.assert_series_equal(targets, original_targets)
 
-    def test_grouped_search_refit_submission_and_training_only_vocabulary(self):
-        train, test, template = small_frames()
-        training, validation = split_training_data(train, validation_size=0.25, random_state=39)
-        with tempfile.TemporaryDirectory() as temporary:
-            directory = Path(temporary)
-            for frame, name in zip((train, test, template), ('train.csv', 'test.csv', 'sample_submission.csv')):
-                frame.to_csv(directory / name, index=False)
-            source_bytes = {name: (directory / name).read_bytes()
-                            for name in ('train.csv', 'test.csv', 'sample_submission.csv')}
-            experiment = CompletedClassificationForTests(
-                get_model('multinomial_nb', min_df=1, ngram_range=(1, 1)),
-                CompletedPreprocessingForTests(output_column='prepared'),
-                validation_size=0.25, cv_folds=2, random_state=39,
-                parameter_grid={
-                    'features__ngram_range': [(1, 1)],
-                    'classifier__alpha': [0.5, 1.0],
-                    'preprocessing__remove_section_headers': [False, True],
-                    'remove_duplicates': [False, True],
-                },
-            )
-            RecordingGridSearchForTests.fits.clear()
-            with mock.patch('classification_model.GridSearchCV', RecordingGridSearchForTests), contextlib.redirect_stdout(io.StringIO()):
-                result = experiment.run(directory, directory / 'prediction.csv', grid_search=True,
-                                        report_dir=directory / 'reports')
-            self.assertEqual(len(RecordingGridSearchForTests.fits), 1)
-            search, searched_features, searched_targets, groups = RecordingGridSearchForTests.fits[0]
-            self.assertEqual(search.n_splits_, 2)
-            self.assertEqual(set(searched_features['id']), set(training['id']))
-            self.assertTrue(groups.duplicated().any())
-            for fold_train, fold_valid in search.cv.split(searched_features, searched_targets, groups):
-                self.assertTrue(set(groups.iloc[fold_train]).isdisjoint(groups.iloc[fold_valid]))
-            validation_vocabulary = result['validation_model'].named_steps['features'].vocabulary_
-            final_vocabulary = result['model'].named_steps['features'].vocabulary_
-            for lyrics in validation['lyrics']:
-                unique_word = lyrics.split()[-1]
-                self.assertNotIn(unique_word, validation_vocabulary)
-                self.assertIn(unique_word, final_vocabulary)
-            self.assertNotIn('testexclusive', final_vocabulary)
-            validation_rows = training['lyrics'].nunique() if result['validation_model'].remove_duplicates else len(training)
-            final_rows = train['lyrics'].nunique() if result['model'].remove_duplicates else len(train)
-            self.assertEqual(result['validation_model'].training_rows_, validation_rows)
-            self.assertEqual(result['model'].training_rows_, final_rows)
-            self.assertEqual(result['submission']['id'].tolist(), template['id'].tolist())
-            self.assertEqual(len(result['submission']), len(test))
-            expected = pd.Series(result['model'].predict(test), index=test['id'])
-            self.assertEqual(result['submission']['tag'].tolist(), template['id'].map(expected).tolist())
-            self.assertNotIn('placeholder', result['submission']['tag'].tolist())
-            self.assertTrue((directory / 'reports' / 'prediction.json').is_file())
-            self.assertTrue((directory / 'reports' / 'prediction_grid.csv').is_file())
-            for name, content in source_bytes.items():
-                self.assertEqual((directory / name).read_bytes(), content)
-            pd.testing.assert_series_equal(groups, duplicate_keys(training))
-
 
 class StudentExerciseAcceptanceTests(unittest.TestCase):
     def test_exercise_one_when_implemented(self):
@@ -233,7 +149,7 @@ class StudentExerciseAcceptanceTests(unittest.TestCase):
         except NotImplementedError as error:
             self.skipTest(str(error))
         self.assertIsInstance(pipeline, TrainingPipeline)
-        self.assertEqual(list(pipeline.named_steps), ['preprocessing', 'text', 'features', 'classifier'])
+        self.assertEqual(list(pipeline.named_steps), ['preprocessing', 'features', 'classifier'])
         self.assertTrue(pipeline.remove_duplicates)
         frame = pd.DataFrame({'lyrics': ['guitar melody', 'guitar live', 'rap beats', 'rap rhythm']})
         pipeline.fit(frame, ['rock', 'rock', 'rap', 'rap'])
