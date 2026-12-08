@@ -1,3 +1,5 @@
+# Transformer - fine-tuned RoBERTa / DeBERTa that reads the whole song in pieces
+
 """Fine-tuned pretrained transformer (PyTorch + skorch) for genre classification.
 
 torch / transformers / skorch are imported inside fit, so the classical models

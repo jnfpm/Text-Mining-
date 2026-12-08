@@ -1,10 +1,10 @@
 # Classification model - trains a genre classifier on the song lyrics
 #
 # How to run (from the project folder):
-#     python classification_model.py --model roberta                 (Hyperband search, the default)
-#     python classification_model.py --model mlp --search tpe
-#     python classification_model.py --model stack --search none     (one run, no search)
-#     python classification_model.py --model tfidf --search none --sample-size 5000
+#     python main.py --model roberta                 (Hyperband search, the default)
+#     python main.py --model mlp --search tpe
+#     python main.py --model stack --search none     (one run, no search)
+#     python main.py --model tfidf --search none --sample-size 5000
 #
 # Without a search: load the songs -> split into training/validation -> clean the lyrics
 # -> train -> score on validation -> retrain on every labelled song -> predict the test

@@ -1,3 +1,5 @@
+# Test lyric cleaning - checks every cleaning function
+
 import itertools
 import unittest
 

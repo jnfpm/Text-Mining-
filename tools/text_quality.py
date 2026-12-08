@@ -1,3 +1,5 @@
+# Text quality - unicode normalization of the lyrics
+
 """Unicode-safe lyric normalization and reproducible character diagnostics.
 
 UTF-8 is the file encoding. ISO-8859-14 (Latin-8) compatibility is only a

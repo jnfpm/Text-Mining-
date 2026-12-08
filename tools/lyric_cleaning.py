@@ -1,3 +1,5 @@
+# Lyric cleaning - functions that clean brackets, headers, credits and punctuation
+
 import re
 import unicodedata
 
