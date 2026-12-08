@@ -12,6 +12,8 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.preprocessing import FunctionTransformer, LabelEncoder, MinMaxScaler
 from sklearn.utils.validation import check_is_fitted
 
+RARE_GENRES = ['rb', 'country', 'rock']   # the genres the oversampling repeats
+
 
 def class_weights(encoded, class_count, mode):
     """Loss weight per class: None, inverse frequency ('balanced') or its square root ('sqrt')."""
@@ -24,6 +26,23 @@ def class_weights(encoded, class_count, mode):
     if mode == 'sqrt':
         weights = np.sqrt(weights)
     return (weights / weights.mean()).astype(np.float32)
+
+
+def oversample_rows(genre_of_row, genre_names, times):
+    """Returns the row numbers to train on: rows of the rare genres are repeated.
+
+    genre_of_row: the genre number of every training row
+    genre_names: the genre name of each genre number
+    times: how many times a rare-genre row appears (1 = no oversampling)
+    """
+    rows = []
+    for row, genre_number in enumerate(genre_of_row):
+        copies = 1
+        if genre_names[genre_number] in RARE_GENRES:
+            copies = times
+        for copy_number in range(copies):
+            rows.append(row)
+    return np.array(rows)
 
 
 def truncate_ids(ids, budget, mode):
@@ -75,7 +94,7 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
                  truncation='head_tail', max_pieces=4, pooling='cls', dropout=0.1,
                  learning_rate=3e-5, weight_decay=0.01, warmup_ratio=0.06,
                  batch_size=32, max_epochs=4, patience=1, valid_fraction=0.1,
-                 class_weight='sqrt', label_smoothing=0.0, grad_clip=1.0,
+                 class_weight='sqrt', label_smoothing=0.0, oversample=1, grad_clip=1.0,
                  bf16=True, device='cuda', random_state=39, verbose=1):
         self.model_name = model_name
         self.max_length = max_length
@@ -92,6 +111,7 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
         self.valid_fraction = valid_fraction
         self.class_weight = class_weight
         self.label_smoothing = label_smoothing
+        self.oversample = oversample    # rb, country and rock songs are seen this many times per epoch
         self.grad_clip = grad_clip
         self.bf16 = bf16
         self.device = device
@@ -171,6 +191,15 @@ class NeuralNetworkClassifier(ClassifierMixin, BaseEstimator):
             self.number_of_numbers_ = numbers.shape[1]
         inputs, song_of_row = self._encode(X)
         encoded = genre_numbers[song_of_row]
+
+        # Oversampling: repeat the rows of the rare genres, so the model sees them more often
+        # shortcut: copies of one song can fall on both sides of skorch's early-stopping
+        # split; only early stopping is affected, not our validation scores
+        if self.oversample > 1:
+            rows = oversample_rows(encoded, self.classes_, self.oversample)
+            for name in inputs:
+                inputs[name] = inputs[name][rows]
+            encoded = encoded[rows]
 
         train_rows = len(encoded) * (1 - self.valid_fraction)
         total_steps = self.max_epochs * math.ceil(train_rows / self.batch_size)

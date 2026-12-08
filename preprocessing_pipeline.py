@@ -23,6 +23,7 @@ from tools.lyric_cleaning import (
     deduplicate_lines,
     remove_punctuation,
     remove_snippet_notice,
+    shorten_elongations,
     tokenize_text,
     transcription_flags,
 )
@@ -101,6 +102,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                  remove_unbracketed_headers=True, remove_repeated_lines=False,
                  lowercase=True, strip_punctuation=False, preserve_lines=True,
                  remove_stopwords=False, word_form='none', remove_snippet_notice=True,
+                 shorten_elongations=False,
                  number_length=False, number_richness=False, number_repetition=False,
                  number_swearing=False, number_pronouns=False, number_sentiment=False,
                  number_emotions=False, number_genre_words=False, number_quality=False,
@@ -121,6 +123,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         self.remove_stopwords = remove_stopwords
         self.word_form = word_form
         self.remove_snippet_notice = remove_snippet_notice   # drop "Lyrics from Snippet" lines
+        self.shorten_elongations = shorten_elongations       # "ooooooh" -> "ooh"
         self.number_length = number_length            # word count, words per line
         self.number_richness = number_richness        # unique words / all words
         self.number_repetition = number_repetition    # share of repeated lines
@@ -183,6 +186,10 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         # "Lyrics from Snippet" is a note from the website, not part of the song
         if self.remove_snippet_notice:
             text = remove_snippet_notice(text)
+
+        # "ooooooh" and "oooh" become the same word
+        if self.shorten_elongations:
+            text = shorten_elongations(text)
 
         # Remove things like [Chorus], [Verse 1: Drake] or [Produced by ...]
         if self.uses_brackets():
@@ -320,15 +327,16 @@ class LyricsFeatures(TransformerMixin, BaseEstimator):
     The columns are scaled (mean 0, standard deviation 1) so no column dominates.
     """
 
-    def __init__(self, embedding='tfidf'):
+    def __init__(self, embedding='tfidf', embedding_size=300):
         self.embedding = embedding
+        self.embedding_size = embedding_size   # TF-IDF (SVD) or Word2Vec size; RoBERTa is always 768
 
     def fit(self, X, y=None):
         texts = list(X)
         if self.embedding == 'tfidf':
-            self.embedder_ = TfidfEmbedding()
+            self.embedder_ = TfidfEmbedding(size=self.embedding_size)
         elif self.embedding == 'word2vec':
-            self.embedder_ = Word2VecEmbedding()
+            self.embedder_ = Word2VecEmbedding(size=self.embedding_size)
         elif self.embedding == 'roberta':
             self.embedder_ = RobertaEmbedding()
         else:

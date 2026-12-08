@@ -55,7 +55,9 @@ class TransformerModule(nn.Module):
     def __init__(self, model_name, num_classes, dropout=0.1, pooling='cls', bf16=True,
                  number_of_numbers=0):
         super().__init__()
-        self.encoder = AutoModel.from_pretrained(model_name)
+        # float32 weights: DeBERTa-v3 is stored in float16, and training float16 weights
+        # directly gives NaN losses (bf16 autocast below still makes it fast)
+        self.encoder = AutoModel.from_pretrained(model_name, dtype=torch.float32)
         self.dropout = nn.Dropout(dropout)
         self.head = nn.Linear(self.encoder.config.hidden_size + number_of_numbers, num_classes)
         self.pooling = pooling

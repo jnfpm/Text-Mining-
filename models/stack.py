@@ -21,6 +21,7 @@ from sklearn.cluster import DBSCAN, HDBSCAN, OPTICS, KMeans
 from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 from sklearn.pipeline import make_pipeline
@@ -156,13 +157,17 @@ class ConfidenceFallback:
         self.threshold_ = best_threshold
         return self
 
-    def predict(self, voter_probabilities, extra_features):
+    def predict_proba(self, voter_probabilities, extra_features):
+        """The main voter's probabilities when it is confident, otherwise the average."""
         main = voter_probabilities[0]
-        average = np.mean(voter_probabilities, axis=0)
+        probabilities = np.mean(voter_probabilities, axis=0)
         is_confident = main.max(axis=1) >= self.threshold_
-        prediction = average.argmax(axis=1)
-        prediction[is_confident] = main.argmax(axis=1)[is_confident]
-        return self.classes[prediction]
+        probabilities[is_confident] = main[is_confident]
+        return probabilities
+
+    def predict(self, voter_probabilities, extra_features):
+        probabilities = self.predict_proba(voter_probabilities, extra_features)
+        return self.classes[probabilities.argmax(axis=1)]
 
 
 class Stacker:
@@ -183,6 +188,9 @@ class Stacker:
             columns.append(extra_features)
         return np.hstack(columns)
 
+    def predict_proba(self, voter_probabilities, extra_features):
+        return self.model_.predict_proba(self.combine_inputs(voter_probabilities, extra_features))
+
     def predict(self, voter_probabilities, extra_features):
         return self.model_.predict(self.combine_inputs(voter_probabilities, extra_features))
 
@@ -191,6 +199,30 @@ class BalancedStacker(Stacker):
     """Same stacker, but small genres count more: better balance, lower accuracy."""
 
     class_weight = 'balanced'
+
+
+def tune_genre_bias(probabilities, y, classes, rounds=3):
+    """Finds one number per genre to add to the log-probabilities, to raise the F1 macro.
+
+    Plain argmax favours the big genres (pop, rap); a positive bias helps rb, country
+    and rock get predicted. Each genre's bias is tried on a grid while the others stay fixed.
+    returns the array of biases (one per genre, in the order of classes)
+    """
+    log_probabilities = np.log(probabilities + 1e-9)
+    bias = np.zeros(len(classes))
+    for round_number in range(rounds):
+        for genre_number in range(len(classes)):
+            best_score = -1.0
+            best_value = 0.0
+            for value in np.linspace(-2, 2, 41):
+                bias[genre_number] = value
+                prediction = classes[(log_probabilities + bias).argmax(axis=1)]
+                score = f1_score(y, prediction, average='macro')
+                if score > best_score:
+                    best_score = score
+                    best_value = value
+            bias[genre_number] = best_value
+    return bias
 
 
 COMBINERS = {'majority': MajorityVote, 'specialists': Specialists,
@@ -229,7 +261,7 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
 
     def __init__(self, main_model='neural_network', main_parameters=None,
                  cluster_algorithm='kmeans', cluster_settings=None, combiner='stacker',
-                 neighbours=25, combiner_share=0.2, random_state=39):
+                 neighbours=25, combiner_share=0.2, tune_bias=False, random_state=39):
         self.main_model = main_model
         self.main_parameters = main_parameters
         self.cluster_algorithm = cluster_algorithm
@@ -237,6 +269,7 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
         self.combiner = combiner
         self.neighbours = neighbours
         self.combiner_share = combiner_share
+        self.tune_bias = tune_bias      # shift the decision towards small genres (F1 macro)
         self.random_state = random_state
 
     def fit(self, X, y):
@@ -259,8 +292,17 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
 
         self.fit_voters(voter_texts, voter_y)
         voter_probabilities = self.voter_outputs(combiner_texts)
+        # Kept so other combiners can be compared later without retraining the voters
+        self.combiner_inputs_ = (voter_probabilities, combiner_numbers, combiner_y)
         self.combiner_ = COMBINERS[self.combiner]()
         self.combiner_.fit(voter_probabilities, combiner_numbers, combiner_y, self.classes_)
+        self.bias_ = None
+        if self.tune_bias:
+            # shortcut: the bias is tuned on the same songs the combiner learned from,
+            # so it is slightly optimistic; use a separate split if it overfits
+            combiner_probabilities = self.combiner_.predict_proba(voter_probabilities, combiner_numbers)
+            self.bias_ = tune_genre_bias(combiner_probabilities, combiner_y, self.classes_)
+            print(f'[stack] genre bias: {dict(zip(self.classes_, self.bias_.round(2)))}', flush=True)
         return self
 
     def fit_voters(self, texts, y):
@@ -299,7 +341,10 @@ class StackClassifier(ClassifierMixin, BaseEstimator):
     def predict(self, X):
         texts, numbers = split_table(X)
         voter_probabilities = self.voter_outputs(np.array(texts, dtype=object))
-        return self.combiner_.predict(voter_probabilities, numbers)
+        if self.bias_ is None:
+            return self.combiner_.predict(voter_probabilities, numbers)
+        probabilities = self.combiner_.predict_proba(voter_probabilities, numbers)
+        return self.classes_[(np.log(probabilities + 1e-9) + self.bias_).argmax(axis=1)]
 
 
 class StackModel:
