@@ -1,6 +1,15 @@
 """Helper functions for the lyrics sentiment analysis notebook."""
 
+import gzip
+import hashlib
+import json
 import re
+import sqlite3
+from contextlib import closing
+from functools import partial
+from importlib.metadata import version
+from pathlib import Path
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -111,16 +120,19 @@ def get_lyric_lines(text, deduplicate=False):
 
 def prepare_sample(
     df_train,
-    sample_fraction=0.02,
+    sample_fraction=1.0,
     random_state=RANDOM_STATE,
     language_confidence=LANGUAGE_CONFIDENCE,
 ):
-    """Sample by genre, clean lyrics, and retain confident English predictions."""
-    df_candidates = (
-        df_train.groupby("tag", group_keys=False)
-        .sample(frac=sample_fraction, random_state=random_state)
-        .copy()
-    )
+    """Clean training lyrics and retain confident English predictions, with optional sampling."""
+    if sample_fraction == 1.0:
+        df_candidates = df_train.copy()
+    else:
+        df_candidates = (
+            df_train.groupby("tag", group_keys=False)
+            .sample(frac=sample_fraction, random_state=random_state)
+            .copy()
+        )
     df_candidates["lyrics_clean"] = df_candidates["lyrics"].map(clean_lyrics)
     df_candidates = df_candidates[
         df_candidates["lyrics_clean"].str.strip().ne("")
@@ -159,7 +171,7 @@ def classify_polarity(score, threshold=0.05):
     return "Neutral"
 
 
-def score_lyric_lines(df_sample):
+def score_lyric_lines(df_sample, *, score_texts=None):
     """Score each lyric line with VADER and TextBlob for both line versions."""
     line_records = []
     for row in df_sample.itertuples(index=False):
@@ -184,19 +196,14 @@ def score_lyric_lines(df_sample):
     if df_lines.empty:
         raise ValueError("No lyric lines were available for scoring.")
 
-    sentiment_analyzer = SentimentIntensityAnalyzer()
-    vader_results = df_lines["line_text"].map(
-        sentiment_analyzer.polarity_scores
-    )
-    df_lines[["vader_neg", "vader_neu", "vader_pos", "vader_compound"]] = (
-        pd.DataFrame(vader_results.tolist(), index=df_lines.index)
-    )
-    textblob_results = df_lines["line_text"].map(
-        lambda text: TextBlob(text).sentiment
-    )
-    df_lines[["textblob_polarity", "textblob_subjectivity"]] = pd.DataFrame(
-        [(result.polarity, result.subjectivity) for result in textblob_results],
-        index=df_lines.index,
+    texts = df_lines["line_text"].unique().tolist()
+    scores = {text: _score_line(text) for text in texts} if score_texts is None else score_texts(texts)
+    score_columns = [
+        "vader_neg", "vader_neu", "vader_pos", "vader_compound",
+        "textblob_polarity", "textblob_subjectivity",
+    ]
+    df_lines[score_columns] = pd.DataFrame(
+        df_lines["line_text"].map(scores).tolist(), index=df_lines.index
     )
     df_lines["vader_label"] = df_lines["vader_compound"].map(classify_polarity)
     df_lines["textblob_label"] = df_lines["textblob_polarity"].map(
@@ -224,6 +231,107 @@ def score_lyric_lines(df_sample):
         classify_polarity
     )
     return df_lines, df_song
+
+
+
+def _score_line(text):
+    vader = WORD_ANALYZER.polarity_scores(text)
+    blob = TextBlob(text).sentiment
+    return vader["neg"], vader["neu"], vader["pos"], vader["compound"], blob.polarity, blob.subjectivity
+
+
+def _cached_line_scores(connection, texts):
+    """Reuse exact text scores across batches without an unbounded RAM cache."""
+    scores = {}
+    for start in range(0, len(texts), 800):
+        chunk = texts[start:start + 800]
+        placeholders = ",".join("?" for _ in chunk)
+        rows = connection.execute(
+            f"SELECT * FROM line_scores WHERE text IN ({placeholders})", chunk
+        )
+        scores.update((text, tuple(values)) for text, *values in rows)
+    missing = {text: _score_line(text) for text in texts if text not in scores}
+    with connection:
+        connection.executemany(
+            "INSERT INTO line_scores VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ((text, *values) for text, values in missing.items()),
+        )
+    scores.update(missing)
+    return scores
+
+
+def score_lyrics_in_batches(df_sample, checkpoint_dir, batch_size=1000):
+    """Keep song scores and downstream summaries, checkpointing each completed batch."""
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive.")
+    if df_sample.empty or not df_sample["song_key"].is_unique:
+        raise ValueError("Expected a non-empty song table with unique song keys.")
+
+    # Reuse checkpoints only for the same ordered songs, batch size and code.
+    columns = ["song_key", "id", "title", "tag", "artist", "year", "lyrics_clean"]
+    fingerprint = hashlib.sha256(Path(__file__).read_bytes())
+    fingerprint.update(pd.util.hash_pandas_object(df_sample[columns], index=False).to_numpy().tobytes())
+    for package in ("pandas", "vaderSentiment", "textblob"):
+        fingerprint.update(version(package).encode())
+    folder = Path(checkpoint_dir) / f"{fingerprint.hexdigest()}-{batch_size}"
+    folder.mkdir(parents=True, exist_ok=True)
+
+    songs, arcs, features = [], [], []
+    preview = None
+    line_count = 0
+    batch_count = (len(df_sample) + batch_size - 1) // batch_size
+    with TemporaryDirectory() as temporary, closing(
+        sqlite3.connect(Path(temporary) / "line_scores.sqlite")
+    ) as connection:
+        connection.execute(
+            "CREATE TABLE line_scores (text TEXT PRIMARY KEY, neg REAL, neu REAL, "
+            "pos REAL, compound REAL, polarity REAL, subjectivity REAL)"
+        )
+        for batch, start in enumerate(range(0, len(df_sample), batch_size), start=1):
+            checkpoint = folder / f"{batch:04d}.json.gz"
+            if checkpoint.exists():
+                with gzip.open(checkpoint, "rt", encoding="utf-8") as file:
+                    payload = json.load(file)
+            else:
+                chunk = df_sample.iloc[start:start + batch_size]
+                lines, song_scores = score_lyric_lines(chunk, score_texts=partial(_cached_line_scores, connection))
+                arc = summarize_song_arc(lines)
+                primary = song_scores.loc[song_scores["line_version"].eq("deduplicated")]
+                genre_features = build_sentiment_features(lines, primary)
+                payload = {
+                    "line_count": len(lines),
+                    "preview": lines.head().to_dict(orient="tight") if batch == 1 else None,
+                    "songs": song_scores.to_dict(orient="tight"),
+                    "arc": arc.to_dict(orient="tight"),
+                    "features": genre_features.to_dict(orient="tight"),
+                }
+                del lines
+                # Publish each checkpoint only after the compressed file is complete.
+                with NamedTemporaryFile(dir=folder, delete=False) as file:
+                    temporary_path = Path(file.name)
+                try:
+                    with gzip.open(temporary_path, "wt", encoding="utf-8") as file:
+                        json.dump(payload, file, ensure_ascii=False)
+                    temporary_path.replace(checkpoint)
+                finally:
+                    temporary_path.unlink(missing_ok=True)
+            if batch == 1:
+                preview = pd.DataFrame.from_dict(payload["preview"], orient="tight")
+            songs.append(pd.DataFrame.from_dict(payload["songs"], orient="tight"))
+            arcs.append(pd.DataFrame.from_dict(payload["arc"], orient="tight"))
+            features.append(pd.DataFrame.from_dict(payload["features"], orient="tight"))
+            line_count += payload["line_count"]
+            if batch == 1 or batch % 5 == 0 or batch == batch_count:
+                print(f"Sentiment batches ready: {batch:,}/{batch_count:,}", flush=True)
+
+    # Every song contributes once per occupied interval, including across batches.
+    arc = pd.concat(arcs)
+    scores = ["vader_compound", "textblob_polarity"]
+    weighted = arc[scores].mul(arc["song_count"], axis=0)
+    counts = arc["song_count"].groupby(level=0).sum()
+    arc_summary = weighted.groupby(level=0).sum().div(counts, axis=0).assign(song_count=counts)
+    df_song = pd.concat(songs, ignore_index=True).sort_values(["song_key", "line_version"])
+    return preview, df_song.reset_index(drop=True), arc_summary, pd.concat(features, ignore_index=True), line_count
 
 
 def get_sentiment_agreement(df_song_primary):
@@ -264,7 +372,7 @@ def summarize_metadata(df_song_primary):
             song_count=("song_key", "nunique"),
             vader_mean=("vader_compound", "mean"),
             textblob_mean=("textblob_polarity", "mean"),
-            positive_share=(
+            vader_positive_share=(
                 "vader_label",
                 lambda values: values.eq("Positive").mean(),
             ),
@@ -315,9 +423,11 @@ def summarize_song_arc(df_lines):
         )
         .reset_index()
     )
-    return song_arc.groupby("position_bin", observed=True)[
-        ["vader_compound", "textblob_polarity"]
-    ].mean()
+    return song_arc.groupby("position_bin", observed=True).agg(
+        vader_compound=("vader_compound", "mean"),
+        textblob_polarity=("textblob_polarity", "mean"),
+        song_count=("song_key", "nunique"),
+    )
 
 
 def summarize_sentiment_over_time(df_song_primary, min_songs=8):
@@ -373,7 +483,8 @@ def summarize_themes_and_emotions(df_sample, df_song_primary):
     }
 
     df_themes = df_song_primary.copy()
-    df_themes["topic_id"] = topic_weights.argmax(axis=1)
+    topic_by_song = pd.Series(topic_weights.argmax(axis=1), index=df_sample["song_key"])
+    df_themes["topic_id"] = df_themes["song_key"].map(topic_by_song)
     df_themes["topic_terms"] = df_themes["topic_id"].map(topic_terms)
     theme_summary = (
         df_themes.groupby(["topic_id", "topic_terms"])
@@ -493,7 +604,8 @@ def plot_genre_sentiment(genre_summary):
 
 def plot_song_arc(arc_summary):
     """Plot average sentiment from the first to the last lyric line."""
-    arc_summary.plot(marker="o", figsize=(9, 4))
+    arc_summary[["vader_compound", "textblob_polarity"]].plot(
+    marker="o", figsize=(9, 4))
     plt.title("Average sentiment across the song")
     plt.xlabel("Relative line position (first to last)")
     plt.ylabel("Mean sentiment score")
