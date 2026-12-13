@@ -15,6 +15,7 @@ import argparse
 import json
 from pathlib import Path
 
+import joblib
 import numpy as np
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer, make_column_selector
@@ -175,8 +176,12 @@ class ClassificationModel:
         return train, training, validation, test, template
 
     def run(self, data_dir="data", output_path="data/predictions.csv",
-            sample_size=None, report_dir="reports/runs"):
-        """Trains, scores on validation, retrains on all songs and saves the submission."""
+            sample_size=None, report_dir="reports/runs", save_model_path=None):
+        """Trains, scores on validation, retrains on all songs and saves the submission.
+
+        save_model_path: also save the fitted pipeline trained on the training songs
+        (it never saw the validation songs, so its validation mistakes can be explained).
+        """
         # --- Step 1: Load and split the data ---
         train, training, validation, test, template = self.load_data(data_dir, sample_size)
         X_train = training.drop(columns="tag")
@@ -187,6 +192,8 @@ class ClassificationModel:
         # --- Step 2: Train ---
         pipeline = self.build_pipeline()
         pipeline.fit(X_train, y_train)
+        if save_model_path is not None:
+            save_fitted_pipeline(pipeline, save_model_path)
 
         # --- Step 3: Score on the validation songs ---
         prediction = pipeline.predict(X_valid)
@@ -247,6 +254,14 @@ def save_submission(model, test, template, output_path, data_dir):
     return submission
 
 
+def save_fitted_pipeline(pipeline, model_path):
+    """Saves the whole fitted pipeline (cleaning + model) in one file, loaded with joblib.load."""
+    model_path = Path(model_path)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(pipeline, model_path)
+    print(f"Saved the fitted pipeline to {model_path}")
+
+
 def write_report(report, report_dir, file_name):
     """Saves the report dictionary as <report_dir>/<file_name>.json."""
     report_dir = Path(report_dir)
@@ -297,7 +312,11 @@ def main(argv=None):
         output = args.output
         if output is None:
             output = f"data/submissions/submission_{args.model}.csv"
-        experiment.run(args.data_dir, output, args.sample_size, RUN["report_dir"])
+        # RoBERTa takes hours to train, so its fitted pipeline is kept for explaining it later
+        save_model_path = None
+        if args.model == "roberta":
+            save_model_path = Path("saved_models") / f"{Path(output).stem}_validation.joblib"
+        experiment.run(args.data_dir, output, args.sample_size, RUN["report_dir"], save_model_path)
     else:
         from hyperparameter_search import run_search
         run_search(experiment, args.model, search, SEARCH_SPACES[args.model], args.data_dir,

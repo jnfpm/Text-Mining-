@@ -9,3 +9,8 @@ transformers
 skorch
 sentencepiece     # DeBERTa-v3 tokenizer
 protobuf
+
+# Explaining the saved RoBERTa (notebooks/4_explain_roberta.ipynb)
+shap              # word heatmap of one song
+captum            # Integrated Gradients
+umap-learn        # UMAP map of the song embeddings

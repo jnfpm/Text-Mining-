@@ -262,6 +262,16 @@ class TransformerClassifier(ClassifierMixin, BaseEstimator):
                 'valid_acc': epoch['valid_acc'],
                 'dur': epoch['dur'],
             })
+
+        # Training is over: drop what only training needs, so a saved model is ~4x smaller
+        # (the optimizer's memory of past updates, the learning rate schedule that points
+        # to it and early stopping's copy of the best weights)
+        self.net_.initialize_optimizer()
+        for name, callback in self.net_.callbacks_:
+            if name == 'early_stopping':
+                callback.best_model_weights_ = None
+            if name == 'lr_schedule':
+                callback.lr_scheduler_ = None
         return self
 
     def predict_proba(self, X):
