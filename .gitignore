@@ -30,3 +30,6 @@ data/cache/
 
 # Run logs (progress bars, results are in the json reports)
 reports/*.log
+
+# Saved fitted models (hundreds of MB each, too big for GitHub)
+saved_models/

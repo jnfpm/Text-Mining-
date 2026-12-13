@@ -13,6 +13,8 @@
 # A ('stack', ...) line trains the stack once, with the best RoBERTa settings the
 # searches before it found as its main voter (report in reports/runs/).
 # A ('stack_check', ...) line only scores the stack with every combiner (check_stack.py).
+# A ('save_roberta', ...) line trains the best RoBERTa once and saves the whole fitted
+# pipeline, for notebooks/4_explain_roberta.ipynb.
 
 import json
 import os
@@ -33,13 +35,17 @@ for stream in [sys.stdout, sys.stderr]:
     except (AttributeError, ValueError):
         pass
 
-from classification_model import ClassificationModel, main
+import numpy as np
+
+from classification_model import ClassificationModel, compute_metrics, main, save_fitted_pipeline
 from config import MODEL_PARAMETERS, PREPROCESSING, RUN, SEARCH
 from models import get_model
 from tools.keep_awake import keep_computer_awake
 from preprocessing_pipeline import PreprocessingPipeline
 
 SEARCH_FOLDER = Path('reports') / 'search'
+SAVED_MODEL_FILE = Path('saved_models') / 'roberta_best.joblib'
+EXPLAIN_FOLDER = Path('reports') / 'explain'
 
 # Hyperband and TPE always get the same time, so they can be compared
 PLANS = {
@@ -80,6 +86,11 @@ PLANS = {
         ('roberta', 'hyperband', 3.5),
         ('roberta', 'tpe', 3.5),
     ],
+    # About 2 hours: the best RoBERTa of the searches trained once (~1-1.5 h) and saved,
+    # plus its validation probabilities (~20 min), for notebooks/4_explain_roberta.ipynb
+    'save_roberta': [
+        ('save_roberta', 'none', 0),
+    ],
     # About 44 hours, ends with one stack run using the winners in config.py
     'weekend': [
         ('mlp', 'hyperband', 4),
@@ -115,8 +126,8 @@ def load_best_roberta_settings():
     return best_settings
 
 
-def run_stack_with_best_roberta():
-    """Trains the stack once, with the best RoBERTa found so far as its main voter."""
+def best_roberta_parts():
+    """Returns the cleaning settings, RoBERTa settings and remove_duplicates of the best search trial."""
     settings = load_best_roberta_settings()
     preprocessing_settings = dict(PREPROCESSING)
     roberta_settings = dict(MODEL_PARAMETERS['roberta'])
@@ -130,8 +141,67 @@ def run_stack_with_best_roberta():
             roberta_settings[name.replace('classifier__', '')] = value
         elif name == 'remove_duplicates':
             remove_duplicates = value
-    print(f'Stack main voter (RoBERTa) settings: {roberta_settings}', flush=True)
-    print(f'Stack preprocessing: {preprocessing_settings}', flush=True)
+    print(f'RoBERTa settings: {roberta_settings}', flush=True)
+    print(f'Preprocessing: {preprocessing_settings}', flush=True)
+    return preprocessing_settings, roberta_settings, remove_duplicates
+
+
+def save_validation_results(pipeline, validation, report):
+    """Saves the validation probabilities and a report of the saved RoBERTa.
+
+    pipeline: the fitted pipeline; validation: the validation songs (with their genre)
+    report: dictionary with the settings, the metrics are added to it
+    """
+    # Probabilities of every validation song, so the notebook does not predict them again
+    probabilities = pipeline.predict_proba(validation.drop(columns='tag'))
+    prediction = pipeline.classes_[probabilities.argmax(axis=1)]
+    report['metrics'] = compute_metrics(validation['tag'], prediction)
+    print(json.dumps(report['metrics'], indent=2), flush=True)
+
+    EXPLAIN_FOLDER.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(EXPLAIN_FOLDER / 'roberta_best_validation.npz',
+                        classes=pipeline.classes_,
+                        validation_ids=validation['id'].to_numpy(),
+                        validation_probabilities=probabilities)
+    report_file_path = EXPLAIN_FOLDER / 'roberta_best.json'
+    with open(report_file_path, 'w', encoding='utf-8') as report_file:
+        json.dump(report, report_file, indent=2, default=str)
+    print(f'Saved {report_file_path}', flush=True)
+
+
+def train_and_save_best_roberta():
+    """Trains the best RoBERTa once on the training songs and saves the whole fitted pipeline.
+
+    The model never sees the validation songs, so its validation mistakes can be explained
+    honestly in notebooks/4_explain_roberta.ipynb. No test prediction: this run is only
+    for explaining the model.
+    """
+    # --- Step 1: The best settings of the searches ---
+    preprocessing_settings, roberta_settings, remove_duplicates = best_roberta_parts()
+    experiment = ClassificationModel(
+        model=get_model('roberta', **roberta_settings),
+        preprocessing=PreprocessingPipeline(**preprocessing_settings),
+        remove_duplicates=remove_duplicates,
+        validation_size=RUN['validation_size'],
+        random_state=RUN['random_state'],
+    )
+
+    # --- Step 2: Train on the training songs only and save the fitted pipeline ---
+    train, training, validation, test, template = experiment.load_data(RUN['data_dir'])
+    pipeline = experiment.build_pipeline()
+    pipeline.fit(training.drop(columns='tag'), training['tag'])
+    save_fitted_pipeline(pipeline, SAVED_MODEL_FILE)
+
+    # --- Step 3: Validation probabilities and a report ---
+    report = {'seed': RUN['random_state'], 'model_file': str(SAVED_MODEL_FILE),
+              'roberta_settings': roberta_settings, 'preprocessing': preprocessing_settings,
+              'remove_duplicates': remove_duplicates}
+    save_validation_results(pipeline, validation, report)
+
+
+def run_stack_with_best_roberta():
+    """Trains the stack once, with the best RoBERTa found so far as its main voter."""
+    preprocessing_settings, roberta_settings, remove_duplicates = best_roberta_parts()
 
     stack_settings = dict(MODEL_PARAMETERS['stack'])
     stack_settings['main_model'] = 'roberta'
@@ -169,6 +239,8 @@ if __name__ == '__main__':
         try:
             if model_name == 'stack':
                 run_stack_with_best_roberta()
+            elif model_name == 'save_roberta':
+                train_and_save_best_roberta()
             elif model_name == 'stack_check':
                 # imported here: check_stack.py imports this file (circular import)
                 from experiments.check_stack import run_stack_check
