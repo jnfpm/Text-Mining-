@@ -1,14 +1,13 @@
-"""Compare K-means clusters using lyric structure or song metadata."""
+"""Compare K-means clusters using lyric structure."""
 
 import re
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.sparse import csr_matrix, hstack
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 
 
 SEED = 39
@@ -108,29 +107,3 @@ def prepare_genre_review(features, genres, clusters, genre_counts):
     proposed = clusters.map(majority)
     # Keep the original label for auditing and use it when the cluster has no majority.
     return features.assign(tag=genres.where(proposed.isna(), proposed), tag_original=genres)
-
-
-def _artist_year_vectors(features):
-    artists = features["artist"].astype("string").str.strip().str.casefold()
-    artists = artists.replace("", pd.NA).fillna("(unknown artist)")
-    artist_vectors = OneHotEncoder(dtype=np.float32).fit_transform(artists.to_frame())
-    # Scale the artist block so different artists are one unit apart.
-    artist_vectors *= 1 / np.sqrt(2)
-
-    years = pd.to_numeric(features["year"], errors="coerce")
-    years = years.replace([np.inf, -np.inf], np.nan)
-    if not years.notna().any():
-        raise ValueError("At least one known release year is required for clustering.")
-    year_vectors = StandardScaler().fit_transform(
-        years.fillna(years.median()).to_numpy(dtype=np.float32).reshape(-1, 1)
-    )
-    return hstack([artist_vectors, csr_matrix(year_vectors)], format="csr")
-
-
-def compare_combined_cluster_counts(features, max_k=12):
-    """Compare k using lyric structure, artist and release year together."""
-    structure = csr_matrix(_structure_vectors(features["lyrics"]).astype(np.float32))
-    metadata = _artist_year_vectors(features)
-    # Keep the artist indicators sparse while fitting all six inputs together.
-    vectors = hstack([structure, metadata], format="csr")
-    return _compare_cluster_counts(vectors, max_k)

@@ -519,58 +519,6 @@ def summarize_subjectivity(df_song_primary):
     )
 
 
-def validate_cleaning():
-    """Check that cleaning removes scrape noise but preserves sentiment cues."""
-    example = clean_lyrics(
-        "[Chorus]\nI DON'T want to go!!!\nWritten by Sample Writer\n"
-        "[Verse 1]\nMaybe tomorrow...\nEmbed"
-    )
-    assert "[Chorus]" not in example
-    assert "Written by" not in example
-    assert "DON'T" in example and "!!!" in example
-    assert get_lyric_lines(
-        "Stay!\nStay!\nGo.", deduplicate=True
-    ) == ["Stay!", "Go."]
-    return example
-
-
-def score_validation_examples():
-    """Score short example lines to inspect both tools' polarity behavior."""
-    examples = [
-        "I love this song!",
-        "I do not love this song.",
-        "I NEVER said I hated you!!!",
-        "I'm gonna be alright...",
-    ]
-    sentiment_analyzer = SentimentIntensityAnalyzer()
-    rows = [
-        {
-            "line": line,
-            "vader_compound": sentiment_analyzer.polarity_scores(line)["compound"],
-            "textblob_polarity": TextBlob(line).sentiment.polarity,
-        }
-        for line in examples
-    ]
-    return pd.DataFrame(rows)
-
-
-def summarize_chorus_sensitivity(df_song):
-    """Measure how retaining repeated lines changes scores and labels."""
-    sensitivity = df_song.pivot(
-        index="song_key",
-        columns="line_version",
-        values="vader_compound",
-    ).dropna()
-    sensitivity["absolute_score_change"] = (
-        sensitivity["all_lines"] - sensitivity["deduplicated"]
-    ).abs()
-    sensitivity["label_changed"] = (
-        sensitivity["all_lines"].map(classify_polarity)
-        != sensitivity["deduplicated"].map(classify_polarity)
-    )
-    return sensitivity
-
-
 def plot_sentiment_distribution(distribution):
     """Plot song-level VADER and TextBlob sentiment shares."""
     distribution.plot(
@@ -771,38 +719,6 @@ def top_disagreements(df_song_primary, df_sample, n=3):
         ["song_key", "title", "artist", "vader_compound", "textblob_polarity"],
     ]
     return top.merge(df_sample[["song_key", "lyrics_clean"]], on="song_key")
-
-def sentiment_color(word, *args, **kwargs):
-    """Colour a word by the sign of its isolated VADER score."""
-    polarity = WORD_ANALYZER.polarity_scores(word)["compound"]
-    return "blue" if polarity > 0 else "red" if polarity < 0 else "grey"
-
-
-def plot_genre_clouds(df_sample, max_words=50):
-    """Show each genre's most distinctive words (TF-IDF), coloured by word sentiment."""
-    genres = sorted(df_sample["tag"].unique())
-    texts = [" ".join(df_sample.loc[df_sample["tag"].eq(g), "lyrics_clean"]) for g in genres]
-    vectorizer = TfidfVectorizer(stop_words="english", token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z']+\b")
-    tfidf = vectorizer.fit_transform(texts)
-    terms = vectorizer.get_feature_names_out()
-
-    columns = min(3, len(genres))
-    rows = int(np.ceil(len(genres) / columns))
-    fig, axes = plt.subplots(rows, columns, figsize=(6 * columns, 5 * rows), squeeze=False)
-    for ax in axes.ravel():
-        ax.axis("off")
-    for i, genre in enumerate(genres):
-        weights = tfidf.getrow(i).toarray().ravel()
-        frequencies = dict(zip(terms[weights > 0], weights[weights > 0]))
-        cloud = WordCloud(
-            background_color="white", max_words=max_words, width=500, height=400,
-            random_state=RANDOM_STATE, color_func=sentiment_color,
-        ).generate_from_frequencies(frequencies)
-        ax = axes.ravel()[i]
-        ax.imshow(cloud, interpolation="bilinear")
-        ax.set_title(genre)
-    plt.tight_layout()
-    plt.show()
 
 def build_sentiment_features(df_lines, df_song_primary):
     """Per-song sentiment features from deduplicated line scores."""
