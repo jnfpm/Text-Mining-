@@ -1,0 +1,32 @@
+{
+  "model": "deberta",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "number_style": true,
+    "number_repetition": true,
+    "number_swearing": true,
+    "number_length": true,
+    "number_richness": true,
+    "number_pronouns": true,
+    "remove_section_headers": false,
+    "remove_bracket_symbols": false,
+    "strip_punctuation": false,
+    "word_form": "none",
+    "remove_stopwords": false
+  },
+  "seed": 39,
+  "objective": "rdrop",
+  "checkpoint": "microsoft/deberta-v3-base",
+  "lr": 1.546445462120763e-05,
+  "epochs": 3,
+  "dropout": 0.2,
+  "token_pool": "cls",
+  "reading": "sections",
+  "length": 128,
+  "pieces": 8,
+  "batch": 1,
+  "stage": "screen",
+  "optuna_trial": 7
+}

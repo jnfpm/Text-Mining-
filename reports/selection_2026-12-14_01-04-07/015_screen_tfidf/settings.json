@@ -1,0 +1,22 @@
+{
+  "model": "tfidf",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "number_style": true,
+    "number_repetition": true,
+    "number_swearing": true,
+    "number_length": true,
+    "number_richness": true,
+    "number_pronouns": true
+  },
+  "seed": 39,
+  "C": 0.2984321735132631,
+  "balance": "balanced",
+  "words": 2,
+  "letters": true,
+  "features": 100000,
+  "stage": "screen",
+  "optuna_trial": 2
+}

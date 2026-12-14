@@ -212,3 +212,46 @@ RUN = {
     'sample_size': None,
     'remove_duplicates': False,
 }
+
+# --- 24-hour selection, independent of the older main.py searches ---
+CHECKPOINTS = {
+    "roberta": "roberta-base",
+    "deberta": "microsoft/deberta-v3-base",
+    "xlmr": "FacebookAI/xlm-roberta-base",
+    "modernbert": "answerdotai/ModernBERT-base",
+    "longformer": "allenai/longformer-base-4096",
+}
+SELECTION_MODELS = ["tfidf", "textcnn", "han", "roberta", "deberta", "xlmr", "modernbert"]
+SELECTION_SEEDS = [39, 73, 101]
+SELECTION_HOURS = 24
+SELECTION_REPORTS = "reports"
+# Each model can try the same text and feature comparisons.
+LYRIC_OPTIONS = {
+    "natural": {},
+    "no_headers": {"remove_section_headers": True},
+    "no_repeats": {"remove_repeated_lines": True},
+    "style": {"number_style": True, "number_repetition": True, "number_swearing": True,
+              "number_length": True, "number_richness": True, "number_pronouns": True},
+    "discourse": {"number_discourse": True},
+    "style_sentiment": {"number_style": True, "number_sentiment": True,
+                        "number_emotions": True, "number_swearing": True},
+    "mask": {"word_edit": "mask"},
+    "no_explicit": {"word_edit": "explicit"},
+    "sentiment": {"number_sentiment": True, "number_emotions": True},
+    "slang": {"word_edit": "slang"},
+    "spelling": {"shorten_elongations": True, "repair_mixed_script": True},
+    "quality": {"number_quality": True},
+    "vocabulary": {"number_genre_words": True},
+    "clusters": {"style_clusters": 16, "number_repetition": True, "number_length": True},
+    "lower": {"lowercase": True},
+    "stem": {"word_form": "stem"},
+    "lemma": {"word_form": "lemma"},
+    "content": {"remove_stopwords": True, "strip_punctuation": True},
+    "custom": {},
+}
+# Named controls start the study. TPE also tries combinations of these changes.
+TRAINING_OPTIONS = ["ce", "focal", "ldam", "average", "rdrop", "two_pass",
+                    "mix", "anchor", "projection", "weighted"]
+READING_OPTIONS = ["chunks", "head", "head_tail", "verse_chorus", "overlap",
+                   "attention", "mean", "lines", "line_attention", "distinct",
+                   "counts", "sections", "multihead"]

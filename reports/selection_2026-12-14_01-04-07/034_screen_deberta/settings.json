@@ -1,0 +1,25 @@
+{
+  "model": "deberta",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "number_style": true,
+    "number_sentiment": true,
+    "number_emotions": true,
+    "number_swearing": true
+  },
+  "seed": 39,
+  "objective": "weighted",
+  "checkpoint": "microsoft/deberta-v3-base",
+  "lr": 8.051332775714377e-06,
+  "epochs": 3,
+  "dropout": 0.1,
+  "token_pool": "cls",
+  "reading": "attention",
+  "length": 256,
+  "pieces": 4,
+  "batch": 2,
+  "stage": "screen",
+  "optuna_trial": 4
+}

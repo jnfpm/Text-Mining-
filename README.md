@@ -7,6 +7,19 @@ names and production credits are removed from the lyrics during cleaning.
 
 The assignment brief is `Text Mining Project 26_27.pdf`.
 
+## 24-hour GPU model selection
+
+From PowerShell in the project directory, with the CUDA environment installed, run
+
+```powershell
+.\.venv\Scripts\python.exe -u -m experiments.select_genre --hours 24
+```
+
+The terminal prints the local TensorBoard link and the dated report folder.
+See [the experiment plan](experiments/SELECTION.md) for the grouped holdout,
+Optuna trials, model choices, saved files and recovery command. This separate
+entry point leaves the original commands below unchanged.
+
 ## Folder map (read in this order)
 
 ```

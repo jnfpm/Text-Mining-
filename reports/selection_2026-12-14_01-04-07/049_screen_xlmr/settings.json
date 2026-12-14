@@ -1,0 +1,32 @@
+{
+  "model": "xlmr",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "number_style": true,
+    "number_repetition": true,
+    "number_swearing": true,
+    "number_length": true,
+    "number_richness": true,
+    "number_pronouns": true,
+    "remove_section_headers": false,
+    "remove_bracket_symbols": false,
+    "strip_punctuation": false,
+    "word_form": "none",
+    "remove_stopwords": false
+  },
+  "seed": 39,
+  "objective": "mix",
+  "checkpoint": "FacebookAI/xlm-roberta-base",
+  "lr": 3.056645166944668e-05,
+  "epochs": 3,
+  "dropout": 0.1,
+  "token_pool": "cls",
+  "reading": "verse_chorus",
+  "length": 256,
+  "pieces": 1,
+  "batch": 4,
+  "stage": "screen",
+  "optuna_trial": 6
+}

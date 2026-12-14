@@ -1,0 +1,26 @@
+{
+  "model": "roberta",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "remove_section_headers": false,
+    "remove_bracket_symbols": false,
+    "strip_punctuation": false,
+    "word_form": "none",
+    "remove_stopwords": false
+  },
+  "seed": 39,
+  "objective": "ce",
+  "checkpoint": "roberta-base",
+  "lr": 2e-05,
+  "epochs": 2,
+  "dropout": 0.1,
+  "token_pool": "cls",
+  "reading": "verse_chorus",
+  "length": 512,
+  "pieces": 1,
+  "batch": 8,
+  "stage": "screen",
+  "optuna_trial": 5
+}

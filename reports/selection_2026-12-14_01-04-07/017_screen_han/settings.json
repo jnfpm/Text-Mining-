@@ -1,0 +1,21 @@
+{
+  "model": "han",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false
+  },
+  "seed": 39,
+  "objective": "ce",
+  "lr": 0.01,
+  "epochs": 8,
+  "dropout": 0.5,
+  "reading": "sections",
+  "attention": true,
+  "glove": true,
+  "length": 60,
+  "pieces": 10,
+  "batch": 64,
+  "stage": "screen",
+  "optuna_trial": 2
+}

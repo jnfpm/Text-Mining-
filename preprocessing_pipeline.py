@@ -28,12 +28,16 @@ from tools.lyric_cleaning import (
     transcription_flags,
 )
 from tools.text_quality import normalize_lyrics
+from tools.song_structure import (
+    DiscourseFeatures, add_style_features, clean_roles, edit_words,
+)
 from lyric_features import (
     GenreWordShares,
     RobertaEmbedding,
     TfidfEmbedding,
     Word2VecEmbedding,
     song_numbers,
+    get_vader,
 )
 
 # Below this many songs it is faster to clean on one core than to start processes
@@ -106,7 +110,14 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
                  number_length=False, number_richness=False, number_repetition=False,
                  number_swearing=False, number_pronouns=False, number_sentiment=False,
                  number_emotions=False, number_genre_words=False, number_quality=False,
-                 n_jobs=1, text_column='lyrics', output_column='lyrics_processed'):
+                 n_jobs=1, text_column='lyrics', output_column='lyrics_processed',
+                 section_roles=False, word_edit='none', number_style=False,
+                 number_discourse=False, style_clusters=0):
+        self.section_roles = section_roles
+        self.word_edit = word_edit
+        self.number_style = number_style
+        self.number_discourse = number_discourse
+        self.style_clusters = style_clusters
         self.normalize_unicode = normalize_unicode
         self.repair_mixed_script = repair_mixed_script
         self.remove_section_headers = remove_section_headers
@@ -191,6 +202,9 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         if self.shorten_elongations:
             text = shorten_elongations(text)
 
+        if self.section_roles:
+            text = clean_roles(text)
+
         # Remove things like [Chorus], [Verse 1: Drake] or [Produced by ...]
         if self.uses_brackets():
             text = clean_brackets(
@@ -214,9 +228,17 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
         # Statistics are measured here: after removing the headers, but before
         # removing repeated lines or stopwords (those would change the counts)
         numbers = song_numbers(text, self.chosen_groups())
+        if self.number_style or self.style_clusters:
+            numbers.update(add_style_features(text))
+            if self.number_sentiment:
+                scores = get_vader().polarity_scores(text[:5000])
+                for name in ("pos", "neg", "neu"):
+                    numbers[f"vader_{name}"] = scores[name]
         if quality is not None:
             numbers.update(quality)
 
+        if self.word_edit != 'none':
+            text = edit_words(text, self.word_edit)
         if self.remove_repeated_lines:
             text = deduplicate_lines(text)
         if self.strip_punctuation:
@@ -257,6 +279,7 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
     def fit_transform(self, X, y=None):
         """Cleans the songs and, if switched on, learns the typical words of each genre."""
         frame = self.clean_frame(X)
+        frame = self.add_structure_columns(frame, fitting=True)
         if self.number_genre_words:
             if y is None:
                 raise ValueError('number_genre_words needs the genres (y) to learn the word lists.')
@@ -267,8 +290,31 @@ class PreprocessingPipeline(TransformerMixin, BaseEstimator):
     def transform(self, X):
         """Returns a copy of the table with the cleaned lyrics and the number columns."""
         frame = self.clean_frame(X)
+        frame = self.add_structure_columns(frame, fitting=False)
         if self.number_genre_words:
             frame = self.add_genre_word_columns(frame)
+        return frame
+
+    def add_structure_columns(self, frame, fitting):
+        """Learn block vocabulary and writing-style clusters on training songs only."""
+        if self.number_discourse:
+            if fitting:
+                self.discourse_ = DiscourseFeatures().fit(frame[self.output_column])
+            scores = self.discourse_.transform(frame[self.output_column])
+            for name in scores:
+                frame[NUMBER_PREFIX + name] = scores[name].to_numpy()
+        if self.style_clusters:
+            from sklearn.cluster import MiniBatchKMeans
+            from sklearn.pipeline import make_pipeline
+
+            if fitting:
+                self.style_columns_ = frame.filter(regex='^number_').columns
+                clusters = MiniBatchKMeans(n_clusters=self.style_clusters, random_state=39)
+                self.clusters_ = make_pipeline(StandardScaler(), clusters)
+                self.clusters_.fit(frame[self.style_columns_])
+            distances = self.clusters_.transform(frame[self.style_columns_])
+            for i in range(self.style_clusters):
+                frame[f'number_distance_{i}'] = distances[:, i]
         return frame
 
     def add_genre_word_columns(self, frame):

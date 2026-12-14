@@ -67,6 +67,7 @@ def compute_metrics(y_true, y_pred):
     """
     metrics = {}
     metrics["accuracy"] = float(accuracy_score(y_true, y_pred))
+    metrics["f1_micro"] = float(f1_score(y_true, y_pred, average="micro", zero_division=0))
     metrics["f1_macro"] = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
     metrics["f1_weighted"] = float(f1_score(y_true, y_pred, average="weighted", zero_division=0))
     metrics["balanced_accuracy"] = float(balanced_accuracy_score(y_true, y_pred))
@@ -145,6 +146,12 @@ class ClassificationModel:
             ("classifier", self.model.build_classifier()),
         ]
         return TrainingPipeline(steps, remove_duplicates=self.remove_duplicates)
+
+    def prepare_songs(self, training, validation):
+        """Fit cleaning on training songs and return lyric-only tables for skorch."""
+        train = self.preprocessing.fit_transform(training[["lyrics"]], training["tag"])
+        valid = self.preprocessing.transform(validation[["lyrics"]])
+        return select_model_columns(train), select_model_columns(valid)
 
     def load_data(self, data_dir, sample_size=None):
         """Loads the csv files and splits the labelled songs into training and validation.
