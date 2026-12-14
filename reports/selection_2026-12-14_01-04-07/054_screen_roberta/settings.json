@@ -1,0 +1,21 @@
+{
+  "model": "roberta",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false
+  },
+  "seed": 39,
+  "objective": "adapt",
+  "checkpoint": "roberta-base",
+  "lr": 1.0591654631448918e-05,
+  "epochs": 2,
+  "dropout": 0.2,
+  "token_pool": "cls",
+  "reading": "chunks",
+  "length": 256,
+  "pieces": 4,
+  "batch": 4,
+  "stage": "screen",
+  "optuna_trial": 7
+}

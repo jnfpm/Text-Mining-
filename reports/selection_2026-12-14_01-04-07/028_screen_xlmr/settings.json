@@ -1,0 +1,23 @@
+{
+  "model": "xlmr",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "shorten_elongations": true,
+    "repair_mixed_script": true
+  },
+  "seed": 39,
+  "objective": "ldam",
+  "checkpoint": "FacebookAI/xlm-roberta-base",
+  "lr": 2.2049463318880507e-05,
+  "epochs": 3,
+  "dropout": 0.1,
+  "token_pool": "mean",
+  "reading": "head_tail",
+  "length": 512,
+  "pieces": 1,
+  "batch": 4,
+  "stage": "screen",
+  "optuna_trial": 3
+}

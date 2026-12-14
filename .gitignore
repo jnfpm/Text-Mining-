@@ -33,3 +33,4 @@ reports/*.log
 
 # Saved fitted models (hundreds of MB each, too big for GitHub)
 saved_models/
+reports/selection_*/

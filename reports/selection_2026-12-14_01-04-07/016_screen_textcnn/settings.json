@@ -1,0 +1,26 @@
+{
+  "model": "textcnn",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "number_style": true,
+    "number_repetition": true,
+    "number_swearing": true,
+    "number_length": true,
+    "number_richness": true,
+    "number_pronouns": true
+  },
+  "seed": 39,
+  "objective": "mix",
+  "lr": 0.0021508994324402416,
+  "epochs": 5,
+  "dropout": 0.5,
+  "length": 512,
+  "reading": "head",
+  "filters": 128,
+  "pieces": 1,
+  "batch": 64,
+  "stage": "screen",
+  "optuna_trial": 2
+}

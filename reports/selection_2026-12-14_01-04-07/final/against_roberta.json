@@ -1,0 +1,434 @@
+{
+  "modernbert_73": {
+    "paired_f1_interval": [
+      -0.0015923052639874283,
+      0.01946551731530525
+    ],
+    "country": {
+      "rescued": 24,
+      "lost": 19,
+      "new_false_positives": 78
+    },
+    "misc": {
+      "rescued": 5,
+      "lost": 13,
+      "new_false_positives": 15
+    },
+    "pop": {
+      "rescued": 288,
+      "lost": 567,
+      "new_false_positives": 287
+    },
+    "rap": {
+      "rescued": 200,
+      "lost": 53,
+      "new_false_positives": 156
+    },
+    "rb": {
+      "rescued": 100,
+      "lost": 54,
+      "new_false_positives": 241
+    },
+    "rock": {
+      "rescued": 236,
+      "lost": 155,
+      "new_false_positives": 412
+    }
+  },
+  "modernbert": {
+    "paired_f1_interval": [
+      -0.004923996896174737,
+      0.015457386894742787
+    ],
+    "country": {
+      "rescued": 24,
+      "lost": 16,
+      "new_false_positives": 94
+    },
+    "misc": {
+      "rescued": 5,
+      "lost": 10,
+      "new_false_positives": 18
+    },
+    "pop": {
+      "rescued": 333,
+      "lost": 582,
+      "new_false_positives": 274
+    },
+    "rap": {
+      "rescued": 235,
+      "lost": 28,
+      "new_false_positives": 228
+    },
+    "rb": {
+      "rescued": 93,
+      "lost": 62,
+      "new_false_positives": 241
+    },
+    "rock": {
+      "rescued": 219,
+      "lost": 208,
+      "new_false_positives": 436
+    }
+  },
+  "roberta": {
+    "paired_f1_interval": [
+      0.0,
+      0.0
+    ],
+    "country": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    },
+    "misc": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    },
+    "pop": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    },
+    "rap": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    },
+    "rb": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    },
+    "rock": {
+      "rescued": 0,
+      "lost": 0,
+      "new_false_positives": 0
+    }
+  },
+  "deberta": {
+    "paired_f1_interval": [
+      -0.07435332696020071,
+      -0.04886473964969857
+    ],
+    "country": {
+      "rescued": 14,
+      "lost": 39,
+      "new_false_positives": 143
+    },
+    "misc": {
+      "rescued": 2,
+      "lost": 91,
+      "new_false_positives": 62
+    },
+    "pop": {
+      "rescued": 451,
+      "lost": 894,
+      "new_false_positives": 542
+    },
+    "rap": {
+      "rescued": 126,
+      "lost": 216,
+      "new_false_positives": 159
+    },
+    "rb": {
+      "rescued": 57,
+      "lost": 66,
+      "new_false_positives": 301
+    },
+    "rock": {
+      "rescued": 334,
+      "lost": 311,
+      "new_false_positives": 892
+    }
+  },
+  "xlmr": {
+    "paired_f1_interval": [
+      -0.06159868526343738,
+      -0.03301167811312286
+    ],
+    "country": {
+      "rescued": 7,
+      "lost": 56,
+      "new_false_positives": 19
+    },
+    "misc": {
+      "rescued": 3,
+      "lost": 60,
+      "new_false_positives": 33
+    },
+    "pop": {
+      "rescued": 583,
+      "lost": 374,
+      "new_false_positives": 642
+    },
+    "rap": {
+      "rescued": 260,
+      "lost": 65,
+      "new_false_positives": 277
+    },
+    "rb": {
+      "rescued": 42,
+      "lost": 97,
+      "new_false_positives": 141
+    },
+    "rock": {
+      "rescued": 106,
+      "lost": 391,
+      "new_false_positives": 312
+    }
+  },
+  "tfidf": {
+    "paired_f1_interval": [
+      -0.06502727901417778,
+      -0.035398675366215736
+    ],
+    "country": {
+      "rescued": 54,
+      "lost": 22,
+      "new_false_positives": 284
+    },
+    "misc": {
+      "rescued": 5,
+      "lost": 114,
+      "new_false_positives": 76
+    },
+    "pop": {
+      "rescued": 623,
+      "lost": 743,
+      "new_false_positives": 758
+    },
+    "rap": {
+      "rescued": 172,
+      "lost": 155,
+      "new_false_positives": 187
+    },
+    "rb": {
+      "rescued": 84,
+      "lost": 66,
+      "new_false_positives": 294
+    },
+    "rock": {
+      "rescued": 195,
+      "lost": 514,
+      "new_false_positives": 544
+    }
+  },
+  "textcnn": {
+    "paired_f1_interval": [
+      -0.13516278437246282,
+      -0.1008020837094715
+    ],
+    "country": {
+      "rescued": 25,
+      "lost": 59,
+      "new_false_positives": 208
+    },
+    "misc": {
+      "rescued": 5,
+      "lost": 206,
+      "new_false_positives": 102
+    },
+    "pop": {
+      "rescued": 554,
+      "lost": 971,
+      "new_false_positives": 780
+    },
+    "rap": {
+      "rescued": 136,
+      "lost": 311,
+      "new_false_positives": 287
+    },
+    "rb": {
+      "rescued": 71,
+      "lost": 73,
+      "new_false_positives": 430
+    },
+    "rock": {
+      "rescued": 239,
+      "lost": 502,
+      "new_false_positives": 960
+    }
+  },
+  "han": {
+    "paired_f1_interval": [
+      -0.08629701697787066,
+      -0.05809137878367543
+    ],
+    "country": {
+      "rescued": 46,
+      "lost": 33,
+      "new_false_positives": 257
+    },
+    "misc": {
+      "rescued": 7,
+      "lost": 124,
+      "new_false_positives": 129
+    },
+    "pop": {
+      "rescued": 419,
+      "lost": 1130,
+      "new_false_positives": 553
+    },
+    "rap": {
+      "rescued": 140,
+      "lost": 222,
+      "new_false_positives": 216
+    },
+    "rb": {
+      "rescued": 89,
+      "lost": 50,
+      "new_false_positives": 405
+    },
+    "rock": {
+      "rescued": 295,
+      "lost": 363,
+      "new_false_positives": 886
+    }
+  },
+  "average": {
+    "paired_f1_interval": [
+      -0.006381828221062133,
+      0.013833380549992353
+    ],
+    "country": {
+      "rescued": 36,
+      "lost": 8,
+      "new_false_positives": 127
+    },
+    "misc": {
+      "rescued": 3,
+      "lost": 40,
+      "new_false_positives": 27
+    },
+    "pop": {
+      "rescued": 346,
+      "lost": 392,
+      "new_false_positives": 286
+    },
+    "rap": {
+      "rescued": 135,
+      "lost": 58,
+      "new_false_positives": 116
+    },
+    "rb": {
+      "rescued": 82,
+      "lost": 31,
+      "new_false_positives": 222
+    },
+    "rock": {
+      "rescued": 139,
+      "lost": 204,
+      "new_false_positives": 253
+    }
+  },
+  "stack": {
+    "paired_f1_interval": [
+      -0.02244725177408489,
+      -0.0024778286567515924
+    ],
+    "country": {
+      "rescued": 4,
+      "lost": 24,
+      "new_false_positives": 16
+    },
+    "misc": {
+      "rescued": 1,
+      "lost": 15,
+      "new_false_positives": 6
+    },
+    "pop": {
+      "rescued": 742,
+      "lost": 63,
+      "new_false_positives": 721
+    },
+    "rap": {
+      "rescued": 224,
+      "lost": 22,
+      "new_false_positives": 178
+    },
+    "rb": {
+      "rescued": 18,
+      "lost": 88,
+      "new_false_positives": 22
+    },
+    "rock": {
+      "rescued": 31,
+      "lost": 451,
+      "new_false_positives": 27
+    }
+  },
+  "encoder_blend": {
+    "paired_f1_interval": [
+      -0.021087865092817494,
+      -0.004845433419839515
+    ],
+    "country": {
+      "rescued": 14,
+      "lost": 5,
+      "new_false_positives": 93
+    },
+    "misc": {
+      "rescued": 1,
+      "lost": 24,
+      "new_false_positives": 35
+    },
+    "pop": {
+      "rescued": 401,
+      "lost": 460,
+      "new_false_positives": 370
+    },
+    "rap": {
+      "rescued": 103,
+      "lost": 106,
+      "new_false_positives": 99
+    },
+    "rb": {
+      "rescued": 48,
+      "lost": 35,
+      "new_false_positives": 201
+    },
+    "rock": {
+      "rescued": 192,
+      "lost": 257,
+      "new_false_positives": 387
+    }
+  },
+  "seed_average": {
+    "paired_f1_interval": [
+      0.0016514898334223402,
+      0.022569227635781605
+    ],
+    "country": {
+      "rescued": 26,
+      "lost": 13,
+      "new_false_positives": 89
+    },
+    "misc": {
+      "rescued": 4,
+      "lost": 13,
+      "new_false_positives": 8
+    },
+    "pop": {
+      "rescued": 287,
+      "lost": 541,
+      "new_false_positives": 251
+    },
+    "rap": {
+      "rescued": 227,
+      "lost": 34,
+      "new_false_positives": 208
+    },
+    "rb": {
+      "rescued": 96,
+      "lost": 60,
+      "new_false_positives": 223
+    },
+    "rock": {
+      "rescued": 217,
+      "lost": 162,
+      "new_false_positives": 380
+    }
+  }
+}

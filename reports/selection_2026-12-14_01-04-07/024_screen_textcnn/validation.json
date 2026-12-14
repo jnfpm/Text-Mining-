@@ -1,0 +1,234 @@
+{
+  "rule": {
+    "slope": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gradient": [
+      2.480228556584245,
+      1.525956221870094,
+      0.0451305353505366,
+      0.2230213291357173,
+      1.3858926073023077,
+      0.3397707497570995
+    ],
+    "cost": [
+      0.0,
+      0.0,
+      0.013191274464808127,
+      5.7792518563285125e-05,
+      0.0,
+      0.0
+    ],
+    "method": "raw"
+  },
+  "scores": {
+    "raw": 0.09751689730361074,
+    "bias": 0.09751689730361074,
+    "cost": 0.09751689730361074
+  },
+  "metrics": {
+    "accuracy": 0.41305475290805366,
+    "f1_micro": 0.41305475290805366,
+    "f1_macro": 0.09751689730361074,
+    "f1_weighted": 0.24156966465507368,
+    "balanced_accuracy": 0.16670986694314846,
+    "f1_per_genre": {
+      "country": 0.0,
+      "misc": 0.0,
+      "pop": 0.584583114840063,
+      "rap": 0.0005182689816014512,
+      "rb": 0.0,
+      "rock": 0.0
+    },
+    "confusion": [
+      [
+        0,
+        0,
+        347,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5574,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3857,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        621,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2533,
+        0,
+        0,
+        0
+      ]
+    ],
+    "classes": [
+      "country",
+      "misc",
+      "pop",
+      "rap",
+      "rb",
+      "rock"
+    ],
+    "per_genre": {
+      "country": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 347,
+        "average_precision": 0.025261084957528445,
+        "missed": 347,
+        "extra": 0
+      },
+      "misc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 564,
+        "average_precision": 0.04171018387569724,
+        "missed": 564,
+        "extra": 0
+      },
+      "pop": {
+        "precision": 0.4130112625963248,
+        "recall": 1.0,
+        "f1": 0.584583114840063,
+        "support": 5574,
+        "average_precision": 0.4000451881084234,
+        "missed": 0,
+        "extra": 7922
+      },
+      "rap": {
+        "precision": 1.0,
+        "recall": 0.0002592016588906169,
+        "f1": 0.0005182689816014512,
+        "support": 3858,
+        "average_precision": 0.34523467947553244,
+        "missed": 3857,
+        "extra": 0
+      },
+      "rb": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 621,
+        "average_precision": 0.04732970412380433,
+        "missed": 621,
+        "extra": 0
+      },
+      "rock": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2533,
+        "average_precision": 0.18079138430307645,
+        "missed": 2533,
+        "extra": 0
+      }
+    },
+    "slices": {
+      "short": {
+        "songs": 2952,
+        "accuracy": 0.524390243902439,
+        "rap_rate": 0.0
+      },
+      "long": {
+        "songs": 10545,
+        "accuracy": 0.3818871503082029,
+        "rap_rate": 9.48316737790422e-05
+      },
+      "short_rb": {
+        "songs": 79,
+        "accuracy": 0.0,
+        "rap_rate": 0.0
+      },
+      "clean_rap_lexicon": {
+        "songs": 900,
+        "accuracy": 0.0,
+        "rap_rate": 0.0
+      },
+      "explicit_nonrap_lexicon": {
+        "songs": 1320,
+        "accuracy": 0.4810606060606061,
+        "rap_rate": 0.0
+      },
+      "over_512_rb": {
+        "songs": 47,
+        "accuracy": 0.0,
+        "rap_rate": 0.0
+      },
+      "truncated": {
+        "songs": 1507,
+        "accuracy": 0.099535500995355,
+        "rap_rate": 0.0
+      },
+      "untagged": {
+        "songs": 7207,
+        "accuracy": 0.5118634660746496,
+        "rap_rate": 0.00013875398917718884
+      }
+    }
+  },
+  "chosen_epoch": 1,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.0170588036861092,
+      "validation_loss": 2.1427998542785645,
+      "f1_macro": 0.09751689730361074
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.6018465039429046,
+      "validation_loss": 1.6550747156143188,
+      "f1_macro": 0.09742541030884588
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.4320212872549847,
+      "validation_loss": 1.4146255254745483,
+      "f1_macro": 0.09751689730361074
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.4174248408338481,
+      "validation_loss": 1.4642853736877441,
+      "f1_macro": 0.09751689730361074
+    }
+  ],
+  "training_songs": 6748,
+  "seconds": 210.88
+}

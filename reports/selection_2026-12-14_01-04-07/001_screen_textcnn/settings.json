@@ -1,0 +1,20 @@
+{
+  "model": "textcnn",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false
+  },
+  "seed": 39,
+  "objective": "ce",
+  "lr": 0.001,
+  "epochs": 5,
+  "dropout": 0.5,
+  "length": 512,
+  "reading": "head",
+  "filters": 128,
+  "pieces": 1,
+  "batch": 64,
+  "stage": "screen",
+  "optuna_trial": 0
+}

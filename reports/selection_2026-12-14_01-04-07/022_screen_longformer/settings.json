@@ -1,0 +1,21 @@
+{
+  "model": "longformer",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false
+  },
+  "seed": 39,
+  "objective": "ce",
+  "checkpoint": "allenai/longformer-base-4096",
+  "lr": 2e-05,
+  "epochs": 2,
+  "dropout": 0.1,
+  "token_pool": "cls",
+  "reading": "head",
+  "length": 1024,
+  "pieces": 1,
+  "batch": 1,
+  "stage": "screen",
+  "optuna_trial": 0
+}

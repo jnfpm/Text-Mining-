@@ -1,0 +1,21 @@
+{
+  "model": "textcnn",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false,
+    "word_edit": "explicit"
+  },
+  "seed": 39,
+  "objective": "two_pass",
+  "lr": 0.008734690197317829,
+  "epochs": 8,
+  "dropout": 0.3,
+  "length": 512,
+  "reading": "head",
+  "filters": 128,
+  "pieces": 1,
+  "batch": 64,
+  "stage": "screen",
+  "optuna_trial": 6
+}
