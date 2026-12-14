@@ -16,3 +16,7 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Local cache and run logs (regenerable, results are in the json reports)
+data/cache/
+reports/*.log
