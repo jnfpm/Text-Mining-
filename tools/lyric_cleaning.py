@@ -1,169 +1,262 @@
+# Lyric cleaning - functions that clean brackets, headers, credits and punctuation
+
 import re
 import unicodedata
 
-
-_SECTION_NAME = (
+# Names of song sections, e.g. "verse", "pre-chorus", "guitar solo"
+SECTION_NAME = (
     r"(?:pre[ -]?(?:chorus|hook|drop)|post[ -]?(?:chorus|hook)|"
     r"verse|chorus|hook|refrain|bridge|intro|outro|interlude|"
     r"instrumental(?:[ -](?:break|intro|outro|bridge))?|"
     r"guitar[ -]solo|solo|breakdown|break|drop|spoken(?:[ -]word)?)"
 )
-_SECTION = re.compile(
-    rf"(?P<header>{_SECTION_NAME}(?:\s*(?:\d+|one|two|three|four|five|six|[ivx]+))?"
+
+# A full section header: a name, an optional number ("Verse 2"), an optional
+# repeat count ("Chorus x2") and an optional text after a colon ("Verse 1: Drake")
+SECTION = re.compile(
+    rf"(?P<header>{SECTION_NAME}(?:\s*(?:\d+|one|two|three|four|five|six|[ivx]+))?"
     r"(?:\s*(?:[x×]\s*\d+|\d+\s*[x×]))?)(?:\s*:\s*(?P<payload>.*))?",
     re.IGNORECASE,
 )
-_PRODUCTION = re.compile(
+
+# Credits like "Produced by Metro Boomin" or "Lyrics: John Smith"
+PRODUCTION = re.compile(
     r"(?:produced\s+by|prod\.?\s+by|written\s+by|lyrics\s+by|music\s+by|"
     r"translated\s+by|performed\s+by|vocals\s+by|"
     r"(?:producer|production|songwriter|lyrics|music|vocals)\s*:)\s*\S.*",
     re.IGNORECASE,
 )
-_UNKNOWN = re.compile(r"(?:[?*.…]+|inaudible|unintelligible|unknown)", re.IGNORECASE)
-_BRACKETS = re.compile(r"\[([^\[\]]*)\]")
-_JOINERS = "\u200c\u200d"
-_APOSTROPHES = "'’"
-_LINE_ENDINGS = "\r\n\v\f\x85\u2028\u2029"
+
+# Markers for words the transcriber could not understand: [?], [...], [inaudible]
+UNKNOWN = re.compile(r"(?:[?*.…]+|inaudible|unintelligible|unknown)", re.IGNORECASE)
+
+# Anything written between square brackets
+BRACKETS = re.compile(r"\[([^\[\]]*)\]")
+
+# "Lyrics from Snippet": only part of the song was heard, the note is not a lyric
+SNIPPET_NOTICE = re.compile(
+    r"^[\s\[\(\*]*lyrics\s+from\b[^\n]{0,40}?\bsnippets?\b[^\n]{0,40}$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+# The same letter three or more times in a row ("ooooh", "yeaaah")
+STRETCHED_LETTERS = re.compile(r"([^\W\d_])\1{2,}")
+
+APOSTROPHES = "'’"
+JOINERS = "‌‍"
+LINE_ENDINGS = "\r\n\v\f\x85  "
+NAME_CONNECTORS = {"and", "with", "the", "of", "de", "del", "la", "feat.", "ft.", "&", "/", "+"}
+GROUP_WORDS = {"all", "both", "choir", "company"}
 
 
-def _require_text(text):
+def check_text(text):
+    """Stop with a clear message when the lyrics are not a string."""
     if not isinstance(text, str):
         raise TypeError("text must be a string")
 
 
-def _performer_credit(text):
+def is_performer_credit(text):
+    """Return True when the text looks like a list of names, e.g. "Drake & Future"."""
     words = text.split()
-    if not words or len(words) > 12 or len(text) > 120:
+    if len(words) == 0 or len(words) > 12 or len(text) > 120:
         return False
     if not re.fullmatch(r"[\w\s.,'’&/+()–—-]+", text):
         return False
-    connectors = {"and", "with", "the", "of", "de", "del", "la", "feat.", "ft.", "&", "/", "+"}
-    names = [word for word in words if word.casefold() not in connectors]
-    return bool(names) and all(
-        any(char.isupper() for char in word) or word.casefold() in {"all", "both", "choir", "company"}
-        for word in names
-    )
+
+    # Every word that is not a connector must be capitalised, like a name
+    names = []
+    for word in words:
+        if word.casefold() not in NAME_CONNECTORS:
+            names.append(word)
+    if len(names) == 0:
+        return False
+    for word in names:
+        has_capital = False
+        for char in word:
+            if char.isupper():
+                has_capital = True
+        if not has_capital and word.casefold() not in GROUP_WORDS:
+            return False
+    return True
 
 
-def clean_brackets(
-    text,
-    remove_section_headers=False,
-    remove_performer_names=True,
-    remove_production_credits=True,
-    remove_unknown_markers=True,
-    remove_bracket_symbols=False,
-    remove_sung_brackets=False,
-):
-    _require_text(text)
+def clean_one_bracket(original, content, options):
+    """Decide what replaces one [bracket]. options is a dict of the switches."""
+    if content == "" or UNKNOWN.fullmatch(content):
+        if options["remove_unknown_markers"]:
+            return " "
+        return original
 
-    def replace(match):
-        original = match.group()
-        content = match.group(1).strip()
-        if not content or _UNKNOWN.fullmatch(content):
-            return " " if remove_unknown_markers else original
-        if any(char in content for char in _LINE_ENDINGS):
-            return " " if remove_sung_brackets else original
-        if _PRODUCTION.fullmatch(content):
-            return " " if remove_production_credits else original
-        section = _SECTION.fullmatch(content)
-        if section is None:
-            return " " if remove_sung_brackets else original
-        header, payload = section.group("header", "payload")
-        if payload and header.casefold().startswith("spoken"):
-            return " " if remove_sung_brackets else original
-        performer = bool(payload) and _performer_credit(payload)
-        if payload and not performer:
-            return f"[{payload}]" if remove_section_headers else original
-        kept_header = "" if remove_section_headers else header
-        kept_payload = "" if remove_performer_names else (payload or "")
-        if not remove_section_headers and not (performer and remove_performer_names):
+    # A bracket that spans several lines is sung text (backing vocals)
+    for char in content:
+        if char in LINE_ENDINGS:
+            if options["remove_sung_brackets"]:
+                return " "
             return original
-        retained = ": ".join(part for part in (kept_header, kept_payload) if part)
-        return f"[{retained}]" if retained else " "
 
-    result = _BRACKETS.sub(replace, text)
+    if PRODUCTION.fullmatch(content):
+        if options["remove_production_credits"]:
+            return " "
+        return original
+
+    section = SECTION.fullmatch(content)
+    if section is None:
+        # Not a header and not a credit, so it is sung text like [Oh yeah]
+        if options["remove_sung_brackets"]:
+            return " "
+        return original
+
+    header = section.group("header")
+    payload = section.group("payload")
+    if payload and header.casefold().startswith("spoken"):
+        if options["remove_sung_brackets"]:
+            return " "
+        return original
+
+    performer = False
+    if payload:
+        performer = is_performer_credit(payload)
+    if payload and not performer:
+        if options["remove_section_headers"]:
+            return f"[{payload}]"
+        return original
+
+    removes_performer = performer and options["remove_performer_names"]
+    if not options["remove_section_headers"] and not removes_performer:
+        return original
+
+    # Keep only the parts that were not switched off
+    kept_parts = []
+    if not options["remove_section_headers"]:
+        kept_parts.append(header)
+    if not options["remove_performer_names"] and payload:
+        kept_parts.append(payload)
+    if len(kept_parts) == 0:
+        return " "
+    return "[" + ": ".join(kept_parts) + "]"
+
+
+def clean_brackets(text, remove_section_headers=False, remove_performer_names=True,
+                   remove_production_credits=True, remove_unknown_markers=True,
+                   remove_bracket_symbols=False, remove_sung_brackets=False):
+    """Clean every [bracket] of a song: headers, performer names, credits and markers."""
+    check_text(text)
+    options = {
+        "remove_section_headers": remove_section_headers,
+        "remove_performer_names": remove_performer_names,
+        "remove_production_credits": remove_production_credits,
+        "remove_unknown_markers": remove_unknown_markers,
+        "remove_sung_brackets": remove_sung_brackets,
+    }
+
+    # Rebuild the song piece by piece: text between brackets, then the cleaned bracket
+    pieces = []
+    last_end = 0
+    for match in BRACKETS.finditer(text):
+        pieces.append(text[last_end:match.start()])
+        content = match.group(1).strip()
+        pieces.append(clean_one_bracket(match.group(), content, options))
+        last_end = match.end()
+    pieces.append(text[last_end:])
+    result = "".join(pieces)
+
     if remove_bracket_symbols:
         result = result.replace("[", "").replace("]", "")
-    return result.strip() if result != text else text
+    if result == text:
+        return text
+    return result.strip()
 
 
-def clean_unbracketed_headers(
-    text,
-    remove_section_headers=False,
-    remove_production_credits=True,
-):
-    _require_text(text)
+def clean_unbracketed_headers(text, remove_section_headers=False, remove_production_credits=True):
+    """Clean headers written without brackets, like a line "Chorus:" or "Produced by X"."""
+    check_text(text)
     output = []
     for line in text.splitlines(keepends=True):
-        body = line.rstrip(_LINE_ENDINGS)
+        body = line.rstrip(LINE_ENDINGS)
         ending = line[len(body):]
         content = body.strip()
-        if remove_production_credits and _PRODUCTION.fullmatch(content):
+        if remove_production_credits and PRODUCTION.fullmatch(content):
             continue
-        section = _SECTION.fullmatch(content) if remove_section_headers else None
+        section = None
+        if remove_section_headers:
+            section = SECTION.fullmatch(content)
         if section is None:
             output.append(line)
         elif section.group("payload"):
+            # "Chorus: I love you" keeps the lyrics after the colon
             output.append(section.group("payload") + ending)
     result = "".join(output)
-    return "" if result != text and not result.strip() else result
+    if result != text and result.strip() == "":
+        return ""
+    return result
 
 
 def deduplicate_lines(text):
-    _require_text(text)
-    output, seen = [], set()
+    """Keep only the first copy of every repeated line (case and spaces ignored)."""
+    check_text(text)
+    output = []
+    seen = set()
     for line in text.splitlines(keepends=True):
         key = " ".join(unicodedata.normalize("NFC", line).split()).casefold()
-        if key and key in seen:
+        if key != "" and key in seen:
             continue
-        if key:
+        if key != "":
             seen.add(key)
         output.append(line)
     return "".join(output)
 
 
-def _word_character(char):
+def is_word_character(char):
+    """Letters, digits and accents belong to words."""
     return char.isalnum() or unicodedata.category(char).startswith("M")
 
 
-def _internal_connector(text, position):
-    return (
-        0 < position < len(text) - 1
-        and _word_character(text[position - 1])
-        and _word_character(text[position + 1])
-    )
-
-
-def tokenize_text(text):
-    _require_text(text)
-    tokens, current = [], []
-    for position, char in enumerate(text):
-        if (_word_character(char) and (char.isalnum() or current)) or (
-            char in _APOSTROPHES + _JOINERS and _internal_connector(text, position)
-        ):
-            current.append(char)
-        elif current:
-            tokens.append("".join(current))
-            current = []
-    if current:
-        tokens.append("".join(current))
-    return tokens
+def is_inside_word(text, position):
+    """True when the character at position has word characters on both sides (don't, rock'n'roll)."""
+    if position == 0 or position == len(text) - 1:
+        return False
+    return is_word_character(text[position - 1]) and is_word_character(text[position + 1])
 
 
 def remove_punctuation(text):
-    _require_text(text)
+    """Replace punctuation and symbols with spaces, but keep apostrophes inside words."""
+    check_text(text)
     output = []
     for position, char in enumerate(text):
-        if char in _APOSTROPHES + _JOINERS:
-            output.append(char if _internal_connector(text, position) else " ")
-        elif unicodedata.category(char).startswith(("P", "S")):
+        category = unicodedata.category(char)
+        if char in APOSTROPHES + JOINERS:
+            if is_inside_word(text, position):
+                output.append(char)
+            else:
+                output.append(" ")
+        elif category.startswith("P") or category.startswith("S"):
             output.append(" ")
-        elif unicodedata.category(char).startswith("M") and (
-            not output or not (_word_character(output[-1]) or output[-1] in _JOINERS)
-        ):
-            output.append(" ")
+        elif category.startswith("M"):
+            # An accent is kept only when it sits on a letter
+            if len(output) > 0 and (is_word_character(output[-1]) or output[-1] in JOINERS):
+                output.append(char)
+            else:
+                output.append(" ")
         else:
             output.append(char)
     result = re.sub(r"[ \t]+", " ", "".join(output))
     result = re.sub(r" *([\r\n]) *", r"\1", result)
     return result.strip(" ")
+
+
+def remove_snippet_notice(text):
+    """Remove the "Lyrics from Snippet" notice lines and keep the rest of the song."""
+    check_text(text)
+    cleaned = SNIPPET_NOTICE.sub("", text)
+    if cleaned == text:
+        return text
+    return cleaned.strip()
+
+
+def shorten_elongations(text):
+    """Write stretched words with two letters: "ooooooh" -> "ooh", "yeaaah" -> "yeaah".
+
+    Stretched words use many tokens for the same sound. Digits are not touched.
+    """
+    check_text(text)
+    return STRETCHED_LETTERS.sub(r"\1\1", text)
