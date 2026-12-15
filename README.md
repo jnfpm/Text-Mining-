@@ -23,10 +23,18 @@ Notebooks/
 4. the final training on all training songs, the evaluation on the validation songs and the explanations
 5. the submission in `data/submission.csv`
 
-With `RUN_LONG_CELLS = True` the notebook needs about 11 hours on a 16 GB NVIDIA GPU.
-After that, set it to `False`: the saved results in `data/final_model/` are loaded and the
-notebook runs in minutes. The model weights (`data/final_model/weights.pt`, about 600 MB)
-are too big for GitHub and stay on the computer that trained them.
+**Run All works on any computer, on the CPU.** The model selection and the Optuna search took
+about 6 hours on our 16 GB NVIDIA GPU, so their training lines are commented and our saved
+results (`data/final_model/selection.json`, `search_trials.csv`, `final_settings.json`) are
+loaded. The final RoBERTa is trained with our winning settings, written out in their own cell.
+`data_percentage`, the first line of the first code cell, sets the share of the songs:
+`0.001` (the default) runs the whole notebook in about 15 minutes on a CPU; `1` uses all the
+songs. To repeat our full run, set `data_percentage = 1` and remove the `#` signs of the CUDA,
+selection and search lines (about 11 hours on a GPU).
+
+The outputs saved in the notebook are from our full GPU run. Running it writes new results
+to `data/final_model/` (and replaces the local `weights.pt`, about 500 MB, which is too big for
+GitHub).
 
 ```
 classification/
@@ -50,6 +58,8 @@ reports of every run) is on the `Cicero` branch, tag `cicero-backup-2026-12-15`.
 ## Installation
 
 ```
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt
 ```
+
+This installs the CPU build of PyTorch. For an NVIDIA GPU, install the CUDA build first:
+`python -m pip install torch --index-url https://download.pytorch.org/whl/cu128`.
