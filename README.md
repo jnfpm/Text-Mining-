@@ -17,13 +17,13 @@ Notebooks/
 
 `Notebooks/classification_model.ipynb` runs everything with **Run All**:
 
-1. a grouped 80/10/10 split of the songs cleaned by `Notebooks/preprocessing.ipynb` (artists and copies of a song never cross the split)
+1. the English songs cleaned by `Notebooks/preprocessing.ipynb`, split once into 80% training and 20% validation, balanced by genre (artists and copies of a song never cross the split)
 2. ModernBERT vs RoBERTa on a pilot sample
 3. an Optuna search of cleaning options and hyperparameters of the winner
-4. the final training on all training songs, the holdout evaluation and the explanations
+4. the final training on all training songs, the evaluation on the validation songs and the explanations
 5. the submission in `data/submission.csv`
 
-With `RUN_LONG_CELLS = True` the notebook needs about 12 hours on a 16 GB NVIDIA GPU.
+With `RUN_LONG_CELLS = True` the notebook needs about 11 hours on a 16 GB NVIDIA GPU.
 After that, set it to `False`: the saved results in `data/final_model/` are loaded and the
 notebook runs in minutes. The model weights (`data/final_model/weights.pt`, about 600 MB)
 are too big for GitHub and stay on the computer that trained them.

@@ -3,54 +3,54 @@
 import time
 
 import optuna
+from sklearn.metrics import f1_score
 
 from classification.classification_model import (
-    apply_bias,
     candidate_settings,
     cross_fit_bias,
     describe_predictions,
     fix_dimensions,
     free_gpu_memory,
     genre_numbers,
-    predict_candidate,
     train_candidate,
 )
 from classification.config import (
+    BIAS_FOLDS,
     CLEANING_OPTIONS,
     DROPOUT_CHOICES,
     EPOCH_CHOICES,
     HEAD_TAIL_LENGTHS,
     LEARNING_RATE_RANGE,
+    LR_SCHEDULE_CHOICES,
     OBJECTIVE_CHOICES,
+    OPTIMIZER_CHOICES,
     READING_CHOICES,
     SPLIT_SEED,
     TOKEN_POOL_CHOICES,
+    WEIGHT_DECAY_CHOICES,
 )
+from tools.datasets import grouped_folds
 
 
-def score_on_holdout(candidate, holdout, bias):
-    """predict the holdout songs and describe the result (it never changes a choice)."""
-    probabilities = predict_candidate(candidate, holdout["lyrics"])
-    predicted = apply_bias(probabilities, bias)
-    return describe_predictions(genre_numbers(holdout), predicted)
-
-
-def summarize_candidate(candidate, valid, holdout):
-    """cross-fitted validation score, bias and holdout report of one trained candidate."""
-    valid_labels = genre_numbers(valid)
-    folds = valid["fold"].to_numpy()
-    score, bias = cross_fit_bias(candidate["valid_probabilities"], valid_labels, folds)
-    holdout_report = score_on_holdout(candidate, holdout, bias)
-    print(f"{candidate['name']:15s} validation macro F1 {score:.4f}   "
-          f"holdout macro F1 {holdout_report['f1_macro']:.4f}")
+def summarize_candidate(candidate, valid):
+    """cross-fitted validation score, genre bias and per-genre report of one trained candidate."""
+    labels = genre_numbers(valid)
+    probabilities = candidate["valid_probabilities"]
+    # Five balanced parts of the validation songs: the bias is fitted on four and scored on the fifth
+    folds = grouped_folds(valid, BIAS_FOLDS, SPLIT_SEED)
+    score, bias, predicted = cross_fit_bias(probabilities, labels, folds)
+    plain_score = f1_score(labels, probabilities.argmax(1), average="macro")
+    print(f"{candidate['name']:12s} validation macro F1 {plain_score:.4f} without genre bias, "
+          f"{score:.4f} with genre bias")
     return {
         "validation_f1_macro": score,
+        "plain_f1_macro": plain_score,
         "bias": bias.tolist(),
-        "holdout": holdout_report,
+        "validation": describe_predictions(labels, predicted),
     }
 
 
-def compare_candidates(base_settings, pilot, valid, holdout, device, hours):
+def compare_candidates(base_settings, pilot, valid, device, hours):
     """train modernbert and roberta with the same settings on the same pilot songs.
 
     returns a dict name -> summary; the winner has the best cross-fitted validation f1
@@ -60,7 +60,7 @@ def compare_candidates(base_settings, pilot, valid, holdout, device, hours):
     for name in ["modernbert", "roberta"]:
         settings = candidate_settings(name, base_settings)
         candidate = train_candidate(name, settings, pilot, valid, device, hours_per_model)
-        results[name] = summarize_candidate(candidate, valid, holdout)
+        results[name] = summarize_candidate(candidate, valid)
         results[name]["settings"] = settings
         del candidate
         free_gpu_memory()
@@ -100,6 +100,9 @@ def suggest_settings(trial, base_settings):
         "reading": trial.suggest_categorical("reading", READING_CHOICES),
         "epochs": trial.suggest_categorical("epochs", EPOCH_CHOICES),
         "objective": trial.suggest_categorical("objective", OBJECTIVE_CHOICES),
+        "optimizer": trial.suggest_categorical("optimizer", OPTIMIZER_CHOICES),
+        "weight_decay": trial.suggest_categorical("weight_decay", WEIGHT_DECAY_CHOICES),
+        "lr_schedule": trial.suggest_categorical("lr_schedule", LR_SCHEDULE_CHOICES),
         "length": 256,
     }
     if settings["reading"] == "head_tail":
@@ -112,7 +115,8 @@ def settings_as_trial(settings):
     parameters = {}
     for option in CLEANING_OPTIONS:
         parameters[option] = settings["cleaning"][option]
-    for name in ["lr", "dropout", "token_pool", "reading", "epochs", "objective"]:
+    for name in ["lr", "dropout", "token_pool", "reading", "epochs", "objective",
+                 "optimizer", "weight_decay", "lr_schedule"]:
         parameters[name] = settings[name]
     if settings["reading"] == "head_tail":
         parameters["length"] = settings["length"]
@@ -128,8 +132,9 @@ def best_settings(study, base_settings):
 def score_settings(winner, settings, pilot, valid, device, hours_left):
     """train one combination on the pilot and return its cross-fitted validation macro f1."""
     candidate = train_candidate(winner, settings, pilot, valid, device, hours_left)
-    score, bias = cross_fit_bias(candidate["valid_probabilities"], genre_numbers(valid),
-                                 valid["fold"].to_numpy())
+    labels = genre_numbers(valid)
+    folds = grouped_folds(valid, BIAS_FOLDS, SPLIT_SEED)
+    score, bias, predicted = cross_fit_bias(candidate["valid_probabilities"], labels, folds)
     del candidate
     free_gpu_memory()
     return score

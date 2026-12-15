@@ -1,4 +1,4 @@
-# Datasets - load the songs, keep copies and artists together in one split, save the submission
+# Datasets - load the lyrics, keep copies and artists together in one split, save the submission
 
 import re
 from collections import defaultdict
@@ -26,8 +26,9 @@ def load_datasets(data_folder):
     clean_train.csv and clean_val.csv are joined into one table of labelled songs: their
     random split does not keep artists and copies together, so make_split splits them again.
     """
-    clean_train = pd.read_csv(data_folder / "clean_train.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
-    clean_val = pd.read_csv(data_folder / "clean_val.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
+    columns = ["id", "lyrics", "tag"]
+    clean_train = pd.read_csv(data_folder / "clean_train.csv", usecols=columns, encoding="utf-8")
+    clean_val = pd.read_csv(data_folder / "clean_val.csv", usecols=columns, encoding="utf-8")
     train = pd.concat([clean_train, clean_val], ignore_index=True)
     test = pd.read_csv(data_folder / "clean_test.csv", usecols=["id", "lyrics"], encoding="utf-8")
     template = pd.read_csv(data_folder / "sample_submission.csv", encoding="utf-8")
@@ -136,7 +137,7 @@ def join_near_copies(groups, fingerprints):
 def song_groups(frame, artists):
     """give one group number to songs by the same artist and to copies of the same lyrics.
 
-    a group never gets split between train, validation and holdout, so the model
+    a group never gets split between train and validation, so the model
     cannot score well just by remembering an artist or a copy of a song.
     """
     groups = DisjointSet(range(len(frame)))
@@ -178,39 +179,42 @@ def grouped_folds(frame, number_of_folds, seed):
 
 
 def make_split(train, artists, seed):
-    """split the labelled songs 80 / 10 / 10 into train, validation and holdout.
+    """split the labelled songs once into 80% training and 20% validation, balanced by genre.
 
-    adds the columns group, split, pilot (a small training sample used to compare
-    models quickly) and fold (five validation folds, used to tune the genre bias).
+    the test songs of the competition (test.csv) are the final check, so no holdout is kept.
+    stratifiedgroupkfold keeps the share of every genre the same on both sides (the genres
+    are very unbalanced) and keeps every artist and copy of a song on one side.
+    adds the columns group, split and pilot (a small training sample used to compare
+    models quickly).
     """
     frame = train.copy().reset_index(drop=True)
     frame["group"] = song_groups(frame, artists)
 
-    folds = grouped_folds(frame, 10, seed)
+    # Cut the songs into five balanced parts of 20%: one part is validation,
+    # the other four are training. This is a single split, not cross-validation
+    folds = grouped_folds(frame, 5, seed)
     frame["split"] = "train"
-    frame.loc[folds == 0, "split"] = "holdout"
-    frame.loc[folds == 1, "split"] = "validation"
+    frame.loc[folds == 0, "split"] = "validation"
 
-    # The pilot is one training fold, about 13,500 songs (10% of the labelled songs)
-    frame["pilot"] = folds == 2
+    # The pilot is one eighth of the training songs, about 13,400 songs
+    frame["pilot"] = False
+    is_train = frame["split"] == "train"
+    frame.loc[is_train, "pilot"] = grouped_folds(frame[is_train], 8, seed) == 0
 
-    frame["fold"] = -1
-    is_validation = frame["split"] == "validation"
-    frame.loc[is_validation, "fold"] = grouped_folds(frame[is_validation], 5, seed)
     return frame
 
 
 def load_split(train, split_file, seed, data_folder):
     """make the grouped split once (a few minutes) and reuse the saved copy afterwards.
 
-    the saved file has only the id, group number, split, pilot and fold of each song.
+    the saved file has only the id, group number, split and pilot of each song.
     """
     if split_file.exists():
         saved = pd.read_csv(split_file, encoding="utf-8")
         return train.merge(saved, on="id", validate="one_to_one")
     frame = make_split(train, read_artists(data_folder), seed)
     split_file.parent.mkdir(parents=True, exist_ok=True)
-    frame[["id", "group", "split", "pilot", "fold"]].to_csv(split_file, index=False, encoding="utf-8")
+    frame[["id", "group", "split", "pilot"]].to_csv(split_file, index=False, encoding="utf-8")
     return frame
 
 

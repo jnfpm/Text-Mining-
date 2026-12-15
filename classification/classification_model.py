@@ -19,7 +19,11 @@ from sklearn.metrics import (
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, TensorDataset
 from tqdm.auto import tqdm
-from transformers import get_linear_schedule_with_warmup
+from transformers import (
+    get_constant_schedule_with_warmup,
+    get_cosine_schedule_with_warmup,
+    get_linear_schedule_with_warmup,
+)
 
 from classification.config import CHECKPOINTS, GENRES
 from classification.preprocessing_pipeline import make_cleaning
@@ -174,11 +178,27 @@ def make_loader(train_ids, train_labels, settings):
 
 
 def make_optimizer(network, settings, steps_per_epoch):
-    """adamw, with the learning rate rising for 6% of the steps and then falling to zero."""
-    optimizer = torch.optim.AdamW(network.parameters(), lr=settings["lr"])
+    """the optimizer (adamw or rmsprop) and the learning-rate decay chosen in the settings.
+
+    weight decay pulls the weights a little towards zero at every step, against overfitting.
+    the learning rate always rises during the first 6% of the steps (warm-up), then it
+    falls in a straight line ("linear"), along a cosine curve ("cosine") or stays ("constant").
+    """
+    if settings["optimizer"] == "rmsprop":
+        optimizer = torch.optim.RMSprop(network.parameters(), lr=settings["lr"],
+                                        weight_decay=settings["weight_decay"])
+    else:
+        optimizer = torch.optim.AdamW(network.parameters(), lr=settings["lr"],
+                                      weight_decay=settings["weight_decay"])
+
     total_steps = steps_per_epoch * settings["epochs"]
     warmup_steps = int(WARMUP_SHARE * total_steps)
-    scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
+    if settings["lr_schedule"] == "cosine":
+        scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
+    elif settings["lr_schedule"] == "constant":
+        scheduler = get_constant_schedule_with_warmup(optimizer, warmup_steps)
+    else:
+        scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
     return optimizer, scheduler
 
 
@@ -329,8 +349,8 @@ def apply_bias(probabilities, bias):
 def cross_fit_bias(probabilities, labels, folds):
     """score the bias honestly: fit it on four validation folds, predict the fifth.
 
-    returns (cross-fitted macro f1, bias fitted on all validation songs)
-    the final bias is only kept when the cross-fitted score beats plain argmax.
+    returns (cross-fitted macro f1, bias fitted on all validation songs, cross-fitted predictions)
+    the bias is only kept when the cross-fitted score beats plain argmax.
     """
     predicted = np.zeros(len(labels), dtype=int)
     for fold in np.unique(folds):
@@ -340,8 +360,8 @@ def cross_fit_bias(probabilities, labels, folds):
     bias_score = f1_score(labels, predicted, average="macro")
     plain_score = f1_score(labels, probabilities.argmax(1), average="macro")
     if bias_score > plain_score:
-        return bias_score, fit_bias(probabilities, labels)
-    return plain_score, np.ones(len(GENRES))
+        return bias_score, fit_bias(probabilities, labels), predicted
+    return plain_score, np.ones(len(GENRES)), probabilities.argmax(1)
 
 
 # --- Metrics ---
@@ -366,7 +386,9 @@ def describe_predictions(true_labels, predicted_labels):
             "recall": float(recall[genre]),
             "f1": float(f1[genre]),
             "support": int(support[genre]),
-            "missed": int(support[genre] - table[genre, genre]),          # songs of this genre given another genre
-            "extra": int(table[:, genre].sum() - table[genre, genre]),    # other songs given this genre
+            # missed: songs of this genre given another genre
+            "missed": int(support[genre] - table[genre, genre]),
+            # extra: other songs given this genre
+            "extra": int(table[:, genre].sum() - table[genre, genre]),
         }
     return report
