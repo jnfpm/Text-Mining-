@@ -19,16 +19,17 @@ UNKNOWN_ARTISTS = ["", "unknown", "nan", "<na>"]
 
 
 def load_datasets(data_folder):
-    """read the songs cleaned by the preprocessing notebook and the submission template.
+    """read the lyrics cleaned by the preprocessing notebook and the submission template.
 
+    only the id, lyrics and tag columns are read: title, artist, year, views and features
+    never enter the tables used for training, validation and testing.
     clean_train.csv and clean_val.csv are joined into one table of labelled songs: their
     random split does not keep artists and copies together, so make_split splits them again.
-    only the lyrics are ever given to a model; the artist is used only to group the songs.
     """
-    clean_train = pd.read_csv(data_folder / "clean_train.csv", encoding="utf-8")
-    clean_val = pd.read_csv(data_folder / "clean_val.csv", encoding="utf-8")
+    clean_train = pd.read_csv(data_folder / "clean_train.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
+    clean_val = pd.read_csv(data_folder / "clean_val.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
     train = pd.concat([clean_train, clean_val], ignore_index=True)
-    test = pd.read_csv(data_folder / "clean_test.csv", encoding="utf-8")
+    test = pd.read_csv(data_folder / "clean_test.csv", usecols=["id", "lyrics"], encoding="utf-8")
     template = pd.read_csv(data_folder / "sample_submission.csv", encoding="utf-8")
 
     # Songs without lyrics become empty strings, so every function gets text
@@ -38,6 +39,19 @@ def load_datasets(data_folder):
     if set(test["id"]) != set(template["id"]):
         raise ValueError("The test ids and the sample submission ids must be the same.")
     return train, test, template
+
+
+def read_artists(data_folder):
+    """return a dictionary song id -> artist, used only to group the songs for the split.
+
+    the artist never goes into a table that a model reads; only the group numbers are kept.
+    """
+    artists = {}
+    for file_name in ["clean_train.csv", "clean_val.csv"]:
+        table = pd.read_csv(data_folder / file_name, usecols=["id", "artist"], encoding="utf-8")
+        for song_id, artist in zip(table["id"], table["artist"]):
+            artists[song_id] = artist
+    return artists
 
 
 def load_excluded_ids(excluded_file):
@@ -119,7 +133,7 @@ def join_near_copies(groups, fingerprints):
                 groups.merge(row, other)
 
 
-def song_groups(frame):
+def song_groups(frame, artists):
     """give one group number to songs by the same artist and to copies of the same lyrics.
 
     a group never gets split between train, validation and holdout, so the model
@@ -130,7 +144,7 @@ def song_groups(frame):
     first_copy = {}
     fingerprints = []
     for row in tqdm(range(len(frame)), desc="Grouping songs"):
-        artist = str(frame["artist"].iloc[row]).casefold().strip()
+        artist = str(artists.get(frame["id"].iloc[row], "")).casefold().strip()
         if artist not in UNKNOWN_ARTISTS:
             if artist not in first_song_of_artist:
                 first_song_of_artist[artist] = row
@@ -163,14 +177,14 @@ def grouped_folds(frame, number_of_folds, seed):
     return folds
 
 
-def make_split(train, seed):
+def make_split(train, artists, seed):
     """split the labelled songs 80 / 10 / 10 into train, validation and holdout.
 
     adds the columns group, split, pilot (a small training sample used to compare
     models quickly) and fold (five validation folds, used to tune the genre bias).
     """
     frame = train.copy().reset_index(drop=True)
-    frame["group"] = song_groups(frame)
+    frame["group"] = song_groups(frame, artists)
 
     folds = grouped_folds(frame, 10, seed)
     frame["split"] = "train"
@@ -186,12 +200,15 @@ def make_split(train, seed):
     return frame
 
 
-def load_split(train, split_file, seed):
-    """make the grouped split once (a few minutes) and reuse the saved copy afterwards."""
+def load_split(train, split_file, seed, data_folder):
+    """make the grouped split once (a few minutes) and reuse the saved copy afterwards.
+
+    the saved file has only the id, group number, split, pilot and fold of each song.
+    """
     if split_file.exists():
         saved = pd.read_csv(split_file, encoding="utf-8")
         return train.merge(saved, on="id", validate="one_to_one")
-    frame = make_split(train, seed)
+    frame = make_split(train, read_artists(data_folder), seed)
     split_file.parent.mkdir(parents=True, exist_ok=True)
     frame[["id", "group", "split", "pilot", "fold"]].to_csv(split_file, index=False, encoding="utf-8")
     return frame

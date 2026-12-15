@@ -67,7 +67,7 @@ def main():
 
     # Step 1: data and the grouped split (the excluded ids leave the training songs only)
     train, test, template = load_datasets(DATA_FOLDER)
-    songs = load_split(train, MODEL_FOLDER / "splits.csv", SPLIT_SEED)
+    songs = load_split(train, MODEL_FOLDER / "splits.csv", SPLIT_SEED, DATA_FOLDER)
     is_excluded = songs["id"].isin(load_excluded_ids(EXCLUDED_IDS_FILE))
     training_songs = songs[(songs["split"] == "train") & ~is_excluded]
     validation_songs = songs[songs["split"] == "validation"]
