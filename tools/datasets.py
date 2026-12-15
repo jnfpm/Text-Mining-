@@ -1,180 +1,228 @@
-from pathlib import Path
+# Datasets - load the lyrics, keep copies and artists together in one split, save the submission
 
+import re
+from collections import defaultdict
+from zlib import crc32
+
+import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import DisjointSet
 from sklearn.model_selection import StratifiedGroupKFold
+from tqdm import tqdm
 
-from tools.lyric_cleaning import (
-    clean_brackets,
-    clean_unbracketed_headers,
-    deduplicate_lines,
-    remove_punctuation,
-)
+from tools.lyric_cleaning import deduplicate_lines
 from tools.text_quality import normalize_lyrics
 
-
-def _require_columns(frame, columns, name):
-    missing = set(columns) - set(frame.columns)
-    if missing:
-        raise ValueError(f"{name} is missing columns: {', '.join(sorted(missing))}.")
+# Two songs are "near copies" when they share at least 78% of their three-word phrases
+NEAR_COPY = 0.78
+UNKNOWN_ARTISTS = ["", "unknown", "nan", "<na>"]
 
 
-def _as_series(values, name):
-    if isinstance(values, (str, bytes)) or pd.api.types.is_scalar(values):
-        raise ValueError(f"{name} must be one-dimensional.")
-    try:
-        result = pd.Series(values).reset_index(drop=True)
-    except (TypeError, ValueError) as error:
-        raise ValueError(f"{name} must be one-dimensional.") from error
-    if not result.map(pd.api.types.is_scalar).all():
-        raise ValueError(f"{name} must contain scalar values only.")
-    return result
+def load_datasets(data_folder):
+    """read the lyrics cleaned by the preprocessing notebook and the submission template.
 
+    only the id, lyrics and tag columns are read: title, artist, year, views and features
+    never enter the tables used for training, validation and testing.
+    clean_train.csv and clean_val.csv are joined into one table of labelled songs: their
+    random split does not keep artists and copies together, so make_split splits them again.
+    """
+    columns = ["id", "lyrics", "tag"]
+    clean_train = pd.read_csv(data_folder / "clean_train.csv", usecols=columns, encoding="utf-8")
+    clean_val = pd.read_csv(data_folder / "clean_val.csv", usecols=columns, encoding="utf-8")
+    train = pd.concat([clean_train, clean_val], ignore_index=True)
+    test = pd.read_csv(data_folder / "clean_test.csv", usecols=["id", "lyrics"], encoding="utf-8")
+    template = pd.read_csv(data_folder / "sample_submission.csv", encoding="utf-8")
 
-def _validate_ids(ids, name):
-    values = _as_series(ids, f"{name} IDs")
-    blank = values.map(lambda value: isinstance(value, str) and not value.strip())
-    if values.isna().any() or blank.any() or values.duplicated().any():
-        raise ValueError(f"{name} must have unique, non-missing IDs.")
-    return values
+    # Songs without lyrics become empty strings, so every function gets text
+    train["lyrics"] = train["lyrics"].fillna("")
+    test["lyrics"] = test["lyrics"].fillna("")
 
-
-def _validate_labels(labels, name):
-    valid = labels.map(lambda value: isinstance(value, str) and bool(value.strip()))
-    if not valid.all():
-        raise ValueError(f"{name} must contain non-missing, non-empty string labels.")
-
-
-def load_datasets(data_dir):
-    data_dir = Path(data_dir)
-    frames = [
-        pd.read_csv(data_dir / filename, encoding="utf-8", encoding_errors="strict")
-        for filename in ("train.csv", "test.csv", "sample_submission.csv")
-    ]
-    train, test, template = frames
-    for frame, columns, name in (
-        (train, ("id", "lyrics", "tag"), "train.csv"),
-        (test, ("id", "lyrics"), "test.csv"),
-        (template, ("id", "tag"), "sample_submission.csv"),
-    ):
-        _require_columns(frame, columns, name)
-        _validate_ids(frame["id"], name)
-        if frame.empty:
-            raise ValueError(f"{name} must contain at least one row.")
-    _validate_labels(train["tag"], "train.csv tag")
     if set(test["id"]) != set(template["id"]):
-        raise ValueError("Test IDs and submission-template IDs must match exactly.")
-    return train, test.drop(columns="tag", errors="ignore"), template
+        raise ValueError("The test ids and the sample submission ids must be the same.")
+    return train, test, template
 
 
-def duplicate_keys(frame):
-    _require_columns(frame, ("id", "lyrics"), "lyrics data")
-    ids = _validate_ids(frame["id"], "lyrics data")
-    keys = []
-    for song_id, lyrics in zip(ids, frame["lyrics"]):
-        text = normalize_lyrics(lyrics, repair_mixed_script=True)
-        if isinstance(text, str):
-            text = clean_brackets(text, remove_section_headers=True)
-            text = clean_unbracketed_headers(text, remove_section_headers=True)
-            text = remove_punctuation(text.casefold())
-            text = deduplicate_lines(text)
-            text = " ".join(text.split())
-        if isinstance(text, str) and text:
-            keys.append("lyrics:" + text)
-        else:
-            keys.append(f"empty:{type(song_id).__name__}:{song_id!r}")
-    return pd.Series(keys, index=frame.index, name="duplicate_key", dtype="string")
+def read_artists(data_folder):
+    """return a dictionary song id -> artist, used only to group the songs for the split.
+
+    the artist never goes into a table that a model reads; only the group numbers are kept.
+    """
+    artists = {}
+    for file_name in ["clean_train.csv", "clean_val.csv"]:
+        table = pd.read_csv(data_folder / file_name, usecols=["id", "artist"], encoding="utf-8")
+        for song_id, artist in zip(table["id"], table["artist"]):
+            artists[song_id] = artist
+    return artists
 
 
-def split_training_data(train, validation_size=0.2, random_state=39):
-    _require_columns(train, ("id", "lyrics", "tag"), "training data")
-    _validate_labels(train["tag"], "Training tags")
-    if not 0 < validation_size < 1:
-        raise ValueError("validation_size must be between 0 and 1.")
-    groups = duplicate_keys(train)
-    classes = set(train["tag"])
-    if len(classes) < 2:
-        raise ValueError("Training data must contain at least two classes.")
-    n_splits = max(2, round(1 / min(validation_size, 1 - validation_size)))
-    if groups.nunique() < n_splits:
-        raise ValueError(
-            f"This validation_size requires at least {n_splits} independent lyric "
-            "groups. Add more groups or choose a larger held-out fraction."
-        )
-    class_groups = pd.DataFrame({
-        "tag": train["tag"].to_numpy(),
-        "group": groups.to_numpy(),
-    }).groupby("tag")["group"].nunique()
-    if class_groups.lt(2).any():
-        rare = ", ".join(map(str, class_groups[class_groups.lt(2)].index))
-        raise ValueError(
-            f"Each class needs at least two independent lyric groups to appear "
-            f"in both partitions. Insufficient groups for: {rare}."
-        )
-    splitter = StratifiedGroupKFold(
-        n_splits=n_splits, shuffle=True, random_state=random_state
-    )
-    candidates = []
-    try:
-        for training, validation in splitter.split(train, train["tag"], groups):
-            if validation_size > 0.5:
-                training, validation = validation, training
-            if (
-                set(train.iloc[training]["tag"]) == classes
-                and set(train.iloc[validation]["tag"]) == classes
-            ):
-                distance = abs(len(validation) / len(train) - validation_size)
-                candidates.append((distance, training, validation))
-    except ValueError as error:
-        raise ValueError(
-            "Cannot create this grouped split. Add more examples per class or "
-            "choose a larger held-out fraction."
-        ) from error
-    if not candidates:
-        raise ValueError(
-            "Cannot place every class in both partitions while keeping duplicate "
-            "lyrics together. Add independent lyric groups or change validation_size."
-        )
-    _, training, validation = min(candidates, key=lambda candidate: candidate[0])
-    return train.iloc[training].copy(), train.iloc[validation].copy()
+def load_excluded_ids(excluded_file):
+    """read the ids of training songs that are not songs (adverts, articles).
 
-
-def training_keep_mask(prepared_frame, y, remove_duplicates=True):
-    column = "lyrics_processed" if "lyrics_processed" in prepared_frame else "lyrics"
-    _require_columns(prepared_frame, (column,), "prepared training data")
-    labels = _as_series(y, "Training targets")
-    if len(labels) != len(prepared_frame):
-        raise ValueError("Training targets and prepared rows must have equal length.")
-    if labels.isna().any():
-        raise ValueError("Training targets must not be missing.")
-    keep, seen = [], set()
-    for text, label in zip(prepared_frame[column], labels):
-        if not isinstance(text, str):
-            if pd.api.types.is_scalar(text) and pd.isna(text):
-                keep.append(True)
+    the first word of each line is the id. empty lines and lines starting with # are skipped.
+    """
+    excluded_ids = set()
+    if not excluded_file.exists():
+        return excluded_ids
+    with open(excluded_file, encoding="utf-8") as text_file:
+        for line in text_file:
+            line = line.strip()
+            if line == "" or line.startswith("#"):
                 continue
-            raise TypeError("Prepared lyrics must be strings or missing values.")
-        if not text.strip() or not remove_duplicates:
-            keep.append(True)
-            continue
-        key = (text, label)
-        keep.append(key not in seen)
-        seen.add(key)
-    return pd.Series(keep, dtype=bool).to_numpy()
+            excluded_ids.add(int(line.split()[0]))
+    return excluded_ids
+
+
+def normalize_song(text):
+    """lyrics without brackets, punctuation, casing and repeated lines, to compare songs."""
+    text = normalize_lyrics(text, repair_mixed_script=True).casefold()
+    text = re.sub(r"\[[^\]\n]*\]", " ", text)
+    text = re.sub(r"[^\w\n]+", " ", text)
+    text = deduplicate_lines(text)
+    return " ".join(text.split())
+
+
+def fingerprint(text):
+    """return the sorted set of three-word phrases of a song, as numbers (hashes)."""
+    words = text.split()
+    codes = set()
+    for i in range(len(words) - 2):
+        phrase = " ".join(words[i:i + 3])
+        codes.add(crc32(phrase.encode("utf-8")))
+    return np.array(sorted(codes), dtype=np.uint32)
+
+
+def join_near_copies(groups, fingerprints):
+    """join songs that share at least near_copy of their phrases (covers, remixes).
+
+    comparing every pair of 135,000 songs is too slow. two songs that share 78% of
+    their phrases must also share one of their rarest 23% phrases, so each song is
+    only compared with the earlier songs that contain one of its rare phrases.
+    """
+    # Rank every phrase by how many songs use it (rank 0 = the rarest phrase)
+    all_codes = np.concatenate(fingerprints)
+    values, inverse, counts = np.unique(all_codes, return_inverse=True, return_counts=True)
+    order = np.argsort(counts, kind="stable")
+    ranks = np.empty(len(values), dtype=np.int32)
+    ranks[order] = np.arange(len(values))
+    phrase_ranks = ranks[inverse]
+
+    songs_with_phrase = defaultdict(list)
+    start = 0
+    for row in tqdm(range(len(fingerprints)), desc="Checking similar lyrics"):
+        phrases = fingerprints[row]
+        size = len(phrases)
+        stop = start + size
+        rare_count = size - int(np.ceil(NEAR_COPY * size)) + 1
+        rare_phrases = np.sort(phrase_ranks[start:stop])[:rare_count]
+        start = stop
+
+        # Earlier songs that share one of the rare phrases are the candidates
+        candidates = set()
+        for phrase in rare_phrases:
+            candidates.update(songs_with_phrase[phrase])
+            songs_with_phrase[phrase].append(row)
+
+        for other in candidates:
+            other_phrases = fingerprints[other]
+            if min(size, len(other_phrases)) < NEAR_COPY * max(size, len(other_phrases)):
+                continue
+            if groups.connected(row, other):
+                continue
+            shared = len(np.intersect1d(phrases, other_phrases, assume_unique=True))
+            union = size + len(other_phrases) - shared
+            if shared >= NEAR_COPY * union:
+                groups.merge(row, other)
+
+
+def song_groups(frame, artists):
+    """give one group number to songs by the same artist and to copies of the same lyrics.
+
+    a group never gets split between train and validation, so the model
+    cannot score well just by remembering an artist or a copy of a song.
+    """
+    groups = DisjointSet(range(len(frame)))
+    first_song_of_artist = {}
+    first_copy = {}
+    fingerprints = []
+    for row in tqdm(range(len(frame)), desc="Grouping songs"):
+        artist = str(artists.get(frame["id"].iloc[row], "")).casefold().strip()
+        if artist not in UNKNOWN_ARTISTS:
+            if artist not in first_song_of_artist:
+                first_song_of_artist[artist] = row
+            groups.merge(row, first_song_of_artist[artist])
+
+        key = normalize_song(frame["lyrics"].iloc[row])
+        if key != "" and key in first_copy:
+            # An exact copy: join it and skip the slower near-copy check
+            groups.merge(row, first_copy[key])
+            fingerprints.append(np.array([], dtype=np.uint32))
+        else:
+            first_copy[key] = row
+            fingerprints.append(fingerprint(key))
+
+    join_near_copies(groups, fingerprints)
+    group_numbers = []
+    for row in range(len(frame)):
+        group_numbers.append(groups[row])
+    return np.array(group_numbers)
+
+
+def grouped_folds(frame, number_of_folds, seed):
+    """number the folds with stratifiedgroupkfold: genres balanced, groups never split."""
+    splitter = StratifiedGroupKFold(number_of_folds, shuffle=True, random_state=seed)
+    folds = np.empty(len(frame), dtype=int)
+    fold_number = 0
+    for _, rows in splitter.split(frame, frame["tag"], frame["group"]):
+        folds[rows] = fold_number
+        fold_number = fold_number + 1
+    return folds
+
+
+def make_split(train, artists, seed):
+    """split the labelled songs once into 80% training and 20% validation, balanced by genre.
+
+    the test songs of the competition (test.csv) are the final check, so no holdout is kept.
+    stratifiedgroupkfold keeps the share of every genre the same on both sides (the genres
+    are very unbalanced) and keeps every artist and copy of a song on one side.
+    adds the columns group, split and pilot (a small training sample used to compare
+    models quickly).
+    """
+    frame = train.copy().reset_index(drop=True)
+    frame["group"] = song_groups(frame, artists)
+
+    # Cut the songs into five balanced parts of 20%: one part is validation,
+    # the other four are training. This is a single split, not cross-validation
+    folds = grouped_folds(frame, 5, seed)
+    frame["split"] = "train"
+    frame.loc[folds == 0, "split"] = "validation"
+
+    # The pilot is one eighth of the training songs, about 13,400 songs
+    frame["pilot"] = False
+    is_train = frame["split"] == "train"
+    frame.loc[is_train, "pilot"] = grouped_folds(frame[is_train], 8, seed) == 0
+
+    return frame
+
+
+def load_split(train, split_file, seed, data_folder):
+    """make the grouped split once (a few minutes) and reuse the saved copy afterwards.
+
+    the saved file has only the id, group number, split and pilot of each song.
+    """
+    if split_file.exists():
+        saved = pd.read_csv(split_file, encoding="utf-8")
+        return train.merge(saved, on="id", validate="one_to_one")
+    frame = make_split(train, read_artists(data_folder), seed)
+    split_file.parent.mkdir(parents=True, exist_ok=True)
+    frame[["id", "group", "split", "pilot"]].to_csv(split_file, index=False, encoding="utf-8")
+    return frame
 
 
 def build_submission(test_ids, predictions, template):
-    _require_columns(template, ("id", "tag"), "submission template")
-    ids = _validate_ids(test_ids, "Test data")
-    template_ids = _validate_ids(template["id"], "Submission template")
-    predicted = _as_series(predictions, "Predictions")
-    if len(predicted) != len(ids):
-        raise ValueError("Predictions and test IDs must have equal length.")
-    blank = predicted.map(lambda value: isinstance(value, str) and not value.strip())
-    if predicted.isna().any() or blank.any():
-        raise ValueError("Predictions must not contain missing or empty labels.")
-    if set(ids) != set(template_ids):
-        raise ValueError("Test IDs and submission-template IDs must match exactly.")
-    by_id = pd.Series(predicted.to_numpy(), index=ids.to_numpy())
-    result = template[["id"]].reset_index(drop=True).copy()
-    result["tag"] = result["id"].map(by_id)
-    return result
+    """put the predicted genres in the order of sample_submission.csv."""
+    predicted_by_id = pd.Series(list(predictions), index=list(test_ids))
+    submission = template[["id"]].copy()
+    submission["tag"] = submission["id"].map(predicted_by_id)
+    if submission["tag"].isna().any():
+        raise ValueError("Some test songs have no prediction.")
+    return submission
