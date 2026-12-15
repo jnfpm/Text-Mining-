@@ -29,3 +29,6 @@ reports/
 
 # The final model weights are about 600 MB, too big for GitHub
 data/final_model/weights.pt
+
+# Outputs of the 24-hour selection script (python -m classification.model_selection)
+data/model_selection/
