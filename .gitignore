@@ -32,3 +32,9 @@ data/final_model/weights.pt
 
 # Outputs of the 24-hour selection script (python -m classification.model_selection)
 data/model_selection/
+
+# Everything the classification notebook writes when it runs (settings, scores, figures,
+# weights and the submission); only the saved split is kept in git
+data/final_model/*
+!data/final_model/splits.csv
+data/submission.csv
