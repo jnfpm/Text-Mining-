@@ -17,11 +17,13 @@ from classification.config import GENRES, SPLIT_SEED
 from tools.lyric_cleaning import deduplicate_lines, remove_punctuation
 from tools.song_structure import edit_words
 
-TEAL = "#057D78"
-ORANGE = "#C15225"
-PURPLE = "#7861A6"
-INK = "#18384A"
-COLORS = [TEAL, ORANGE, PURPLE, "#B17A19", "#3773B0", "#BB497E"]
+# Pink palette: a dark and a light pink for pairs, six pinks for the genres
+DARK_PINK = "#AD1457"
+LIGHT_PINK = "#F48FB1"
+INK = "#4A1030"            # dark plum for titles and labels
+COLORS = ["#880E4F", "#D81B60", "#F06292", "#4A1030", "#C2185B", "#F8A5C2"]
+SEQUENTIAL_PINKS = "RdPu"   # light to dark pink, for counts and scores
+SIGNED_PINKS = "PiYG"       # pink for negative, green for positive effects
 EDITS = ["explicit", "deduplicate", "slang", "places", "shuffle_lines", "shuffle_words",
          "punctuation", "headers", "romance", "substitute", "shorten"]
 
@@ -41,7 +43,7 @@ def finish_figure(figure, path):
 
 def draw_count_matrix(axis, values, title):
     """Draw a confusion matrix with the count written in every cell."""
-    axis.imshow(values, cmap="GnBu")
+    axis.imshow(values, cmap=SEQUENTIAL_PINKS)
     axis.set_xticks(range(len(GENRES)), GENRES, rotation=35, ha="right")
     axis.set_yticks(range(len(GENRES)), GENRES)
     axis.set_title(title)
@@ -83,7 +85,7 @@ def plot_comparison(results, path):
         for genre in GENRES:
             row.append(results[name]["holdout"]["per_genre"][genre]["f1"])
         scores.append(row)
-    axes[0].imshow(scores, cmap="GnBu", vmin=0, vmax=1, aspect="auto")
+    axes[0].imshow(scores, cmap=SEQUENTIAL_PINKS, vmin=0, vmax=1, aspect="auto")
     axes[0].set_yticks(range(len(names)), names)
     axes[0].set_xticks(range(len(GENRES)), GENRES)
     axes[0].set_title("Held-out F1 by genre")
@@ -101,8 +103,8 @@ def plot_comparison(results, path):
         validation.append(results[name]["validation_f1_macro"])
         holdout.append(results[name]["holdout"]["f1_macro"])
     positions = np.arange(len(names))
-    axes[1].barh(positions, validation, 0.35, color=TEAL, label="Validation")
-    bars = axes[1].barh(positions + 0.35, holdout, 0.35, color=ORANGE, label="Holdout")
+    axes[1].barh(positions, validation, 0.35, color=DARK_PINK, label="Validation")
+    bars = axes[1].barh(positions + 0.35, holdout, 0.35, color=LIGHT_PINK, label="Holdout")
     axes[1].bar_label(bars, fmt="%.3f", padding=2)
     axes[1].set_xlim(0, 1.12)
     axes[1].set_yticks(positions, names)
@@ -151,8 +153,8 @@ def plot_search_history(table, path):
     """Validation macro F1 of every Optuna trial and the best score so far."""
     finished = table[table["validation_f1_macro"].notna()]
     figure, axis = plt.subplots(figsize=(8, 4))
-    axis.scatter(finished["number"], finished["validation_f1_macro"], color=TEAL, label="Trial")
-    axis.plot(finished["number"], finished["validation_f1_macro"].cummax(), color=ORANGE,
+    axis.scatter(finished["number"], finished["validation_f1_macro"], color=DARK_PINK, label="Trial")
+    axis.plot(finished["number"], finished["validation_f1_macro"].cummax(), color=LIGHT_PINK,
               label="Best so far")
     axis.set_xlabel("Trial")
     axis.set_ylabel("Validation macro F1")
@@ -202,9 +204,9 @@ def plot_edits(candidate, sample, bias, path):
         macro_change.append(f1_score(labels, after, average="macro") - baseline)
 
     figure, axes = plt.subplots(1, 2, figsize=(11, 5))
-    axes[0].barh(EDITS, flip_percent, color=TEAL)
+    axes[0].barh(EDITS, flip_percent, color=DARK_PINK)
     axes[0].set_xlabel("Predictions changed (%)")
-    axes[1].barh(EDITS, macro_change, color=ORANGE)
+    axes[1].barh(EDITS, macro_change, color=LIGHT_PINK)
     axes[1].set_xlabel("Change in macro F1 on the sample")
     finish_figure(figure, path)
 
@@ -253,13 +255,13 @@ def plot_word_shap(candidate, text, predicted, competitor, path):
 
     figure, axes = plt.subplots(1, 2, figsize=(11, 4))
     limit = max(abs(effects).max(), 1e-8)
-    axes[0].imshow(effects, cmap="BrBG_r", vmin=-limit, vmax=limit, aspect="auto")
+    axes[0].imshow(effects, cmap=SIGNED_PINKS, vmin=-limit, vmax=limit, aspect="auto")
     axes[0].set_xticks(range(len(GENRES)), GENRES)
     axes[0].set_yticks(range(size), words)
     axes[0].set_title("Deletion SHAP by genre")
     rows = np.arange(size)
-    axes[1].barh(rows, effects[:, predicted] - effects[:, competitor], 0.36, label="SHAP", color=TEAL)
-    axes[1].barh(rows + 0.36, surrogate.coef_, 0.36, label="Local ridge", color=ORANGE)
+    axes[1].barh(rows, effects[:, predicted] - effects[:, competitor], 0.36, label="SHAP", color=DARK_PINK)
+    axes[1].barh(rows + 0.36, surrogate.coef_, 0.36, label="Local ridge", color=LIGHT_PINK)
     axes[1].set_yticks(rows, words)
     axes[1].set_title(f"Log probability margin   {GENRES[predicted]} vs {GENRES[competitor]}")
     axes[1].legend(frameon=False)
@@ -294,7 +296,7 @@ def plot_word_heatmaps(candidate, sample, probabilities, correct, path):
     wrong = table[~table["correct"]].groupby("word")[GENRES].mean().reindex(words)
     figure, axes = plt.subplots(1, 3, figsize=(14, 6))
     limit = max(1e-8, float(table[GENRES].abs().max().max()))
-    palette = plt.get_cmap("BrBG_r").copy()
+    palette = plt.get_cmap(SIGNED_PINKS).copy()
     palette.set_bad("#DDDDDD")
     panels = [(right, "Correct"), (wrong, "Incorrect"), (right - wrong, "Correct minus incorrect")]
     for axis, (values, title) in zip(axes, panels):
@@ -318,8 +320,8 @@ def plot_song_map(song_vectors, sample, correct, path):
         axes[0].scatter(points[is_genre, 0], points[is_genre, 1], s=12, color=COLORS[i],
                         label=genre, alpha=0.65)
     axes[0].set_title("UMAP colored by annotation")
-    axes[1].scatter(points[correct, 0], points[correct, 1], s=12, color=TEAL, label="Correct", alpha=0.65)
-    axes[1].scatter(points[~correct, 0], points[~correct, 1], s=12, color=ORANGE, label="Wrong", alpha=0.65)
+    axes[1].scatter(points[correct, 0], points[correct, 1], s=12, color=LIGHT_PINK, label="Correct", alpha=0.65)
+    axes[1].scatter(points[~correct, 0], points[~correct, 1], s=12, color=DARK_PINK, label="Wrong", alpha=0.65)
     axes[1].set_title("Same songs colored by decision")
     for axis in axes:
         axis.legend(frameon=False)
@@ -349,7 +351,7 @@ def plot_attention(model, text, path):
     tokens = reader.tokenizer.convert_ids_to_tokens(passage[:24])
 
     figure, axis = plt.subplots(figsize=(9, 8))
-    axis.imshow(attention, cmap="inferno")
+    axis.imshow(attention, cmap=SEQUENTIAL_PINKS)
     axis.set_xticks(range(len(tokens)), tokens, rotation=90)
     axis.set_yticks(range(len(tokens)), tokens)
     axis.set_title("Last layer, first head and passage    /    attention only")
