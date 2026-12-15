@@ -170,11 +170,8 @@ def make_split(train, seed):
     frame.loc[folds == 0, "split"] = "holdout"
     frame.loc[folds == 1, "split"] = "validation"
 
-    # The pilot is half of one training fold, about 6,750 songs
-    frame["pilot"] = False
-    fold_two = folds == 2
-    halves = grouped_folds(frame[fold_two], 2, seed)
-    frame.loc[fold_two, "pilot"] = halves == 0
+    # The pilot is one training fold, about 13,500 songs (10% of the labelled songs)
+    frame["pilot"] = folds == 2
 
     frame["fold"] = -1
     is_validation = frame["split"] == "validation"

@@ -23,7 +23,7 @@ Notebooks/
 4. the final training on all training songs, the holdout evaluation and the explanations
 5. the submission in `data/submission.csv`
 
-With `RUN_LONG_CELLS = True` the notebook needs about 8 hours on a 16 GB NVIDIA GPU.
+With `RUN_LONG_CELLS = True` the notebook needs about 12.5 hours (13-hour budget) on a 16 GB NVIDIA GPU.
 After that, set it to `False`: the saved results in `data/final_model/` are loaded and the
 notebook runs in minutes. The model weights (`data/final_model/weights.pt`, about 600 MB)
 are too big for GitHub and stay on the computer that trained them.
