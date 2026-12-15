@@ -15,6 +15,7 @@
 # Each trial runs one after the other and its scores are kept in selection.json.
 # The original run also tried TextCNN and HAN (holdout macro F1 0.49 and 0.54). They were far
 # behind the transformers, so their code is not repeated here; it is in the Cicero branch.
+# The original run screened on half of the pilot fold (6,750 songs); this version uses the whole fold.
 
 import argparse
 import time

@@ -76,6 +76,7 @@ EPOCH_CHOICES = [2, 3]
 OBJECTIVE_CHOICES = ["ce", "weighted"]
 
 # --- Time budgets of the notebook (hours of GPU time) ---
-SELECTION_HOURS = 0.75
-SEARCH_HOURS = 3.0
-FINAL_TRAINING_HOURS = 3.5
+# 1.5 + 6 + 4.5 hours, plus about 0.5 hours of predictions and figures: about 12.5 of the 13 hours
+SELECTION_HOURS = 1.5
+SEARCH_HOURS = 6.0
+FINAL_TRAINING_HOURS = 4.5
