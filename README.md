@@ -1,4 +1,4 @@
-# Text-Mining----
+# Text-Mining-
 
 Text Mining project 2026/27: genre identification and sentiment analysis of song lyrics.
 Each song gets one of six genres (country, misc, pop, rap, rb, rock) **from its lyrics only**.
