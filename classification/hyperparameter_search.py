@@ -144,7 +144,7 @@ def run_search(winner, base_settings, pilot, valid, device, hours):
     """tune cleaning options and hyperparameters of the winner with optuna tpe.
 
     optuna is used step by step: ask for a combination, train it, tell optuna the score.
-    the first trial uses base_settings (the 24-hour winner). new trials start while there
+    the first trial uses base_settings (the starting settings). new trials start while there
     is time left; a trial that runs out of time or gpu memory is marked as failed.
     """
     deadline = time.monotonic() + hours * 3600

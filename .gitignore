@@ -34,7 +34,11 @@ data/final_model/weights.pt
 data/model_selection/
 
 # Everything the classification notebook writes when it runs (settings, scores, figures,
-# weights and the submission); only the saved split is kept in git
+# weights and the submission); the saved split and the saved results of our GPU run stay in git,
+# because the notebook loads them instead of running the selection and the search again
 data/final_model/*
 !data/final_model/splits.csv
+!data/final_model/selection.json
+!data/final_model/search_trials.csv
+!data/final_model/final_settings.json
 data/submission.csv

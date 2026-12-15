@@ -61,8 +61,10 @@ geocoder
 wordcloud
 better-profanity
 
-# Genre classification (Notebooks/classification_model.ipynb, needs an NVIDIA GPU to train)
-# torch      -> CUDA build: python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Genre classification (Notebooks/classification_model.ipynb, runs on the CPU; Python 3.10 or newer)
+torch
+# For an NVIDIA GPU install the CUDA build instead:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 optuna
 umap-learn
 joblib

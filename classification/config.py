@@ -12,7 +12,7 @@ SUBMISSION_FILE = DATA_FOLDER / "submission.csv"
 EXCLUDED_IDS_FILE = DATA_FOLDER / "excluded_ids.txt"
 
 # --- Random seeds ---
-# 39 is the seed of the split, 73 the seed of the winning ModernBERT run
+# 39 is the seed of the split, 73 the seed of the models (also of our final RoBERTa)
 SPLIT_SEED = 39
 # The genre bias is fitted on four parts of the validation songs and scored on the fifth
 BIAS_FOLDS = 5
@@ -29,9 +29,10 @@ CHECKPOINTS = {
     "modernbert": "answerdotai/ModernBERT-base",
 }
 
-# --- The winner of the 24-hour model selection ---
-# (reports/selection_2026-12-14_01-04-07/063_repeat_modernbert)
-# Validation macro F1 0.623, Kaggle 0.637
+# --- Starting settings: the best run of the 24-hour model selection ---
+# (past_models/, reports/selection_2026-12-14_01-04-07/063_repeat_modernbert)
+# That ModernBERT run had validation macro F1 0.623 and Kaggle 0.637. The notebook compares RoBERTa and
+# ModernBERT with these settings; RoBERTa won and is our final model (validation 0.622, Kaggle 0.6305)
 WINNER_SETTINGS = {
     "model": "modernbert",
     "checkpoint": CHECKPOINTS["modernbert"],
