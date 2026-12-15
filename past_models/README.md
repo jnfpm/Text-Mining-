@@ -1,5 +1,10 @@
 # Past models: the 24-hour model selection
 
+> **Heritage folder.** This is an archive of an earlier experiment, kept for reference. Nothing on main imports
+> or runs it: the project uses the files at the root (`tools/`, `classification/`, `Notebooks/`). Files here with
+> the same names (`config.py`, `tools/`, `models/`, `preprocessing_pipeline.py`) are old copies; do not edit or
+> import them.
+
 This folder keeps the 24-hour Optuna study (14–15 December 2026) that compared seven model families for genre
 classification. It was run from the `Cicero` branch (`reports/selection_2026-12-14_01-04-07`) on an NVIDIA RTX A5000
 (16 GB) with:
