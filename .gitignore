@@ -20,3 +20,12 @@ __pycache__/
 # Local cache and run logs (regenerable, results are in the json reports)
 data/cache/
 reports/*.log
+
+# Virtual environment of the project (each person creates their own)
+.venv/
+
+# Experiment reports stay on the Cicero branch (backup tag cicero-backup-2026-12-15)
+reports/
+
+# The final model weights are about 600 MB, too big for GitHub
+data/final_model/weights.pt
