@@ -45,7 +45,7 @@ def read_arguments():
 
 
 def load_final_choice():
-    """the winner and settings chosen in the notebook, or the 24-hour winner if there are none."""
+    """the winner and settings chosen in the notebook, or the 24-hour starting settings if there are none."""
     winner = "modernbert"
     settings = WINNER_SETTINGS
     if (MODEL_FOLDER / "best_settings.json").exists():

@@ -18,7 +18,7 @@ Notebooks/
 `Notebooks/classification_model.ipynb` runs everything with **Run All**:
 
 1. the English songs cleaned by `Notebooks/preprocessing.ipynb`, split once into 80% training and 20% validation, balanced by genre (artists and copies of a song never cross the split)
-2. ModernBERT vs RoBERTa on a pilot sample
+2. ModernBERT vs RoBERTa on a pilot sample: RoBERTa won and is the final model (validation macro F1 0.622, Kaggle 0.6305)
 3. an Optuna search of cleaning options and hyperparameters of the winner
 4. the final training on all training songs, the evaluation on the validation songs and the explanations
 5. the submission in `data/submission.csv`
@@ -30,7 +30,7 @@ are too big for GitHub and stay on the computer that trained them.
 
 ```
 classification/
-  config.py                  folders, seeds, genres, the 24-hour winner, the search space, time budgets
+  config.py                  folders, seeds, genres, the starting settings, the search space, time budgets
   preprocessing_pipeline.py  lyric cleaning options
   classification_model.py    training, prediction, per-genre bias and metrics
   hyperparameter_search.py   comparison of ModernBERT and RoBERTa and the Optuna search
@@ -43,7 +43,8 @@ tools/                       cleaning, data, Genius API, clustering and sentimen
 data/                        train.csv, test.csv, sample_submission.csv, excluded_ids.txt
 ```
 
-Run the scripts from the project folder. The full history of the experiments (old models,
+Run the scripts from the project folder. The 24-hour comparison of seven model families is
+archived in `past_models/`. The full history of the experiments (old models,
 reports of every run) is on the `Cicero` branch, tag `cicero-backup-2026-12-15`.
 
 ## Installation
