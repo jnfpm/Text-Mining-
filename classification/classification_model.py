@@ -168,6 +168,19 @@ def train_one_epoch(network, loader, optimizer, scheduler, loss_weights, deadlin
     return total_loss / len(loader)
 
 
+def validation_loss(probabilities, labels, loss_weights):
+    """the loss on the validation songs, weighted like the training loss so both can be compared."""
+    probabilities = torch.as_tensor(probabilities, dtype=torch.float32)
+    # A tiny floor avoids log(0) for a genre the model gives no probability at all
+    log_probabilities = torch.log(probabilities.clamp_min(1e-12))
+    targets = torch.as_tensor(labels)
+    weights = None
+    if loss_weights is not None:
+        weights = loss_weights.float().cpu()
+    loss = F.nll_loss(log_probabilities, targets, weight=weights)
+    return loss.item()
+
+
 def make_loader(train_ids, train_labels, settings):
     """batches of training songs in a new random order every epoch (fixed by the seed)."""
     dataset = TensorDataset(torch.as_tensor(train_ids), torch.as_tensor(train_labels))
@@ -213,7 +226,7 @@ def copy_weights(network):
 def train_transformer(settings, train, valid, device, hours):
     """fine-tune a transformer on the training songs and keep its best epoch.
 
-    after every epoch the validation macro f1 is measured; the weights of the best
+    after every epoch the validation loss and macro f1 are measured; the weights of the best
     epoch are kept. if the time budget runs out, the best finished epoch is kept.
     returns (model, validation probabilities, history of the epochs)
     """
@@ -247,8 +260,11 @@ def train_transformer(settings, train, valid, device, hours):
             break
 
         score = f1_score(valid_labels, probabilities.argmax(1), average="macro")
-        history.append({"epoch": epoch, "train_loss": train_loss, "validation_f1_macro": score})
-        print(f"Epoch {epoch}   training loss {train_loss:.4f}   validation macro F1 {score:.4f}")
+        valid_loss = validation_loss(probabilities, valid_labels, loss_weights)
+        history.append({"epoch": epoch, "train_loss": train_loss, "validation_loss": valid_loss,
+                        "validation_f1_macro": score})
+        print(f"Epoch {epoch}   training loss {train_loss:.4f}   validation loss {valid_loss:.4f}   "
+              f"validation macro F1 {score:.4f}")
         if score > best_score:
             best_score = score
             best_probabilities = probabilities

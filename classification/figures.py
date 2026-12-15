@@ -194,6 +194,34 @@ def plot_search_history(table, path):
     finish_figure(figure, path)
 
 
+def plot_training_curves(history, path):
+    """training and validation loss per epoch (left) and validation macro f1 per epoch (right).
+
+    overfitting shows up as a training loss that keeps falling while the validation loss rises.
+    """
+    table = pd.DataFrame(history)
+    figure, axes = plt.subplots(1, 2, figsize=(11, 4))
+
+    axes[0].plot(table["epoch"], table["train_loss"], marker="o", color=DARK_PINK,
+                 label="Training loss")
+    # Histories saved before the validation loss was recorded only have the training loss
+    if "validation_loss" in table.columns:
+        axes[0].plot(table["epoch"], table["validation_loss"], marker="o", color=LIGHT_PINK,
+                     label="Validation loss")
+    axes[0].set_xlabel("Epoch")
+    axes[0].set_ylabel("Genre-weighted cross-entropy")
+    axes[0].set_title("Loss per epoch")
+    axes[0].set_xticks(table["epoch"])
+    axes[0].legend(frameon=False)
+
+    axes[1].plot(table["epoch"], table["validation_f1_macro"], marker="o", color=DARK_PINK)
+    axes[1].set_xlabel("Epoch")
+    axes[1].set_ylabel("Validation macro F1")
+    axes[1].set_title("Validation macro F1 per epoch")
+    axes[1].set_xticks(table["epoch"])
+    finish_figure(figure, path)
+
+
 # --- Explainable AI: edits ---
 
 def shuffle_words_in_lines(text, random_generator):

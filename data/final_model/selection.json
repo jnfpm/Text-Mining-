@@ -1,0 +1,292 @@
+{
+  "modernbert": {
+    "validation_f1_macro": 0.5791290559747276,
+    "plain_f1_macro": 0.5658103843087339,
+    "bias": [
+      1.3966487959196638,
+      0.4887401359429325,
+      0.6597301771184606,
+      0.4887401359429325,
+      1.9819389830714418,
+      0.9842017720045692
+    ],
+    "validation": {
+      "accuracy": 0.6768618998067489,
+      "f1_macro": 0.5791290559747276,
+      "f1_weighted": 0.6769922241920368,
+      "balanced_accuracy": 0.5682076124781007,
+      "confusion": [
+        [
+          205,
+          2,
+          351,
+          12,
+          22,
+          100
+        ],
+        [
+          10,
+          796,
+          167,
+          85,
+          12,
+          51
+        ],
+        [
+          233,
+          40,
+          7272,
+          604,
+          542,
+          2399
+        ],
+        [
+          18,
+          24,
+          350,
+          6959,
+          235,
+          126
+        ],
+        [
+          14,
+          2,
+          422,
+          299,
+          418,
+          82
+        ],
+        [
+          153,
+          18,
+          2114,
+          115,
+          93,
+          2563
+        ]
+      ],
+      "per_genre": {
+        "country": {
+          "precision": 0.32385466034755134,
+          "recall": 0.29624277456647397,
+          "f1": 0.30943396226415093,
+          "support": 692,
+          "missed": 487,
+          "extra": 428
+        },
+        "misc": {
+          "precision": 0.9024943310657596,
+          "recall": 0.7100802854594113,
+          "f1": 0.7948077883175237,
+          "support": 1121,
+          "missed": 325,
+          "extra": 86
+        },
+        "pop": {
+          "precision": 0.6811539902585237,
+          "recall": 0.6557258791704238,
+          "f1": 0.6681981071395755,
+          "support": 11090,
+          "missed": 3818,
+          "extra": 3404
+        },
+        "rap": {
+          "precision": 0.8619024027743374,
+          "recall": 0.9023599585062241,
+          "f1": 0.881667300139364,
+          "support": 7712,
+          "missed": 753,
+          "extra": 1115
+        },
+        "rb": {
+          "precision": 0.3161875945537065,
+          "recall": 0.3379143088116411,
+          "f1": 0.3266901133255178,
+          "support": 1237,
+          "missed": 819,
+          "extra": 904
+        },
+        "rock": {
+          "precision": 0.48167637662093593,
+          "recall": 0.5069224683544303,
+          "f1": 0.4939770646622338,
+          "support": 5056,
+          "missed": 2493,
+          "extra": 2758
+        }
+      }
+    },
+    "settings": {
+      "model": "modernbert",
+      "checkpoint": "answerdotai/ModernBERT-base",
+      "cleaning": {
+        "section_roles": true,
+        "remove_section_headers": false,
+        "remove_repeated_lines": false,
+        "remove_sung_brackets": false,
+        "remove_unknown_markers": true,
+        "shorten_elongations": false,
+        "remove_snippet_notice": true,
+        "lowercase": false
+      },
+      "seed": 73,
+      "objective": "weighted",
+      "optimizer": "adamw",
+      "lr": 1.35e-05,
+      "weight_decay": 0.01,
+      "lr_schedule": "linear",
+      "epochs": 2,
+      "dropout": 0.2,
+      "token_pool": "cls",
+      "reading": "overlap",
+      "length": 256,
+      "pieces": 4,
+      "batch": 4
+    }
+  },
+  "roberta": {
+    "validation_f1_macro": 0.5794705429023117,
+    "plain_f1_macro": 0.5667503138148041,
+    "bias": [
+      1.7259335099018496,
+      0.9010162998145778,
+      0.6039692875705692,
+      0.42560996350687663,
+      1.6417587393504338,
+      0.7017121998556929
+    ],
+    "validation": {
+      "accuracy": 0.6716589861751152,
+      "f1_macro": 0.5794705429023117,
+      "f1_weighted": 0.6762899403124067,
+      "balanced_accuracy": 0.5768799117898668,
+      "confusion": [
+        [
+          236,
+          1,
+          341,
+          9,
+          13,
+          92
+        ],
+        [
+          5,
+          793,
+          184,
+          62,
+          19,
+          58
+        ],
+        [
+          304,
+          68,
+          7310,
+          413,
+          582,
+          2413
+        ],
+        [
+          23,
+          45,
+          448,
+          6678,
+          383,
+          135
+        ],
+        [
+          28,
+          3,
+          450,
+          231,
+          464,
+          61
+        ],
+        [
+          159,
+          20,
+          2127,
+          69,
+          89,
+          2592
+        ]
+      ],
+      "per_genre": {
+        "country": {
+          "precision": 0.3125827814569536,
+          "recall": 0.34104046242774566,
+          "f1": 0.3261921216309606,
+          "support": 692,
+          "missed": 456,
+          "extra": 519
+        },
+        "misc": {
+          "precision": 0.8526881720430107,
+          "recall": 0.7074041034790366,
+          "f1": 0.7732813261823501,
+          "support": 1121,
+          "missed": 328,
+          "extra": 137
+        },
+        "pop": {
+          "precision": 0.6731123388581952,
+          "recall": 0.6591523895401262,
+          "f1": 0.6660592255125285,
+          "support": 11090,
+          "missed": 3780,
+          "extra": 3550
+        },
+        "rap": {
+          "precision": 0.8949343339587242,
+          "recall": 0.8659232365145229,
+          "f1": 0.8801897983392646,
+          "support": 7712,
+          "missed": 1034,
+          "extra": 784
+        },
+        "rb": {
+          "precision": 0.29935483870967744,
+          "recall": 0.37510105092966856,
+          "f1": 0.3329745245783997,
+          "support": 1237,
+          "missed": 773,
+          "extra": 1086
+        },
+        "rock": {
+          "precision": 0.48439544010465335,
+          "recall": 0.5126582278481012,
+          "f1": 0.4981262611703661,
+          "support": 5056,
+          "missed": 2464,
+          "extra": 2759
+        }
+      }
+    },
+    "settings": {
+      "model": "roberta",
+      "checkpoint": "roberta-base",
+      "cleaning": {
+        "section_roles": true,
+        "remove_section_headers": false,
+        "remove_repeated_lines": false,
+        "remove_sung_brackets": false,
+        "remove_unknown_markers": true,
+        "shorten_elongations": false,
+        "remove_snippet_notice": true,
+        "lowercase": false
+      },
+      "seed": 73,
+      "objective": "weighted",
+      "optimizer": "adamw",
+      "lr": 1.35e-05,
+      "weight_decay": 0.01,
+      "lr_schedule": "linear",
+      "epochs": 2,
+      "dropout": 0.2,
+      "token_pool": "cls",
+      "reading": "overlap",
+      "length": 256,
+      "pieces": 4,
+      "batch": 4
+    }
+  }
+}
