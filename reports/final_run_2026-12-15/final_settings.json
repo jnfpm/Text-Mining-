@@ -1,0 +1,27 @@
+{
+  "model": "roberta",
+  "checkpoint": "roberta-base",
+  "cleaning": {
+    "section_roles": true,
+    "remove_section_headers": true,
+    "remove_repeated_lines": false,
+    "remove_sung_brackets": true,
+    "remove_unknown_markers": true,
+    "shorten_elongations": false,
+    "remove_snippet_notice": true,
+    "lowercase": false
+  },
+  "seed": 73,
+  "lr": 1.0888149060080756e-05,
+  "dropout": 0.1,
+  "token_pool": "cls",
+  "reading": "overlap",
+  "epochs": 3,
+  "objective": "weighted",
+  "optimizer": "adamw",
+  "weight_decay": 0.01,
+  "lr_schedule": "linear",
+  "length": 256,
+  "pieces": 4,
+  "batch": 4
+}
