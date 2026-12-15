@@ -19,9 +19,16 @@ UNKNOWN_ARTISTS = ["", "unknown", "nan", "<na>"]
 
 
 def load_datasets(data_folder):
-    """read train.csv, test.csv and sample_submission.csv from the data folder."""
-    train = pd.read_csv(data_folder / "train.csv", encoding="utf-8")
-    test = pd.read_csv(data_folder / "test.csv", encoding="utf-8")
+    """read the songs cleaned by the preprocessing notebook and the submission template.
+
+    clean_train.csv and clean_val.csv are joined into one table of labelled songs: their
+    random split does not keep artists and copies together, so make_split splits them again.
+    only the lyrics are ever given to a model; the artist is used only to group the songs.
+    """
+    clean_train = pd.read_csv(data_folder / "clean_train.csv", encoding="utf-8")
+    clean_val = pd.read_csv(data_folder / "clean_val.csv", encoding="utf-8")
+    train = pd.concat([clean_train, clean_val], ignore_index=True)
+    test = pd.read_csv(data_folder / "clean_test.csv", encoding="utf-8")
     template = pd.read_csv(data_folder / "sample_submission.csv", encoding="utf-8")
 
     # Songs without lyrics become empty strings, so every function gets text
