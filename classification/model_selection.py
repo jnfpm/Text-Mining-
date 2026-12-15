@@ -36,7 +36,7 @@ from classification.config import (
     SPLIT_SEED,
 )
 from classification.hyperparameter_search import choose_winner, score_settings, suggest_settings
-from tools.datasets import build_submission, load_datasets, load_excluded_ids, make_split
+from tools.datasets import build_submission, load_datasets, load_excluded_ids, make_split, read_artists
 
 # The two best model families of the project, the same two compared in the notebook
 MODELS = ["roberta", "modernbert"]
@@ -66,7 +66,7 @@ def prepare_data(arguments):
         template = template[template["id"].isin(test["id"])]
         arguments.hours = min(arguments.hours, 0.25)
 
-    frame = make_split(train, SPLIT_SEED)
+    frame = make_split(train, read_artists(DATA_FOLDER), SPLIT_SEED)
     excluded = frame["id"].isin(load_excluded_ids(EXCLUDED_IDS_FILE))
     data = {
         "training": frame[(frame["split"] == "train") & ~excluded],

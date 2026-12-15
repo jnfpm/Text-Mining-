@@ -1,10 +1,11 @@
 # Preprocessing pipeline - cleans the lyrics before a transformer reads them
 #
 # Only the lyrics are used: artist, year, title and features never reach the model,
-# so it has to guess the genre from the words. Every step can be switched on or off,
+# so it has to guess the genre from the words. Most steps can be switched on or off,
 # which lets Optuna test which cleaning helps.
 
 from tqdm import tqdm
+from unidecode import unidecode
 
 from tools.lyric_cleaning import (
     clean_brackets,
@@ -14,7 +15,59 @@ from tools.lyric_cleaning import (
     shorten_elongations,
 )
 from tools.song_structure import clean_roles
-from tools.text_quality import normalize_lyrics
+from tools.text_quality import LATIN8_CHARACTERS, normalize_lyrics
+
+# Unicode code points used by emojis: pictographs, symbols, dingbats, flags,
+# skin tones, the joiner that glues emojis together and the emoji style selectors
+EMOJI_RANGES = [
+    (0x1F000, 0x1FAFF),     # faces, hands, animals, food, flags, skin tones ...
+    (0x2600, 0x27BF),       # sun, heart, music notes and other dingbats
+    (0x2B00, 0x2BFF),       # stars and arrows used as emojis
+    (0xFE00, 0xFE0F),       # selectors that ask for the emoji style of a character
+    (0x200D, 0x200D),       # zero width joiner, glues emojis into one picture
+    (0x20E3, 0x20E3),       # keycap, as in 1️⃣
+    (0xE0020, 0xE007F),     # tags used by some flags
+]
+
+
+def is_emoji(character):
+    """true when the character is inside one of the emoji ranges."""
+    code = ord(character)
+    for start, end in EMOJI_RANGES:
+        if start <= code <= end:
+            return True
+    return False
+
+
+def remove_emojis(text):
+    """remove every emoji from the lyrics of one song."""
+    kept_characters = []
+    for character in text:
+        if not is_emoji(character):
+            kept_characters.append(character)
+    return "".join(kept_characters)
+
+
+def squeeze_spaces(text):
+    """replace two or more spaces in a row by one space (left behind by removed emojis)."""
+    while "  " in text:
+        text = text.replace("  ", " ")
+    return text
+
+
+def convert_to_latin8(text):
+    """write every character with the latin-8 (iso-8859-14) alphabet.
+
+    characters of latin-8 stay as they are (a, é, ŵ, ...). every other character is
+    written with latin letters by unidecode: "привет" -> "privet", "ă" -> "a".
+    """
+    converted = []
+    for character in text:
+        if character in LATIN8_CHARACTERS:
+            converted.append(character)
+        else:
+            converted.append(unidecode(character))
+    return "".join(converted)
 
 
 class PreprocessingPipeline:
@@ -42,6 +95,11 @@ class PreprocessingPipeline:
         """run every switched-on cleaning step, in order, on the lyrics of one song."""
         # Fix broken accents, curly quotes and invisible characters first
         text = normalize_lyrics(text, preserve_lines=True)
+
+        # Always done: no emojis, and every character written in the latin-8 alphabet
+        text = remove_emojis(text)
+        text = convert_to_latin8(text)
+        text = squeeze_spaces(text)
 
         # "Lyrics from Snippet" is a note from the website, not part of the song
         if self.remove_snippet_notice:
