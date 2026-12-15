@@ -14,6 +14,8 @@ EXCLUDED_IDS_FILE = DATA_FOLDER / "excluded_ids.txt"
 # --- Random seeds ---
 # 39 is the seed of the split, 73 the seed of the winning ModernBERT run
 SPLIT_SEED = 39
+# The genre bias is fitted on four parts of the validation songs and scored on the fifth
+BIAS_FOLDS = 5
 MODEL_SEED = 73
 
 # --- The six genres, in alphabetical order (the order of every probability column) ---
@@ -27,8 +29,9 @@ CHECKPOINTS = {
     "modernbert": "answerdotai/ModernBERT-base",
 }
 
-# --- The winner of the 24-hour model selection (reports/selection_2026-12-14_01-04-07/063_repeat_modernbert) ---
-# Validation macro F1 0.623, holdout macro F1 0.617, Kaggle 0.637
+# --- The winner of the 24-hour model selection ---
+# (reports/selection_2026-12-14_01-04-07/063_repeat_modernbert)
+# Validation macro F1 0.623, Kaggle 0.637
 WINNER_SETTINGS = {
     "model": "modernbert",
     "checkpoint": CHECKPOINTS["modernbert"],
@@ -44,7 +47,10 @@ WINNER_SETTINGS = {
     },
     "seed": MODEL_SEED,
     "objective": "weighted",     # cross-entropy with bigger weights for the small genres
+    "optimizer": "adamw",
     "lr": 1.35e-05,
+    "weight_decay": 0.01,        # the pytorch default of adamw, used in the 24-hour run
+    "lr_schedule": "linear",     # warm-up, then the learning rate falls in a straight line to zero
     "epochs": 2,
     "dropout": 0.2,
     "token_pool": "cls",         # the first token of each passage represents the passage
@@ -74,9 +80,12 @@ READING_CHOICES = ["overlap", "chunks", "head_tail"]
 HEAD_TAIL_LENGTHS = [256, 512]
 EPOCH_CHOICES = [2, 3]
 OBJECTIVE_CHOICES = ["ce", "weighted"]
+OPTIMIZER_CHOICES = ["adamw", "rmsprop"]
+WEIGHT_DECAY_CHOICES = [0.0, 0.01, 0.1]
+LR_SCHEDULE_CHOICES = ["linear", "cosine", "constant"]   # how the learning rate decays after the warm-up
 
 # --- Time budgets of the notebook (hours of GPU time) ---
-# 1.5 + 5.5 + 4.5 hours, plus about 0.5 hours of predictions and figures: 12 hours in total
+# 1.5 + 4.5 + 4.5 hours, plus about 0.5 hours of predictions and figures: 11 hours in total
 SELECTION_HOURS = 1.5
-SEARCH_HOURS = 5.5
+SEARCH_HOURS = 4.5
 FINAL_TRAINING_HOURS = 4.5

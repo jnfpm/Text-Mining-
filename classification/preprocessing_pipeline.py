@@ -4,6 +4,8 @@
 # so it has to guess the genre from the words. Most steps can be switched on or off,
 # which lets Optuna test which cleaning helps.
 
+from langdetect import DetectorFactory, detect
+from langdetect.lang_detect_exception import LangDetectException
 from tqdm import tqdm
 from unidecode import unidecode
 
@@ -16,6 +18,10 @@ from tools.lyric_cleaning import (
 )
 from tools.song_structure import clean_roles
 from tools.text_quality import LATIN8_CHARACTERS, normalize_lyrics
+
+# langdetect guesses with random numbers; a fixed seed gives the same answer every run
+DetectorFactory.seed = 0
+CHARACTERS_FOR_LANGUAGE = 1000      # the first 1,000 characters are enough to guess the language
 
 # Unicode code points used by emojis: pictographs, symbols, dingbats, flags,
 # skin tones, the joiner that glues emojis together and the emoji style selectors
@@ -74,7 +80,7 @@ class PreprocessingPipeline:
     """cleans song lyrics. each option switches one cleaning step on or off.
 
     nothing is learned from the data, so the same cleaning can be used on the
-    training, validation, holdout and test songs without any leakage.
+    training, validation and test songs without any leakage.
     """
 
     def __init__(self, section_roles=False, remove_section_headers=False,
@@ -151,3 +157,26 @@ def make_cleaning(options):
         remove_snippet_notice=options["remove_snippet_notice"],
         lowercase=options["lowercase"],
     )
+
+
+def is_english(text):
+    """true when langdetect thinks the lyrics are written in english."""
+    try:
+        language = detect(text[:CHARACTERS_FOR_LANGUAGE])
+    except LangDetectException:
+        # songs with no letters at all cannot be detected; they are kept
+        return True
+    return language == "en"
+
+
+def drop_non_english(songs):
+    """keep only the english songs of a table of labelled songs (clean_train + clean_val).
+
+    the test songs are never dropped, because every one of them needs a prediction.
+    """
+    keep = []
+    for text in tqdm(songs["lyrics"], desc="Detecting the language"):
+        keep.append(is_english(text))
+    english_songs = songs[keep]
+    print(f"Non-english songs dropped: {len(songs) - len(english_songs):,} of {len(songs):,}")
+    return english_songs

@@ -1,10 +1,10 @@
 '''
 Run de 24 horas entre os melhres modelos treinados até aqui para ter o modelo final
- | 1. Split the data   | Load the CSVs, keep artists and copies of a song in one part (80/10/10) |
+ | 1. Split the data   | Load the CSVs, keep artists and copies of a song in one part (80/20)    |
  | 2. Screen the models | Optuna TPE tries settings of every model on the small pilot sample |
  | 3. Train finalists  | The best settings of each model are trained on all training songs |
  | 4. Pick the winner  | The highest cross-fitted validation macro F1 wins |
- | 5. Evaluate, export | Score the holdout once, write the submission and the comparison plots
+ | 5. Evaluate, export | Write the submission of the winner and the comparison plots
 '''
 
 
@@ -20,10 +20,7 @@ matplotlib.use("Agg")      # save the plots to files, there is no window in a te
 from classification import figures
 from classification.classification_model import (
     apply_bias,
-    cross_fit_bias,
-    describe_predictions,
     free_gpu_memory,
-    genre_numbers,
     predict_candidate,
     save_json,
     train_candidate,
@@ -35,7 +32,13 @@ from classification.config import (
     GENRES,
     SPLIT_SEED,
 )
-from classification.hyperparameter_search import choose_winner, score_settings, suggest_settings
+from classification.hyperparameter_search import (
+    choose_winner,
+    score_settings,
+    suggest_settings,
+    summarize_candidate,
+)
+from classification.preprocessing_pipeline import drop_non_english
 from tools.datasets import build_submission, load_datasets, load_excluded_ids, make_split, read_artists
 
 # The two best model families of the project, the same two compared in the notebook
@@ -66,12 +69,12 @@ def prepare_data(arguments):
         template = template[template["id"].isin(test["id"])]
         arguments.hours = min(arguments.hours, 0.25)
 
+    train = drop_non_english(train)
     frame = make_split(train, read_artists(DATA_FOLDER), SPLIT_SEED)
     excluded = frame["id"].isin(load_excluded_ids(EXCLUDED_IDS_FILE))
     data = {
         "training": frame[(frame["split"] == "train") & ~excluded],
         "validation": frame[frame["split"] == "validation"],
-        "holdout": frame[frame["split"] == "holdout"],
         "test": test,
         "template": template,
     }
@@ -112,16 +115,6 @@ def screen_family(name, pilot, valid, device, hours):
     return suggest_settings(best_trial, family_base_settings(name))
 
 
-def summarize(candidate, valid, holdout):
-    """validation score with the genre bias, then the holdout report."""
-    score, bias = cross_fit_bias(candidate["valid_probabilities"], genre_numbers(valid),
-                                 valid["fold"].to_numpy())
-    holdout_probabilities = predict_candidate(candidate, holdout["lyrics"])
-    report = describe_predictions(genre_numbers(holdout), apply_bias(holdout_probabilities, bias))
-    print(f"{candidate['name']:12s} validation macro F1 {score:.4f}   holdout {report['f1_macro']:.4f}")
-    return {"validation_f1_macro": score, "bias": bias, "holdout": report}
-
-
 def train_finalists(models, best_settings, data, device, hours_per_finalist):
     """train the best settings of every family on all training songs.
 
@@ -134,7 +127,7 @@ def train_finalists(models, best_settings, data, device, hours_per_finalist):
         print(f"Training the finalist {name}")
         candidate = train_candidate(name, best_settings[name], data["training"], data["validation"],
                                     device, hours_per_finalist)
-        results[name] = summarize(candidate, data["validation"], data["holdout"])
+        results[name] = summarize_candidate(candidate, data["validation"])
         results[name]["settings"] = best_settings[name]
         test_probabilities[name] = predict_candidate(candidate, data["test"]["lyrics"])
         del candidate
@@ -152,8 +145,6 @@ def save_results(winner, results, winner_probabilities, data):
     submission = build_submission(data["test"]["id"], predicted, data["template"])
     submission.to_csv(OUTPUT_FOLDER / "submission.csv", index=False, encoding="utf-8")
 
-    for name in results:
-        results[name]["bias"] = results[name]["bias"].tolist()
     save_json({"winner": winner, "results": results}, OUTPUT_FOLDER / "selection.json")
     figures.plot_comparison(results, OUTPUT_FOLDER / "comparison.png")
     figures.plot_errors(results, OUTPUT_FOLDER / "errors.png")
@@ -185,7 +176,7 @@ def main():
     results, test_probabilities = train_finalists(arguments.models, best_settings, data,
                                                   device, hours_per_finalist)
 
-    # Step 4: the winner has the best cross-fitted validation macro F1 (the holdout is not used)
+    # Step 4: the winner has the best cross-fitted validation macro F1
     winner = choose_winner(results)
     hours_used = (time.monotonic() - start) / 3600
     print(f"Winner: {winner}   time used {hours_used:.1f} of {arguments.hours:.1f} hours")

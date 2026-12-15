@@ -82,13 +82,13 @@ def plot_genre_counts(frame, path):
 
 
 def draw_f1_heatmap(axis, results):
-    """left panel: one row per model, one column per genre, the holdout f1 in each cell."""
+    """left panel: one row per model, one column per genre, the validation f1 in each cell."""
     names = list(results)
     scores = []
     for name in names:
         row = []
         for genre in GENRES:
-            row.append(results[name]["holdout"]["per_genre"][genre]["f1"])
+            row.append(results[name]["validation"]["per_genre"][genre]["f1"])
         scores.append(row)
 
     axis.imshow(scores, cmap=SEQUENTIAL_PINKS, vmin=0, vmax=1, aspect="auto")
@@ -98,31 +98,31 @@ def draw_f1_heatmap(axis, results):
             axis.text(column, row, f"{value:.2f}", ha="center", color=text_color(value, 0.65))
     axis.set_yticks(range(len(names)), names)
     axis.set_xticks(range(len(GENRES)), GENRES)
-    axis.set_title("Held-out F1 by genre")
+    axis.set_title("Validation F1 by genre")
 
 
 def draw_macro_bars(axis, results):
-    """right panel: macro f1 of every model on validation and on the holdout."""
+    """right panel: validation macro f1 of every model, without and with the genre bias."""
     names = list(results)
-    validation = []
-    holdout = []
+    without_bias = []
+    with_bias = []
     for name in names:
-        validation.append(results[name]["validation_f1_macro"])
-        holdout.append(results[name]["holdout"]["f1_macro"])
+        without_bias.append(results[name]["plain_f1_macro"])
+        with_bias.append(results[name]["validation_f1_macro"])
 
     positions = np.arange(len(names))
-    axis.barh(positions, validation, 0.35, color=DARK_PINK, label="Validation")
-    bars = axis.barh(positions + 0.35, holdout, 0.35, color=LIGHT_PINK, label="Holdout")
+    axis.barh(positions, without_bias, 0.35, color=DARK_PINK, label="Without genre bias")
+    bars = axis.barh(positions + 0.35, with_bias, 0.35, color=LIGHT_PINK, label="With genre bias")
     axis.bar_label(bars, fmt="%.3f", padding=2)
     axis.set_xlim(0, 1.12)
     axis.set_yticks(positions, names)
     axis.invert_yaxis()
-    axis.set_title("Macro F1")
+    axis.set_title("Validation macro F1")
     axis.legend(frameon=False)
 
 
 def plot_comparison(results, path):
-    """held-out f1 of every genre and macro f1 on validation and holdout, one row per model."""
+    """validation f1 of every genre and validation macro f1, one row per model."""
     figure, axes = plt.subplots(1, 2, figsize=(13, 3 + 0.45 * len(results)))
     draw_f1_heatmap(axes[0], results)
     draw_macro_bars(axes[1], results)
@@ -138,17 +138,17 @@ def draw_error_panel(axis, results, key, title):
         name = names[i]
         values = []
         for genre in GENRES:
-            values.append(results[name]["holdout"]["per_genre"][genre][key])
+            values.append(results[name]["validation"]["per_genre"][genre][key])
         bars = axis.barh(positions + i * width, values, width * 0.95, color=COLORS[i], label=name)
         axis.bar_label(bars, padding=2, fontsize=8)
 
-    first_model = results[names[0]]["holdout"]["per_genre"]
+    first_model = results[names[0]]["validation"]["per_genre"]
     labels = []
     for genre in GENRES:
         labels.append(f"{genre}  (n={first_model[genre]['support']})")
     axis.set_yticks(positions + (len(names) - 1) * width / 2, labels)
     axis.set_title(title)
-    axis.set_xlabel("Held-out songs")
+    axis.set_xlabel("Validation songs")
     axis.margins(x=0.2)
     axis.legend(frameon=False)
 
