@@ -49,21 +49,55 @@ def get_song_info(song_id):
         'release_date': s.get('release_date'),
     }
     
-def get_info_batch(ids : pd.DataFrame or list[int],title = False,artist = False,release_date = False) : 
-    ''' 
-    Recebe uma lista ou dataframe de song_id e transforma em um dataframe com os argumentos que queremos saídos do Genius
+# Saved Genius answers, so the notebook also runs without an API key
+GENIUS_CACHE_FILE = os.path.join(os.path.dirname(__file__), '..', 'data', 'genius_cache.csv')
+GENIUS_COLUMNS = ['id', 'title', 'artist', 'release_date']
+
+
+def read_genius_cache():
+    '''Read the saved Genius answers (an empty table if the file does not exist yet).'''
+    if not os.path.isfile(GENIUS_CACHE_FILE):
+        return pd.DataFrame(columns=GENIUS_COLUMNS).set_index('id')
+    cache = pd.read_csv(GENIUS_CACHE_FILE, dtype={'title': str, 'artist': str, 'release_date': str})
+    return cache.set_index('id')
+
+
+def save_genius_cache(songs):
+    '''Add the new Genius answers to the saved file, replacing older answers for the same ids.'''
+    cache = read_genius_cache()
+    cache = pd.concat([cache[~cache.index.isin(songs.index)], songs])
+    cache.reindex(columns=GENIUS_COLUMNS[1:]).to_csv(GENIUS_CACHE_FILE, index_label='id')
+
+
+def get_info_batch(ids : pd.DataFrame or list[int],title = False,artist = False,release_date = False) :
     '''
-    rows = []
-    
-    for song_id in ids:
-        try:
-            rows.append(get_song_info(song_id))
-        except requests.RequestException:   # 404 (música apagada), timeout, erro na rede
-            rows.append({'id': song_id})    # fica só o id, o resto NaN
-        time.sleep(0.25)
-    # recebe todos os id e transforma-os em um dataframe
-    
-    songs = pd.DataFrame(rows).set_index('id')
+    Recebe uma lista ou dataframe de song_id e transforma em um dataframe com os argumentos que queremos saídos do Genius.
+    Com GENIUS_API_KEY: chama a API ao vivo e guarda as respostas em data/genius_cache.csv.
+    Sem GENIUS_API_KEY: lê as respostas guardadas nesse ficheiro.
+    '''
+    load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
+    ids = list(ids)
+
+    if os.getenv('GENIUS_API_KEY'):
+        rows = []
+        for song_id in ids:
+            try:
+                rows.append(get_song_info(song_id))
+            except requests.RequestException:   # 404 (música apagada), timeout, erro na rede
+                rows.append({'id': song_id})    # fica só o id, o resto NaN
+            time.sleep(0.25)
+        # recebe todos os id e transforma-os em um dataframe
+        songs = pd.DataFrame(rows, columns=GENIUS_COLUMNS).set_index('id')
+        save_genius_cache(songs)
+    else:
+        if not os.path.isfile(GENIUS_CACHE_FILE):
+            raise RuntimeError('No GENIUS_API_KEY and no saved answers in data/genius_cache.csv.')
+        songs = read_genius_cache()
+        missing = [song_id for song_id in ids if song_id not in songs.index]
+        if missing:
+            print(f'No GENIUS_API_KEY: {len(missing)} ids are not in data/genius_cache.csv and stay unchanged.')
+        print(f'No GENIUS_API_KEY: using the saved Genius answers for {len(ids) - len(missing)} songs.')
+        songs = songs.reindex(ids)
 
     wanted = [name for name, keep in [('title', title), ('artist', artist), ('release_date', release_date)] if keep]
     return songs.reindex(columns=wanted)
