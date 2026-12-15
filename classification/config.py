@@ -1,0 +1,81 @@
+# Classification - settings shared by the notebook and the scripts
+
+from pathlib import Path
+
+# --- Folders ---
+# Every path is built from the project folder, so the code runs from anywhere
+PROJECT_FOLDER = Path(__file__).resolve().parent.parent
+DATA_FOLDER = PROJECT_FOLDER / "data"
+MODEL_FOLDER = DATA_FOLDER / "final_model"
+FIGURE_FOLDER = MODEL_FOLDER / "figures"
+SUBMISSION_FILE = DATA_FOLDER / "submission.csv"
+EXCLUDED_IDS_FILE = DATA_FOLDER / "excluded_ids.txt"
+
+# --- Random seeds ---
+# 39 is the seed of the split, 73 the seed of the winning ModernBERT run
+SPLIT_SEED = 39
+MODEL_SEED = 73
+
+# --- The six genres, in alphabetical order (the order of every probability column) ---
+GENRES = ["country", "misc", "pop", "rap", "rb", "rock"]
+
+# --- Pretrained checkpoints from the Hugging Face hub ---
+CHECKPOINTS = {
+    "roberta": "roberta-base",
+    "deberta": "microsoft/deberta-v3-base",
+    "xlmr": "FacebookAI/xlm-roberta-base",
+    "modernbert": "answerdotai/ModernBERT-base",
+}
+
+# --- The winner of the 24-hour model selection (reports/selection_2026-12-14_01-04-07/063_repeat_modernbert) ---
+# Validation macro F1 0.623, holdout macro F1 0.617, Kaggle 0.637
+WINNER_SETTINGS = {
+    "model": "modernbert",
+    "checkpoint": CHECKPOINTS["modernbert"],
+    "cleaning": {
+        "section_roles": True,
+        "remove_section_headers": False,
+        "remove_repeated_lines": False,
+        "remove_sung_brackets": False,
+        "remove_unknown_markers": True,
+        "shorten_elongations": False,
+        "remove_snippet_notice": True,
+        "lowercase": False,
+    },
+    "seed": MODEL_SEED,
+    "objective": "weighted",     # cross-entropy with bigger weights for the small genres
+    "lr": 1.35e-05,
+    "epochs": 2,
+    "dropout": 0.2,
+    "token_pool": "cls",         # the first token of each passage represents the passage
+    "reading": "overlap",        # overlapping windows of 256 tokens
+    "length": 256,
+    "pieces": 4,
+    "batch": 4,
+}
+
+# --- Optuna search space (preprocessing + model) ---
+# Only natural-text options: transformers were pretrained on real sentences,
+# so stopword removal, stemming and punctuation stripping are not offered.
+CLEANING_OPTIONS = [
+    "section_roles",            # [Verse 1: Drake] -> [verse]
+    "remove_section_headers",   # drop the [verse] / [chorus] markers completely
+    "remove_repeated_lines",    # keep each repeated chorus line only once
+    "remove_sung_brackets",     # drop backing vocals written in brackets
+    "remove_unknown_markers",   # drop [?] and [inaudible]
+    "shorten_elongations",      # "ooooooh" -> "ooh"
+    "remove_snippet_notice",    # drop the "Lyrics from Snippet" website note
+    "lowercase",
+]
+LEARNING_RATE_RANGE = [8e-6, 4e-5]
+DROPOUT_CHOICES = [0.1, 0.2]
+TOKEN_POOL_CHOICES = ["cls", "mean"]
+READING_CHOICES = ["overlap", "chunks", "head_tail"]
+HEAD_TAIL_LENGTHS = [256, 512]
+EPOCH_CHOICES = [2, 3]
+OBJECTIVE_CHOICES = ["ce", "weighted"]
+
+# --- Time budgets of the notebook (hours of GPU time) ---
+SELECTION_HOURS = 0.75
+SEARCH_HOURS = 3.0
+FINAL_TRAINING_HOURS = 3.5
