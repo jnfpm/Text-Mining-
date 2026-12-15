@@ -21,17 +21,17 @@ BRACKET = re.compile(r"\[([^\]\n]*)\]")
 
 
 def role_of_header(header):
-    """Turn a header like "Verse 2" or "Chorus x2" into a short role like "verse"."""
+    """turn a header like "verse 2" or "chorus x2" into a short role like "verse"."""
     role = header.lower().split()[0]
     role = re.sub(r"\d+$", "", role)
     return role
 
 
 def clean_roles(text):
-    """Replace every section header by a short role marker such as [verse] or [chorus].
+    """replace every section header by a short role marker such as [verse] or [chorus].
 
-    Performer names and numbers are removed, so the model sees the structure of the
-    song but never the artist. Brackets that are not headers are deleted.
+    performer names and numbers are removed, so the model sees the structure of the
+    song but never the artist. brackets that are not headers are deleted.
     """
     # Bracketed headers: [Verse 1: Drake] -> [verse]
     pieces = []
@@ -62,7 +62,7 @@ def clean_roles(text):
 
 
 def edit_one_word(word, edit):
-    """Return the replacement of one word for the chosen edit."""
+    """return the replacement of one word for the chosen edit."""
     lower_word = word.lower()
     if edit == "slang":
         return SLANG.get(lower_word, word)
@@ -78,7 +78,7 @@ def edit_one_word(word, edit):
 
 
 def edit_words(text, edit):
-    """Make one controlled change to a song, used to test what the model relies on.
+    """make one controlled change to a song, used to test what the model relies on.
 
     edit: "shorten", "slang", "substitute", "romance", "places" or "explicit"
     """

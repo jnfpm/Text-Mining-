@@ -1,12 +1,12 @@
-# Classification model - train a transformer on the lyrics, predict genres and score them
+'''
+ treinar e prever com os transformers 
+'''
 
-import copy
 import gc
 import json
 import random
 import time
 
-import joblib
 import numpy as np
 import torch
 from sklearn.metrics import (
@@ -22,10 +22,9 @@ from tqdm.auto import tqdm
 from transformers import get_linear_schedule_with_warmup
 
 from classification.config import CHECKPOINTS, GENRES
-from classification.preprocessing_pipeline import PreprocessingPipeline
-from models.song_network import GenreNetwork, genre_weights
-from models.song_reader import SongReader
-from models.stack import RobertaStack
+from classification.preprocessing_pipeline import make_cleaning
+from classification.song_network import GenreNetwork, genre_weights
+from classification.song_reader import SongReader
 
 WARMUP_SHARE = 0.06         # the learning rate grows during the first 6% of the updates
 GRADIENT_CLIP = 1.0         # limit the size of each update so training stays stable
@@ -36,7 +35,7 @@ MIN_SONGS_FOR_BIAS = 20
 # --- Small helpers ---
 
 def set_seed(seed):
-    """Fix every random number generator so a run can be repeated."""
+    """fix every random number generator so a run can be repeated."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -44,17 +43,24 @@ def set_seed(seed):
 
 
 def genre_numbers(frame):
-    """Turn the tag column into numbers 0-5, in the order of GENRES."""
+    """turn the tag column into numbers 0-5, in the order of genres."""
     return np.searchsorted(GENRES, frame["tag"].to_numpy())
 
 
+def copy_settings(settings):
+    """return a new settings dictionary, so changing it never changes the original one."""
+    new_settings = dict(settings)
+    new_settings["cleaning"] = dict(settings["cleaning"])
+    return new_settings
+
+
 def fix_dimensions(settings):
-    """Choose the passage length, number of passages and batch size for a reading mode.
+    """choose the passage length, number of passages and batch size for a reading mode.
 
     head_tail reads one passage; chunks and overlap read four passages of 256 tokens.
-    The batch size keeps the model inside the 16 GB of the laptop GPU.
+    the batch size keeps the model inside the 16 gb of the laptop gpu.
     """
-    settings = copy.deepcopy(settings)
+    settings = copy_settings(settings)
     if settings["reading"] == "head_tail":
         settings["pieces"] = 1
     else:
@@ -69,19 +75,19 @@ def fix_dimensions(settings):
 
 
 def save_json(data, path):
-    """Save a dictionary as a readable JSON file."""
+    """save a dictionary as a readable json file."""
     with open(path, "w", encoding="utf-8") as json_file:
         json.dump(data, json_file, indent=2)
 
 
 def load_json(path):
-    """Read a JSON file into a dictionary."""
+    """read a json file into a dictionary."""
     with open(path, encoding="utf-8") as json_file:
         return json.load(json_file)
 
 
 def free_gpu_memory():
-    """Give the GPU memory of a finished model back before the next one starts."""
+    """give the gpu memory of a finished model back before the next one starts."""
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -90,21 +96,21 @@ def free_gpu_memory():
 # --- Building, training and using one transformer ---
 
 def build_model(settings, device):
-    """Create the cleaning, the reader (tokenizer) and the network for one set of settings."""
-    cleaning = PreprocessingPipeline(**settings["cleaning"])
+    """create the cleaning, the reader (tokenizer) and the network for one set of settings."""
+    cleaning = make_cleaning(settings["cleaning"])
     reader = SongReader(settings)
     network = GenreNetwork(settings, reader.pad, len(GENRES)).to(device)
     return {"settings": settings, "cleaning": cleaning, "reader": reader, "network": network}
 
 
 def prepare_ids(model, lyrics):
-    """Clean the lyrics and turn them into padded token ids."""
+    """clean the lyrics and turn them into padded token ids."""
     cleaned = model["cleaning"].transform(lyrics)
     return model["reader"].transform(cleaned)
 
 
 def predict_ids(network, ids, batch_size, deadline=None, keep_vectors=False):
-    """Return the genre probabilities (and optionally the song vectors) of every song."""
+    """return the genre probabilities (and optionally the song vectors) of every song."""
     device = next(network.parameters()).device
     network.eval()
     all_probabilities = []
@@ -126,20 +132,20 @@ def predict_ids(network, ids, batch_size, deadline=None, keep_vectors=False):
 
 
 def predict_songs(model, lyrics, keep_vectors=False):
-    """Clean, tokenize and score a list of lyrics with a trained model."""
+    """clean, tokenize and score a list of lyrics with a trained model."""
     ids = prepare_ids(model, lyrics)
     return predict_ids(model["network"], ids, model["settings"]["batch"], keep_vectors=keep_vectors)
 
 
 def make_loss_weights(settings, train_labels, device):
-    """Class weights for the "weighted" objective, or None for plain cross-entropy."""
+    """class weights for the "weighted" objective, or none for plain cross-entropy."""
     if settings["objective"] == "weighted":
         return genre_weights(train_labels, len(GENRES)).to(device)
     return None
 
 
 def train_one_epoch(network, loader, optimizer, scheduler, loss_weights, deadline, epoch):
-    """One pass over the training songs. Returns the mean training loss."""
+    """one pass over the training songs. returns the mean training loss."""
     network.train()
     device = next(network.parameters()).device
     total_loss = 0.0
@@ -158,11 +164,37 @@ def train_one_epoch(network, loader, optimizer, scheduler, loss_weights, deadlin
     return total_loss / len(loader)
 
 
-def train_transformer(settings, train, valid, device, hours):
-    """Fine-tune a transformer on the training songs and keep its best epoch.
+def make_loader(train_ids, train_labels, settings):
+    """batches of training songs in a new random order every epoch (fixed by the seed)."""
+    dataset = TensorDataset(torch.as_tensor(train_ids), torch.as_tensor(train_labels))
+    shuffler = torch.Generator().manual_seed(settings["seed"])
+    # num_workers=0: the songs are already in memory, extra processes only slow Windows down
+    return DataLoader(dataset, batch_size=settings["batch"], shuffle=True,
+                      generator=shuffler, num_workers=0)
 
-    After every epoch the validation macro F1 is measured; the weights of the best
-    epoch are kept. If the time budget runs out, the best finished epoch is kept.
+
+def make_optimizer(network, settings, steps_per_epoch):
+    """adamw, with the learning rate rising for 6% of the steps and then falling to zero."""
+    optimizer = torch.optim.AdamW(network.parameters(), lr=settings["lr"])
+    total_steps = steps_per_epoch * settings["epochs"]
+    warmup_steps = int(WARMUP_SHARE * total_steps)
+    scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
+    return optimizer, scheduler
+
+
+def copy_weights(network):
+    """copy the weights to the cpu, so the next epoch cannot change them."""
+    weights = {}
+    for name, values in network.state_dict().items():
+        weights[name] = values.detach().cpu().clone()
+    return weights
+
+
+def train_transformer(settings, train, valid, device, hours):
+    """fine-tune a transformer on the training songs and keep its best epoch.
+
+    after every epoch the validation macro f1 is measured; the weights of the best
+    epoch are kept. if the time budget runs out, the best finished epoch is kept.
     returns (model, validation probabilities, history of the epochs)
     """
     deadline = time.monotonic() + hours * 3600
@@ -175,15 +207,8 @@ def train_transformer(settings, train, valid, device, hours):
     train_labels = genre_numbers(train)
     valid_labels = genre_numbers(valid)
 
-    dataset = TensorDataset(torch.as_tensor(train_ids), torch.as_tensor(train_labels))
-    shuffler = torch.Generator().manual_seed(settings["seed"])
-    # num_workers=0: the songs are already in memory, extra processes only slow Windows down
-    loader = DataLoader(dataset, batch_size=settings["batch"], shuffle=True,
-                        generator=shuffler, num_workers=0)
-
-    optimizer = torch.optim.AdamW(network.parameters(), lr=settings["lr"])
-    total_steps = len(loader) * settings["epochs"]
-    scheduler = get_linear_schedule_with_warmup(optimizer, int(WARMUP_SHARE * total_steps), total_steps)
+    loader = make_loader(train_ids, train_labels, settings)
+    optimizer, scheduler = make_optimizer(network, settings, len(loader))
     loss_weights = make_loss_weights(settings, train_labels, device)
 
     history = []
@@ -207,24 +232,21 @@ def train_transformer(settings, train, valid, device, hours):
         if score > best_score:
             best_score = score
             best_probabilities = probabilities
-            # Copy the weights to the CPU so the next epoch cannot change them
-            best_weights = {}
-            for name, values in network.state_dict().items():
-                best_weights[name] = values.detach().cpu().clone()
+            best_weights = copy_weights(network)
 
     network.load_state_dict(best_weights)
     return model, best_probabilities, history
 
 
 def save_model(model, folder):
-    """Save the weights and the settings needed to rebuild the model."""
+    """save the weights and the settings needed to rebuild the model."""
     folder.mkdir(parents=True, exist_ok=True)
     torch.save(model["network"].state_dict(), folder / "weights.pt")
     save_json(model["settings"], folder / "final_settings.json")
 
 
 def load_model(folder, device):
-    """Rebuild a saved model from final_settings.json and weights.pt."""
+    """rebuild a saved model from final_settings.json and weights.pt."""
     settings = load_json(folder / "final_settings.json")
     model = build_model(settings, device)
     weights = torch.load(folder / "weights.pt", map_location=device, weights_only=True)
@@ -233,91 +255,51 @@ def load_model(folder, device):
     return model
 
 
-# --- The RoBERTa stack (confidence voter) ---
-
-def train_stack(roberta_model, train, valid):
-    """Build the RoBERTa stack on top of an already trained RoBERTa.
-
-    returns (stack, validation probabilities of the stack)
-    """
-    train_probabilities, train_vectors = predict_songs(roberta_model, train["lyrics"], keep_vectors=True)
-    valid_probabilities, valid_vectors = predict_songs(roberta_model, valid["lyrics"], keep_vectors=True)
-    stack = RobertaStack(len(GENRES), roberta_model["settings"]["seed"])
-    stack.fit_voters(train["lyrics"].tolist(), genre_numbers(train), train_vectors)
-
-    # shortcut: the one confidence threshold is chosen on the validation songs that are
-    # also scored with it; the holdout score stays honest because it is never used here
-    voters = stack.voter_probabilities(valid_probabilities, valid["lyrics"].tolist(), valid_vectors)
-    stack.fit_threshold(voters, genre_numbers(valid))
-    return stack, stack.combine(voters)
-
-
-def predict_stack(stack, roberta_model, lyrics):
-    """Genre probabilities of the RoBERTa stack for new songs."""
-    probabilities, vectors = predict_songs(roberta_model, lyrics, keep_vectors=True)
-    voters = stack.voter_probabilities(probabilities, list(lyrics), vectors)
-    return stack.combine(voters)
-
-
 # --- One candidate of the model selection ---
 
 def candidate_settings(name, base_settings):
-    """The same settings for every candidate, only the pretrained checkpoint changes."""
-    settings = copy.deepcopy(base_settings)
-    if name == "modernbert":
-        settings["model"] = "modernbert"
-    else:
-        settings["model"] = "roberta"       # "roberta" and "roberta_stack" both fine-tune RoBERTa
-    settings["checkpoint"] = CHECKPOINTS[settings["model"]]
+    """the same settings for both candidates, only the pretrained checkpoint changes."""
+    settings = copy_settings(base_settings)
+    settings["model"] = name
+    settings["checkpoint"] = CHECKPOINTS[name]
     return fix_dimensions(settings)
 
 
 def train_candidate(name, settings, train, valid, device, hours):
-    """Train one candidate ("modernbert", "roberta" or "roberta_stack").
+    """train one candidate ("modernbert" or "roberta").
 
-    returns a dict with the model, the stack (or None) and the validation probabilities
+    returns a dict with the model, the validation probabilities and the epoch history
     """
     model, probabilities, history = train_transformer(settings, train, valid, device, hours)
-    stack = None
-    if name == "roberta_stack":
-        stack, probabilities = train_stack(model, train, valid)
-    return {"name": name, "model": model, "stack": stack,
-            "valid_probabilities": probabilities, "history": history}
+    return {"name": name, "model": model, "valid_probabilities": probabilities, "history": history}
 
 
 def save_candidate(candidate, folder):
-    """Save a trained candidate: weights, settings, validation probabilities and the stack."""
+    """save a trained candidate: weights, settings, validation probabilities and history."""
     save_model(candidate["model"], folder)
     np.save(folder / "validation_probabilities.npy", candidate["valid_probabilities"])
     save_json(candidate["history"], folder / "training_history.json")
-    if candidate["stack"] is not None:
-        joblib.dump(candidate["stack"], folder / "stack.joblib")
 
 
 def load_candidate(name, folder, device):
-    """Load a candidate saved with save_candidate."""
-    stack = None
-    if name == "roberta_stack":
-        stack = joblib.load(folder / "stack.joblib")
-    return {"name": name, "model": load_model(folder, device), "stack": stack,
+    """load a candidate saved with save_candidate."""
+    return {"name": name, "model": load_model(folder, device),
             "valid_probabilities": np.load(folder / "validation_probabilities.npy"),
             "history": load_json(folder / "training_history.json")}
 
 
 def predict_candidate(candidate, lyrics):
-    """Genre probabilities of a trained candidate for new songs."""
-    if candidate["stack"] is not None:
-        return predict_stack(candidate["stack"], candidate["model"], lyrics)
+    """genre probabilities of a trained candidate for new songs."""
     return predict_songs(candidate["model"], lyrics)
 
 
 # --- Per-genre bias: shift the decision towards the small genres ---
 
 def fit_bias(probabilities, labels):
-    """Find one multiplier per genre that raises the macro F1 (coordinate search).
+    """find one multiplier per genre that raises the macro f1 (coordinate search).
 
-    Plain argmax favours pop and rap; a bigger multiplier lets rb and country win
-    more often. Each genre is moved up and down by smaller and smaller steps.
+    plain argmax favours pop and rap; a bigger multiplier lets rb and country win
+    more often. each genre is moved up and down by smaller and smaller steps.
     """
     log_offsets = np.zeros(len(GENRES))
     songs_per_genre = np.bincount(labels, minlength=len(GENRES))
@@ -340,15 +322,15 @@ def fit_bias(probabilities, labels):
 
 
 def apply_bias(probabilities, bias):
-    """Return the predicted genre numbers after multiplying by the per-genre bias."""
+    """return the predicted genre numbers after multiplying by the per-genre bias."""
     return (probabilities * bias).argmax(1)
 
 
 def cross_fit_bias(probabilities, labels, folds):
-    """Score the bias honestly: fit it on four validation folds, predict the fifth.
+    """score the bias honestly: fit it on four validation folds, predict the fifth.
 
-    returns (cross-fitted macro F1, bias fitted on all validation songs)
-    The final bias is only kept when the cross-fitted score beats plain argmax.
+    returns (cross-fitted macro f1, bias fitted on all validation songs)
+    the final bias is only kept when the cross-fitted score beats plain argmax.
     """
     predicted = np.zeros(len(labels), dtype=int)
     for fold in np.unique(folds):
@@ -365,7 +347,7 @@ def cross_fit_bias(probabilities, labels, folds):
 # --- Metrics ---
 
 def describe_predictions(true_labels, predicted_labels):
-    """Accuracy, macro F1 and per-genre precision, recall, F1, missed and extra songs."""
+    """accuracy, macro f1 and per-genre precision, recall, f1, missed and extra songs."""
     report = {
         "accuracy": float(accuracy_score(true_labels, predicted_labels)),
         "f1_macro": float(f1_score(true_labels, predicted_labels, average="macro")),

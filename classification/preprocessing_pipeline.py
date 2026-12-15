@@ -18,9 +18,9 @@ from tools.text_quality import normalize_lyrics
 
 
 class PreprocessingPipeline:
-    """Cleans song lyrics. Each option switches one cleaning step on or off.
+    """cleans song lyrics. each option switches one cleaning step on or off.
 
-    Nothing is learned from the data, so the same cleaning can be used on the
+    nothing is learned from the data, so the same cleaning can be used on the
     training, validation, holdout and test songs without any leakage.
     """
 
@@ -28,6 +28,7 @@ class PreprocessingPipeline:
                  remove_repeated_lines=False, remove_sung_brackets=False,
                  remove_unknown_markers=True, shorten_elongations=False,
                  remove_snippet_notice=True, lowercase=False):
+        """store which cleaning steps are switched on."""
         self.section_roles = section_roles
         self.remove_section_headers = remove_section_headers
         self.remove_repeated_lines = remove_repeated_lines
@@ -38,7 +39,7 @@ class PreprocessingPipeline:
         self.lowercase = lowercase
 
     def clean_song(self, text):
-        """Run every switched-on cleaning step, in order, on the lyrics of one song."""
+        """run every switched-on cleaning step, in order, on the lyrics of one song."""
         # Fix broken accents, curly quotes and invisible characters first
         text = normalize_lyrics(text, preserve_lines=True)
 
@@ -73,8 +74,22 @@ class PreprocessingPipeline:
         return text
 
     def transform(self, lyrics):
-        """Clean a list (or Series) of lyrics and return a list of cleaned texts."""
+        """clean a list (or series) of lyrics and return a list of cleaned texts."""
         cleaned = []
         for text in tqdm(list(lyrics), desc="Cleaning lyrics", disable=len(lyrics) < 2000):
             cleaned.append(self.clean_song(text))
         return cleaned
+
+
+def make_cleaning(options):
+    """build the pipeline from a dictionary of options, e.g. the "cleaning" part of the settings."""
+    return PreprocessingPipeline(
+        section_roles=options["section_roles"],
+        remove_section_headers=options["remove_section_headers"],
+        remove_repeated_lines=options["remove_repeated_lines"],
+        remove_sung_brackets=options["remove_sung_brackets"],
+        remove_unknown_markers=options["remove_unknown_markers"],
+        shorten_elongations=options["shorten_elongations"],
+        remove_snippet_notice=options["remove_snippet_notice"],
+        lowercase=options["lowercase"],
+    )

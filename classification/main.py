@@ -36,7 +36,7 @@ from tools.datasets import build_submission, load_datasets, load_excluded_ids, l
 
 
 def read_arguments():
-    """Read the command line options."""
+    """read the command line options."""
     parser = argparse.ArgumentParser(description="Train the final genre classifier")
     parser.add_argument("--hours", type=float, default=FINAL_TRAINING_HOURS,
                         help="time budget of the training")
@@ -46,7 +46,7 @@ def read_arguments():
 
 
 def load_final_choice():
-    """The winner and settings chosen in the notebook, or the 24-hour winner if there are none."""
+    """the winner and settings chosen in the notebook, or the 24-hour winner if there are none."""
     winner = "modernbert"
     settings = WINNER_SETTINGS
     if (MODEL_FOLDER / "best_settings.json").exists():
@@ -58,6 +58,7 @@ def load_final_choice():
 
 
 def main():
+    """train (or load) the final model, score the holdout and write the submission."""
     arguments = read_arguments()
     device = "cpu"
     if torch.cuda.is_available():

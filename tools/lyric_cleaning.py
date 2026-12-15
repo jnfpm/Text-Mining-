@@ -50,13 +50,13 @@ GROUP_WORDS = {"all", "both", "choir", "company"}
 
 
 def check_text(text):
-    """Stop with a clear message when the lyrics are not a string."""
+    """stop with a clear message when the lyrics are not a string."""
     if not isinstance(text, str):
         raise TypeError("text must be a string")
 
 
 def is_performer_credit(text):
-    """Return True when the text looks like a list of names, e.g. "Drake & Future"."""
+    """return true when the text looks like a list of names, e.g. "drake & future"."""
     words = text.split()
     if len(words) == 0 or len(words) > 12 or len(text) > 120:
         return False
@@ -80,43 +80,25 @@ def is_performer_credit(text):
     return True
 
 
-def clean_one_bracket(original, content, options):
-    """Decide what replaces one [bracket]. options is a dict of the switches."""
-    if content == "" or UNKNOWN.fullmatch(content):
-        if options["remove_unknown_markers"]:
-            return " "
-        return original
+def keep_or_remove(original, remove):
+    """a removed bracket becomes a space, a kept bracket stays as it was."""
+    if remove:
+        return " "
+    return original
 
-    # A bracket that spans several lines is sung text (backing vocals)
-    for char in content:
-        if char in LINE_ENDINGS:
-            if options["remove_sung_brackets"]:
-                return " "
-            return original
 
-    if PRODUCTION.fullmatch(content):
-        if options["remove_production_credits"]:
-            return " "
-        return original
-
-    section = SECTION.fullmatch(content)
-    if section is None:
-        # Not a header and not a credit, so it is sung text like [Oh yeah]
-        if options["remove_sung_brackets"]:
-            return " "
-        return original
-
+def clean_header_bracket(original, section, options):
+    """clean a section header like [chorus] or [verse 1: drake]."""
     header = section.group("header")
     payload = section.group("payload")
     if payload and header.casefold().startswith("spoken"):
-        if options["remove_sung_brackets"]:
-            return " "
-        return original
+        return keep_or_remove(original, options["remove_sung_brackets"])
 
     performer = False
     if payload:
         performer = is_performer_credit(payload)
     if payload and not performer:
+        # [Chorus: I love you] keeps the sung words when the header is removed
         if options["remove_section_headers"]:
             return f"[{payload}]"
         return original
@@ -136,10 +118,30 @@ def clean_one_bracket(original, content, options):
     return "[" + ": ".join(kept_parts) + "]"
 
 
+def clean_one_bracket(original, content, options):
+    """decide what replaces one [bracket]. options is a dict of the switches."""
+    if content == "" or UNKNOWN.fullmatch(content):
+        return keep_or_remove(original, options["remove_unknown_markers"])
+
+    # A bracket that spans several lines is sung text (backing vocals)
+    for char in content:
+        if char in LINE_ENDINGS:
+            return keep_or_remove(original, options["remove_sung_brackets"])
+
+    if PRODUCTION.fullmatch(content):
+        return keep_or_remove(original, options["remove_production_credits"])
+
+    section = SECTION.fullmatch(content)
+    if section is None:
+        # Not a header and not a credit, so it is sung text like [Oh yeah]
+        return keep_or_remove(original, options["remove_sung_brackets"])
+    return clean_header_bracket(original, section, options)
+
+
 def clean_brackets(text, remove_section_headers=False, remove_performer_names=True,
                    remove_production_credits=True, remove_unknown_markers=True,
                    remove_bracket_symbols=False, remove_sung_brackets=False):
-    """Clean every [bracket] of a song: headers, performer names, credits and markers."""
+    """clean every [bracket] of a song: headers, performer names, credits and markers."""
     check_text(text)
     options = {
         "remove_section_headers": remove_section_headers,
@@ -168,7 +170,7 @@ def clean_brackets(text, remove_section_headers=False, remove_performer_names=Tr
 
 
 def clean_unbracketed_headers(text, remove_section_headers=False, remove_production_credits=True):
-    """Clean headers written without brackets, like a line "Chorus:" or "Produced by X"."""
+    """clean headers written without brackets, like a line "chorus:" or "produced by x"."""
     check_text(text)
     output = []
     for line in text.splitlines(keepends=True):
@@ -192,7 +194,7 @@ def clean_unbracketed_headers(text, remove_section_headers=False, remove_product
 
 
 def deduplicate_lines(text):
-    """Keep only the first copy of every repeated line (case and spaces ignored)."""
+    """keep only the first copy of every repeated line (case and spaces ignored)."""
     check_text(text)
     output = []
     seen = set()
@@ -207,19 +209,19 @@ def deduplicate_lines(text):
 
 
 def is_word_character(char):
-    """Letters, digits and accents belong to words."""
+    """letters, digits and accents belong to words."""
     return char.isalnum() or unicodedata.category(char).startswith("M")
 
 
 def is_inside_word(text, position):
-    """True when the character at position has word characters on both sides (don't, rock'n'roll)."""
+    """true when the character at position has word characters on both sides (don't, rock'n'roll)."""
     if position == 0 or position == len(text) - 1:
         return False
     return is_word_character(text[position - 1]) and is_word_character(text[position + 1])
 
 
 def remove_punctuation(text):
-    """Replace punctuation and symbols with spaces, but keep apostrophes inside words."""
+    """replace punctuation and symbols with spaces, but keep apostrophes inside words."""
     check_text(text)
     output = []
     for position, char in enumerate(text):
@@ -245,7 +247,7 @@ def remove_punctuation(text):
 
 
 def remove_snippet_notice(text):
-    """Remove the "Lyrics from Snippet" notice lines and keep the rest of the song."""
+    """remove the "lyrics from snippet" notice lines and keep the rest of the song."""
     check_text(text)
     cleaned = SNIPPET_NOTICE.sub("", text)
     if cleaned == text:
@@ -254,9 +256,9 @@ def remove_snippet_notice(text):
 
 
 def shorten_elongations(text):
-    """Write stretched words with two letters: "ooooooh" -> "ooh", "yeaaah" -> "yeaah".
+    """write stretched words with two letters: "ooooooh" -> "ooh", "yeaaah" -> "yeaah".
 
-    Stretched words use many tokens for the same sound. Digits are not touched.
+    stretched words use many tokens for the same sound. digits are not touched.
     """
     check_text(text)
     return STRETCHED_LETTERS.sub(r"\1\1", text)
