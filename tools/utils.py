@@ -111,6 +111,15 @@ def duplicate_rows(dataset, usable, lyrics_column):
     return dataset.loc[usable & repeated, columns].copy()
 
 
+def lyrics_with_row_numbers(dataset, usable, lyrics_column, row_column, dataset_name):
+    """The usable lyrics of a dataset with their row number and, if there is one, their id."""
+    matches = dataset.loc[usable, [lyrics_column]].copy()
+    matches[row_column] = dataset.index[usable]
+    if "id" in dataset.columns:
+        matches[f"{dataset_name}_id"] = dataset.loc[usable, "id"].to_numpy()
+    return matches
+
+
 def checking_duplicates(dataset1, dataset2, dataset1_name="dataset1",
                         dataset2_name="dataset2", lyrics_column="lyrics"):
     """Report repeated lyrics inside each dataset and the lyrics shared by both.
@@ -128,14 +137,8 @@ def checking_duplicates(dataset1, dataset2, dataset1_name="dataset1",
     duplicates2 = duplicate_rows(dataset2, usable2, lyrics_column)
 
     # Keep the row number (and id) of both datasets to see which songs match
-    matches1 = dataset1.loc[usable1, [lyrics_column]].copy()
-    matches1["_row1"] = dataset1.index[usable1]
-    matches2 = dataset2.loc[usable2, [lyrics_column]].copy()
-    matches2["_row2"] = dataset2.index[usable2]
-    if "id" in dataset1.columns:
-        matches1[f"{dataset1_name}_id"] = dataset1.loc[usable1, "id"].to_numpy()
-    if "id" in dataset2.columns:
-        matches2[f"{dataset2_name}_id"] = dataset2.loc[usable2, "id"].to_numpy()
+    matches1 = lyrics_with_row_numbers(dataset1, usable1, lyrics_column, "_row1", dataset1_name)
+    matches2 = lyrics_with_row_numbers(dataset2, usable2, lyrics_column, "_row2", dataset2_name)
     shared_rows = matches1.merge(matches2, on=lyrics_column, how="inner",
                                  suffixes=(f"_{dataset1_name}", f"_{dataset2_name}"))
 

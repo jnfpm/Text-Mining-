@@ -6,7 +6,6 @@
 import re
 import unicodedata
 from collections import Counter
-from functools import lru_cache
 
 import pandas as pd
 
@@ -49,9 +48,8 @@ CATEGORY_KINDS = {"P": "punctuation", "M": "combining_mark", "S": "symbol",
                   "N": "number", "C": "control_or_format"}
 
 
-@lru_cache(maxsize=8192)
 def character_kind(char):
-    """Name the kind of a character: latin_letter, cyrillic_letter, punctuation, symbol, ..."""
+    """name the kind of a character: latin_letter, cyrillic_letter, punctuation, symbol, ..."""
     category = unicodedata.category(char)
     if char in "�￼":
         return "replacement_or_object"
@@ -68,7 +66,7 @@ def character_kind(char):
 
 
 def repair_mixed_word(match):
-    """Write a Cyrillic "е" as a Latin "e" inside a word that is at least half Latin."""
+    """write a cyrillic "е" as a latin "e" inside a word that is at least half latin."""
     word = match.group()
     if "е" not in word and "Е" not in word:
         return word
@@ -87,7 +85,7 @@ def repair_mixed_word(match):
 
 
 def remove_zero_width_space(match):
-    """Delete a zero-width space between two Latin letters, otherwise leave a space."""
+    """delete a zero-width space between two latin letters, otherwise leave a space."""
     left = match.group(1)
     right = match.string[match.end()]
     if character_kind(left) == "latin_letter" and character_kind(right) == "latin_letter":
@@ -96,7 +94,7 @@ def remove_zero_width_space(match):
 
 
 def is_mostly_latin(text):
-    """True when at least 90% of the letters of the text are Latin letters."""
+    """true when at least 90% of the letters of the text are latin letters."""
     letter_kinds = Counter()
     for char in text:
         if char.isalpha():
@@ -105,12 +103,12 @@ def is_mostly_latin(text):
 
 
 def normalize_lyrics(text, *, repair_mixed_script=False, preserve_lines=True):
-    """Clean the characters of one song without changing its words or its case.
+    """clean the characters of one song without changing its words or its case.
 
-    Fixes line endings, Windows punctuation codes, curly quotes, dashes and invisible
-    characters. Accents, other alphabets and emoji are kept.
-    repair_mixed_script=True also writes a Cyrillic "е" as "e" in mostly Latin songs.
-    Missing values are returned as they are.
+    fixes line endings, windows punctuation codes, curly quotes, dashes and invisible
+    characters. accents, other alphabets and emoji are kept.
+    repair_mixed_script=true also writes a cyrillic "е" as "e" in mostly latin songs.
+    missing values are returned as they are.
     """
     if not isinstance(text, str):
         if pd.api.types.is_scalar(text) and pd.isna(text):
@@ -145,7 +143,7 @@ def normalize_lyrics(text, *, repair_mixed_script=False, preserve_lines=True):
 
 
 def count_letter_kinds(counts):
-    """Count the letters of a song by kind, from a Counter of its characters."""
+    """count the letters of a song by kind, from a counter of its characters."""
     letters = Counter()
     for char, number in counts.items():
         if char.isalpha():
@@ -154,7 +152,7 @@ def count_letter_kinds(counts):
 
 
 def count_mixed_script_words(text):
-    """Count the words that mix Latin letters with letters of another alphabet."""
+    """count the words that mix latin letters with letters of another alphabet."""
     mixed_words = 0
     for word in WORD.findall(text):
         if word.isascii():
@@ -172,56 +170,54 @@ def count_mixed_script_words(text):
     return mixed_words
 
 
-def describe_song_characters(text):
-    """Return the character checks of one song as a dictionary of flags and counts."""
-    counts = Counter(text)
-    non_ascii = []
+def check_control_characters(counts):
+    """flags about the characters of a song: latin-8 compatible, format and control codes."""
+    flags = {
+        "latin8_compatible": True,
+        "has_format_controls": False,
+        "has_c1_controls": False,
+        "has_unexpected_controls": False,
+    }
     for char in counts:
-        if ord(char) > 127:
-            non_ascii.append(char)
+        category = unicodedata.category(char)
+        if char not in LATIN8_CHARACTERS:
+            flags["latin8_compatible"] = False
+        if category == "Cf":
+            flags["has_format_controls"] = True
+        if "\x80" <= char <= "\x9f":
+            flags["has_c1_controls"] = True
+        if category == "Cc" and char not in "\n\r\t":
+            flags["has_unexpected_controls"] = True
+    return flags
 
+
+def check_non_ascii(counts):
+    """flags about the non-ascii characters of a song: any at all, punctuation, spaces."""
+    flags = {
+        "has_non_ascii": False,
+        "has_unicode_punctuation": False,
+        "has_unicode_whitespace": False,
+    }
+    for char in counts:
+        if ord(char) <= 127:
+            continue
+        flags["has_non_ascii"] = True
+        if character_kind(char) == "punctuation":
+            flags["has_unicode_punctuation"] = True
+        if char.isspace():
+            flags["has_unicode_whitespace"] = True
+    return flags
+
+
+def check_letters(text, counts):
+    """counts of latin and other letters, and the words that mix alphabets."""
     letters = count_letter_kinds(counts)
     non_latin = letters["cyrillic_letter"] + letters["other_script_letter"]
     total_letters = sum(letters.values())
     non_latin_ratio = 0.0
     if total_letters > 0:
         non_latin_ratio = non_latin / total_letters
-
-    latin8_compatible = True
-    has_format_controls = False
-    has_c1_controls = False
-    has_unexpected_controls = False
-    for char in counts:
-        category = unicodedata.category(char)
-        if char not in LATIN8_CHARACTERS:
-            latin8_compatible = False
-        if category == "Cf":
-            has_format_controls = True
-        if "\x80" <= char <= "\x9f":
-            has_c1_controls = True
-        if category == "Cc" and char not in "\n\r\t":
-            has_unexpected_controls = True
-
-    has_unicode_punctuation = False
-    has_unicode_whitespace = False
-    for char in non_ascii:
-        if character_kind(char) == "punctuation":
-            has_unicode_punctuation = True
-        if char.isspace():
-            has_unicode_whitespace = True
-
     return {
-        "is_text": True,
-        "latin8_compatible": latin8_compatible,
-        "has_non_ascii": len(non_ascii) > 0,
-        "has_unicode_punctuation": has_unicode_punctuation,
-        "has_unicode_whitespace": has_unicode_whitespace,
-        "has_format_controls": has_format_controls,
-        "has_c1_controls": has_c1_controls,
-        "has_unexpected_controls": has_unexpected_controls,
-        "has_replacement": "�" in counts,
-        "has_object_placeholder": "￼" in counts,
-        "mojibake_suspected": MOJIBAKE.search(text) is not None,
         "has_non_latin_letters": non_latin > 0,
         "has_other_script_letters": letters["other_script_letter"] > 0,
         "has_cyrillic_letters": letters["cyrillic_letter"] > 0,
@@ -233,6 +229,19 @@ def describe_song_characters(text):
     }
 
 
+def describe_song_characters(text):
+    """return the character checks of one song as a dictionary of flags and counts."""
+    counts = Counter(text)
+    checks = {"is_text": True}
+    checks.update(check_control_characters(counts))
+    checks.update(check_non_ascii(counts))
+    checks["has_replacement"] = "\ufffd" in counts
+    checks["has_object_placeholder"] = "\ufffc" in counts
+    checks["mojibake_suspected"] = MOJIBAKE.search(text) is not None
+    checks.update(check_letters(text, counts))
+    return checks
+
+
 ROW_COLUMNS = ["is_text", "latin8_compatible", "has_non_ascii",
                "has_unicode_punctuation", "has_unicode_whitespace",
                "has_format_controls", "has_c1_controls", "has_unexpected_controls",
@@ -240,14 +249,35 @@ ROW_COLUMNS = ["is_text", "latin8_compatible", "has_non_ascii",
                "has_non_latin_letters", "has_other_script_letters", "has_cyrillic_letters",
                "mixed_script_words", "latin_letters", "non_latin_letters", "letter_count",
                "non_latin_letter_ratio"]
+FLAG_COLUMNS = ["is_text", "latin8_compatible", "mojibake_suspected"]
 CHARACTER_COLUMNS = ["character", "escaped", "codepoint", "name", "category",
                      "kind", "latin8_compatible", "occurrences", "rows"]
 
 
-def audit_lyrics(lyrics):
-    """Check the characters of every song in a Series. Nothing is changed.
+def character_table(occurrences, row_counts):
+    """one row per non-ascii character: its code, name, kind and how often it appears."""
+    character_rows = []
+    for char, number in occurrences.items():
+        character_rows.append({
+            "character": char,
+            "escaped": ascii(char),
+            "codepoint": f"U+{ord(char):04X}",
+            "name": unicodedata.name(char, "UNNAMED"),
+            "category": unicodedata.category(char),
+            "kind": character_kind(char),
+            "latin8_compatible": char in LATIN8_CHARACTERS,
+            "occurrences": number,
+            "rows": row_counts[char],
+        })
+    characters = pd.DataFrame(character_rows, columns=CHARACTER_COLUMNS)
+    characters = characters.sort_values(["rows", "codepoint"], ascending=[False, True])
+    return characters.reset_index(drop=True)
 
-    returns (one row of flags per song, one row per non-ASCII character with its counts)
+
+def audit_lyrics(lyrics):
+    """check the characters of every song in a series. nothing is changed.
+
+    returns (one row of flags per song, one row per non-ascii character with its counts)
     """
     records = []
     occurrences = Counter()     # how often each character appears in total
@@ -264,27 +294,9 @@ def audit_lyrics(lyrics):
                 row_counts[char] += 1
         records.append(describe_song_characters(text))
 
+    # The yes/no columns use pandas' "boolean" type, which allows missing values
     rows = pd.DataFrame(records, index=lyrics.index, columns=ROW_COLUMNS)
     for column in ROW_COLUMNS:
-        is_flag = column.startswith("has_") or column in ("is_text", "latin8_compatible",
-                                                           "mojibake_suspected")
-        if is_flag:
+        if column.startswith("has_") or column in FLAG_COLUMNS:
             rows[column] = rows[column].astype("boolean")
-
-    character_rows = []
-    for char, number in occurrences.items():
-        character_rows.append({
-            "character": char,
-            "escaped": ascii(char),
-            "codepoint": f"U+{ord(char):04X}",
-            "name": unicodedata.name(char, "UNNAMED"),
-            "category": unicodedata.category(char),
-            "kind": character_kind(char),
-            "latin8_compatible": char in LATIN8_CHARACTERS,
-            "occurrences": number,
-            "rows": row_counts[char],
-        })
-    characters = pd.DataFrame(character_rows, columns=CHARACTER_COLUMNS)
-    characters = characters.sort_values(["rows", "codepoint"], ascending=[False, True])
-    characters = characters.reset_index(drop=True)
-    return rows, characters
+    return rows, character_table(occurrences, row_counts)

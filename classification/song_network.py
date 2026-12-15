@@ -7,15 +7,16 @@ from transformers import AutoModel
 
 
 def masked_average(values, mask):
-    """Average the rows of `values` where mask is True (padding is left out)."""
+    """average the rows of `values` where mask is true (padding is left out)."""
     weights = mask.float() / mask.sum(1, keepdim=True).clamp(min=1)
     return (values * weights.unsqueeze(2)).sum(1)
 
 
 class SongTransformer(nn.Module):
-    """Encode each passage with the transformer and give one vector per passage."""
+    """encode each passage with the transformer and give one vector per passage."""
 
     def __init__(self, settings, pad):
+        """load the pretrained encoder of the checkpoint."""
         super().__init__()
         self.encoder = AutoModel.from_pretrained(settings["checkpoint"], dtype=torch.float32)
         self.width = self.encoder.config.hidden_size
@@ -23,7 +24,7 @@ class SongTransformer(nn.Module):
         self.pad = pad
 
     def encode(self, ids):
-        """Return one vector per passage: the first token ("cls") or the mean of the tokens."""
+        """return one vector per passage: the first token ("cls") or the mean of the tokens."""
         mask = ids.ne(self.pad)
         # Cut the padding that no passage of this batch uses, to save GPU time
         longest = int(mask.sum(1).max())
@@ -38,7 +39,7 @@ class SongTransformer(nn.Module):
         return hidden[:, 0]
 
     def forward(self, ids):
-        """ids has shape (songs, pieces, length). Returns (songs, pieces, width) and the real-piece mask."""
+        """ids has shape (songs, pieces, length). returns (songs, pieces, width) and the real-piece mask."""
         is_real_piece = ids.ne(self.pad).any(2)
         encoded = self.encode(ids[is_real_piece])
         vectors = encoded.new_zeros((ids.shape[0], ids.shape[1], self.width))
@@ -47,9 +48,10 @@ class SongTransformer(nn.Module):
 
 
 class GenreNetwork(nn.Module):
-    """Transformer + dropout + one linear layer that scores the six genres."""
+    """transformer + dropout + one linear layer that scores the six genres."""
 
     def __init__(self, settings, pad, number_of_genres):
+        """the encoder, a dropout layer and one linear layer for the six genres."""
         super().__init__()
         self.text = SongTransformer(settings, pad)
         self.reading = settings["reading"]
@@ -57,7 +59,7 @@ class GenreNetwork(nn.Module):
         self.head = nn.Linear(self.text.width, number_of_genres)
 
     def forward(self, ids):
-        """Return the log-probabilities of every genre, shape (songs, genres)."""
+        """return the log-probabilities of every genre, shape (songs, genres)."""
         vectors, is_real_piece = self.text(ids)
         # The song vector is kept for the UMAP map of the explanations
         self.song_vectors = masked_average(vectors, is_real_piece).detach()
@@ -75,6 +77,6 @@ class GenreNetwork(nn.Module):
 
 
 def genre_weights(train_labels, number_of_genres):
-    """Weights sqrt(mean count / count): rb and country count more, pop counts less."""
+    """weights sqrt(mean count / count): rb and country count more, pop counts less."""
     counts = torch.bincount(torch.as_tensor(train_labels), minlength=number_of_genres).float()
     return (counts.mean() / counts).sqrt()

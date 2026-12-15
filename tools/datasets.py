@@ -19,7 +19,7 @@ UNKNOWN_ARTISTS = ["", "unknown", "nan", "<na>"]
 
 
 def load_datasets(data_folder):
-    """Read train.csv, test.csv and sample_submission.csv from the data folder."""
+    """read train.csv, test.csv and sample_submission.csv from the data folder."""
     train = pd.read_csv(data_folder / "train.csv", encoding="utf-8")
     test = pd.read_csv(data_folder / "test.csv", encoding="utf-8")
     template = pd.read_csv(data_folder / "sample_submission.csv", encoding="utf-8")
@@ -34,9 +34,9 @@ def load_datasets(data_folder):
 
 
 def load_excluded_ids(excluded_file):
-    """Read the ids of training songs that are not songs (adverts, articles).
+    """read the ids of training songs that are not songs (adverts, articles).
 
-    The first word of each line is the id. Empty lines and lines starting with # are skipped.
+    the first word of each line is the id. empty lines and lines starting with # are skipped.
     """
     excluded_ids = set()
     if not excluded_file.exists():
@@ -51,7 +51,7 @@ def load_excluded_ids(excluded_file):
 
 
 def normalize_song(text):
-    """Lyrics without brackets, punctuation, casing and repeated lines, to compare songs."""
+    """lyrics without brackets, punctuation, casing and repeated lines, to compare songs."""
     text = normalize_lyrics(text, repair_mixed_script=True).casefold()
     text = re.sub(r"\[[^\]\n]*\]", " ", text)
     text = re.sub(r"[^\w\n]+", " ", text)
@@ -60,7 +60,7 @@ def normalize_song(text):
 
 
 def fingerprint(text):
-    """Return the sorted set of three-word phrases of a song, as numbers (hashes)."""
+    """return the sorted set of three-word phrases of a song, as numbers (hashes)."""
     words = text.split()
     codes = set()
     for i in range(len(words) - 2):
@@ -70,9 +70,9 @@ def fingerprint(text):
 
 
 def join_near_copies(groups, fingerprints):
-    """Join songs that share at least NEAR_COPY of their phrases (covers, remixes).
+    """join songs that share at least near_copy of their phrases (covers, remixes).
 
-    Comparing every pair of 135,000 songs is too slow. Two songs that share 78% of
+    comparing every pair of 135,000 songs is too slow. two songs that share 78% of
     their phrases must also share one of their rarest 23% phrases, so each song is
     only compared with the earlier songs that contain one of its rare phrases.
     """
@@ -113,9 +113,9 @@ def join_near_copies(groups, fingerprints):
 
 
 def song_groups(frame):
-    """Give one group number to songs by the same artist and to copies of the same lyrics.
+    """give one group number to songs by the same artist and to copies of the same lyrics.
 
-    A group never gets split between train, validation and holdout, so the model
+    a group never gets split between train, validation and holdout, so the model
     cannot score well just by remembering an artist or a copy of a song.
     """
     groups = DisjointSet(range(len(frame)))
@@ -146,7 +146,7 @@ def song_groups(frame):
 
 
 def grouped_folds(frame, number_of_folds, seed):
-    """Number the folds with StratifiedGroupKFold: genres balanced, groups never split."""
+    """number the folds with stratifiedgroupkfold: genres balanced, groups never split."""
     splitter = StratifiedGroupKFold(number_of_folds, shuffle=True, random_state=seed)
     folds = np.empty(len(frame), dtype=int)
     fold_number = 0
@@ -157,9 +157,9 @@ def grouped_folds(frame, number_of_folds, seed):
 
 
 def make_split(train, seed):
-    """Split the labelled songs 80 / 10 / 10 into train, validation and holdout.
+    """split the labelled songs 80 / 10 / 10 into train, validation and holdout.
 
-    Adds the columns group, split, pilot (a small training sample used to compare
+    adds the columns group, split, pilot (a small training sample used to compare
     models quickly) and fold (five validation folds, used to tune the genre bias).
     """
     frame = train.copy().reset_index(drop=True)
@@ -180,7 +180,7 @@ def make_split(train, seed):
 
 
 def load_split(train, split_file, seed):
-    """Make the grouped split once (a few minutes) and reuse the saved copy afterwards."""
+    """make the grouped split once (a few minutes) and reuse the saved copy afterwards."""
     if split_file.exists():
         saved = pd.read_csv(split_file, encoding="utf-8")
         return train.merge(saved, on="id", validate="one_to_one")
@@ -191,7 +191,7 @@ def load_split(train, split_file, seed):
 
 
 def build_submission(test_ids, predictions, template):
-    """Put the predicted genres in the order of sample_submission.csv."""
+    """put the predicted genres in the order of sample_submission.csv."""
     predicted_by_id = pd.Series(list(predictions), index=list(test_ids))
     submission = template[["id"]].copy()
     submission["tag"] = submission["id"].map(predicted_by_id)

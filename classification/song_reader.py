@@ -12,7 +12,7 @@ from transformers import AutoTokenizer
 
 
 def keep_head_and_tail(ids, budget):
-    """Keep the first quarter of the budget from the start and the rest from the end."""
+    """keep the first quarter of the budget from the start and the rest from the end."""
     if len(ids) <= budget:
         return ids
     head_size = budget // 4
@@ -21,7 +21,7 @@ def keep_head_and_tail(ids, budget):
 
 
 def split_into_chunks(ids, budget, max_pieces):
-    """Cut the tokens into pieces of `budget` tokens, at most max_pieces pieces."""
+    """cut the tokens into pieces of `budget` tokens, at most max_pieces pieces."""
     pieces = []
     for start in range(0, len(ids), budget):
         pieces.append(ids[start:start + budget])
@@ -33,7 +33,7 @@ def split_into_chunks(ids, budget, max_pieces):
 
 
 def split_into_windows(ids, budget, max_pieces):
-    """Cut the tokens into overlapping windows: each one starts 3/4 of a window later."""
+    """cut the tokens into overlapping windows: each one starts 3/4 of a window later."""
     step = budget * 3 // 4
     pieces = []
     start = 0
@@ -46,9 +46,10 @@ def split_into_windows(ids, budget, max_pieces):
 
 
 class SongReader:
-    """Loads the tokenizer of a checkpoint and builds the passages of every song."""
+    """loads the tokenizer of a checkpoint and builds the passages of every song."""
 
     def __init__(self, settings):
+        """load the tokenizer of the checkpoint and remember how to cut the songs."""
         self.reading = settings["reading"]
         self.length = settings["length"]
         self.max_pieces = settings["pieces"]
@@ -61,7 +62,7 @@ class SongReader:
         self.end = special_ids[-1]
 
     def make_pieces(self, text):
-        """Return the list of passages (lists of token ids) of one song."""
+        """return the list of passages (lists of token ids) of one song."""
         ids = self.tokenizer(text, add_special_tokens=False, verbose=False)["input_ids"]
         budget = self.length - 2      # two places are needed for the start and end tokens
         if self.reading == "head_tail":
@@ -77,7 +78,7 @@ class SongReader:
         return passages
 
     def transform(self, texts):
-        """Return an array of token ids with shape (songs, pieces, length), padded."""
+        """return an array of token ids with shape (songs, pieces, length), padded."""
         ids = np.full((len(texts), self.max_pieces, self.length), self.pad, dtype=np.int32)
         for row, text in enumerate(tqdm(texts, desc="Tokenizing", disable=len(texts) < 2000)):
             passages = self.make_pieces(text)
