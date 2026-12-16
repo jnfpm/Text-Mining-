@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -36,8 +37,12 @@ from sklearn.preprocessing import StandardScaler
 
 RANDOM_STATE = 42
 LANGUAGE_CONFIDENCE = 0.80
-PRIMARY_COLOR = "#4166c4"
-SECONDARY_COLOR = "#597edb"
+PRIMARY_COLOR = "#AD1457"
+SECONDARY_COLOR = "#D81B60"
+LIGHT_COLOR = "#F48FB1"
+WORD_CLOUD_COLORS = LinearSegmentedColormap.from_list(
+    "word_pinks", ["#4A1030", "#AD1457", "#D81B60", "#F48FB1"]
+)
 SENTIMENT_ORDER = ["Negative", "Neutral", "Positive"]
 WORD_ANALYZER = SentimentIntensityAnalyzer()
 EMOTION_NAMES = [
@@ -553,7 +558,7 @@ def plot_genre_sentiment(genre_summary):
 def plot_song_arc(arc_summary):
     """Plot average sentiment from the first to the last lyric line."""
     arc_summary[["vader_compound", "textblob_polarity"]].plot(
-    marker="o", figsize=(9, 4))
+    marker="o", figsize=(9, 4), color=[PRIMARY_COLOR, LIGHT_COLOR])
     plt.title("Average sentiment across the song")
     plt.xlabel("Relative line position (first to last)")
     plt.ylabel("Mean sentiment score")
@@ -571,6 +576,7 @@ def plot_sentiment_over_time(year_summary):
     year_summary[["vader_median", "vader_rolling_median"]].plot(
         figsize=(10, 4),
         alpha=0.8,
+        color=[PRIMARY_COLOR, LIGHT_COLOR],
     )
     plt.title("VADER sentiment over time")
     plt.xlabel("Release year")
@@ -625,6 +631,7 @@ def plot_vocabulary(frequencies, top_terms):
     """Plot a word cloud next to the most frequent terms."""
     cloud = WordCloud(
         background_color="white", max_words=120, width=700, height=400,
+        colormap=WORD_CLOUD_COLORS,
         random_state=RANDOM_STATE,
         prefer_horizontal=1.0,
         font_path=plt.matplotlib.font_manager.findfont("DejaVu Sans"),
