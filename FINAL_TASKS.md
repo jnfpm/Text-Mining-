@@ -45,3 +45,12 @@ Defer further TF-IDF experiments until after acceptance.
 - The separate reports/Text-Mining-Final.zip contains 250 files. Extracted replay, live inference for both cases and eight unit tests passed using the local environment. A clean dependency installation was not tested.
 - No new full training or hyperparameter search was launched. An interrupted future trial was tested with a mock.
 - Branch commits 2dc639b and 0a43c0d contain the environment cleanup and implementation respectively.
+
+## Contribution analysis (16 December, after the review summary)
+
+- [x] Same-split TF-IDF baseline ported to `classification/tfidf_baseline.py`; rerun reproduced the saved predictions exactly (word 0.5345, character 0.5212)
+- [x] `classification/contributions.py` recomputes every comparison from saved predictions into `data/final_model/contributions.json` (RoBERTa vs TF-IDF +0.0829, paired 95% interval 0.0723 to 0.0931; stack +0.0066)
+- [x] Section 11 "What each approach contributes" (evidence ledger, component table with reasons and limits, figure) in both classification notebooks; conclusion renumbered to 12
+- [x] `REVIEW_NOTES.md` for the preprocessing, sentiment and EDA authors; their notebooks unchanged
+- [x] Professor Run All from a fresh kernel: 0 errors, macro F1 0.622055, all 33,742 labels match, weights hash unchanged
+- [x] New `reports/Text-Mining-Final-v2.zip` (255 files); the previous ZIP is kept unchanged

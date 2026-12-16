@@ -64,6 +64,22 @@ Sentiment may download NLTK resources. Preprocessing uses saved Genius responses
 when the API key is absent. Rerun preprocessing in a separate extracted copy
 because it regenerates the prepared CSV files.
 
+## What each approach contributes
+
+Section 11 of both classification notebooks compares every modelling step on the same
+26,908 validation songs: always predicting pop (0.097 macro F1), word and character TF-IDF
+linear models (0.539), the submitted RoBERTa (0.622, a gain of 0.083 with a paired 95% interval
+of 0.072 to 0.093) and a stack of both (0.629, exploratory). It also gives an evidence ledger
+that says which split and which songs each reported number comes from. Nothing is retrained:
+
+```text
+python -m classification.tfidf_baseline     # refit the two TF-IDF baselines (CPU, about 4 minutes)
+python -m classification.contributions      # recompute data/final_model/contributions.json
+```
+
+`REVIEW_NOTES.md` lists the review's points on the preprocessing, sentiment and EDA notebooks
+for their authors.
+
 ## Optional training demonstration
 
 Open Notebooks/classification_experimental.ipynb for a three-epoch demonstration.
