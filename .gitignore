@@ -40,5 +40,7 @@ data/submission.csv
 !data/final_model/validation_order.csv
 !data/final_model/test_order.csv
 !data/final_model/training_history.json
+!data/final_model/contributions.json
+!data/final_model/tfidf_validation.npz
 outputs/
 .env.*

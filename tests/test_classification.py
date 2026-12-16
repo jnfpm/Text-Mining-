@@ -107,5 +107,27 @@ class ClassificationTests(unittest.TestCase):
                 gc.collect()
 
 
+
+class ContributionTests(unittest.TestCase):
+    def test_model_against_itself_gains_nothing(self):
+        """the paired interval of a model compared with itself is exactly zero."""
+        from classification.contributions import paired_difference
+        labels = np.array([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5])
+        predicted = np.array([0, 1, 2, 3, 4, 0, 0, 2, 2, 3, 5, 5])
+        groups = np.array([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5])
+        result = paired_difference(labels, predicted, predicted, groups)
+        self.assertEqual(result, {"difference": 0.0, "low": 0.0, "high": 0.0})
+
+    def test_better_model_has_positive_difference(self):
+        """a model that is always right beats one that is sometimes wrong."""
+        from classification.contributions import paired_difference
+        labels = np.array([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5])
+        wrong = np.array([0, 1, 2, 3, 4, 0, 0, 2, 2, 3, 5, 5])
+        groups = np.arange(12)
+        result = paired_difference(labels, labels, wrong, groups)
+        self.assertGreater(result["difference"], 0)
+        self.assertGreaterEqual(result["low"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

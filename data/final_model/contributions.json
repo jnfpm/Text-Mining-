@@ -1,0 +1,179 @@
+{
+  "validation_songs": 26908,
+  "validation_groups": 14897,
+  "models": {
+    "majority (always pop)": {
+      "macro_f1": 0.0973,
+      "accuracy": 0.4121,
+      "genre_f1": {
+        "country": 0.0,
+        "misc": 0.0,
+        "pop": 0.5837,
+        "rap": 0.0,
+        "rb": 0.0,
+        "rock": 0.0
+      }
+    },
+    "word TF-IDF": {
+      "macro_f1": 0.5345,
+      "accuracy": 0.6545,
+      "genre_f1": {
+        "country": 0.3203,
+        "misc": 0.5837,
+        "pop": 0.6614,
+        "rap": 0.8703,
+        "rb": 0.3295,
+        "rock": 0.4421
+      }
+    },
+    "character TF-IDF": {
+      "macro_f1": 0.5212,
+      "accuracy": 0.6348,
+      "genre_f1": {
+        "country": 0.3192,
+        "misc": 0.5372,
+        "pop": 0.6333,
+        "rap": 0.8684,
+        "rb": 0.32,
+        "rock": 0.4495
+      }
+    },
+    "word + character TF-IDF": {
+      "macro_f1": 0.5392,
+      "accuracy": 0.6543,
+      "genre_f1": {
+        "country": 0.3393,
+        "misc": 0.5772,
+        "pop": 0.6576,
+        "rap": 0.8744,
+        "rb": 0.3373,
+        "rock": 0.4493
+      }
+    },
+    "RoBERTa (submitted)": {
+      "macro_f1": 0.6221,
+      "accuracy": 0.716,
+      "genre_f1": {
+        "country": 0.4082,
+        "misc": 0.8612,
+        "pop": 0.7172,
+        "rap": 0.8924,
+        "rb": 0.3395,
+        "rock": 0.5138
+      }
+    },
+    "80% RoBERTa + 20% TF-IDF": {
+      "macro_f1": 0.6238,
+      "accuracy": 0.7178,
+      "genre_f1": {
+        "country": 0.4106,
+        "misc": 0.8614,
+        "pop": 0.7191,
+        "rap": 0.8936,
+        "rb": 0.3443,
+        "rock": 0.5139
+      }
+    },
+    "stack of RoBERTa and TF-IDF": {
+      "macro_f1": 0.6287,
+      "accuracy": 0.7038,
+      "genre_f1": {
+        "country": 0.4047,
+        "misc": 0.8554,
+        "pop": 0.6913,
+        "rap": 0.8965,
+        "rb": 0.392,
+        "rock": 0.5322
+      }
+    }
+  },
+  "differences": {
+    "word TF-IDF vs majority": {
+      "difference": 0.4373,
+      "low": 0.4235,
+      "high": 0.4507
+    },
+    "adding character TF-IDF": {
+      "difference": 0.0046,
+      "low": 0.0001,
+      "high": 0.009
+    },
+    "RoBERTa vs TF-IDF": {
+      "difference": 0.0829,
+      "low": 0.0723,
+      "high": 0.0931
+    },
+    "blend vs RoBERTa": {
+      "difference": 0.0018,
+      "low": 0.0004,
+      "high": 0.0032
+    },
+    "stack vs RoBERTa": {
+      "difference": 0.0066,
+      "low": 0.0005,
+      "high": 0.0127
+    }
+  },
+  "disagreements": {
+    "roberta_right_tfidf_wrong": 3764,
+    "tfidf_right_roberta_wrong": 2104
+  },
+  "truncation": {
+    "truncated_songs": 2180,
+    "share": 0.081,
+    "errors": 7641,
+    "errors_in_truncated_songs": 231
+  },
+  "adjustment": {
+    "plain_macro_f1": 0.622055,
+    "attempted_macro_f1": 0.621923
+  },
+  "pilot": {
+    "modernbert": 0.5791,
+    "roberta": 0.5795
+  },
+  "search": {
+    "trials": 14,
+    "best": 0.5838,
+    "queued_first": 0.5783,
+    "objective": {
+      "ce": {
+        "trials": 8,
+        "mean": 0.5461,
+        "best": 0.574
+      },
+      "weighted": {
+        "trials": 6,
+        "mean": 0.5764,
+        "best": 0.5838
+      }
+    },
+    "reading": {
+      "chunks": {
+        "trials": 3,
+        "mean": 0.5719,
+        "best": 0.573
+      },
+      "head_tail": {
+        "trials": 3,
+        "mean": 0.522,
+        "best": 0.574
+      },
+      "overlap": {
+        "trials": 8,
+        "mean": 0.5682,
+        "best": 0.5838
+      }
+    }
+  },
+  "historical_holdout": {
+    "modernbert_73": 0.6166,
+    "modernbert": 0.6132,
+    "roberta": 0.6075,
+    "xlmr": 0.5612,
+    "tfidf": 0.5592,
+    "deberta": 0.5472,
+    "han": 0.5369,
+    "textcnn": 0.4915
+  }
+}

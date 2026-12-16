@@ -506,3 +506,51 @@ def plot_attention(model, text, path):
     axis.set_yticks(range(len(tokens)), tokens)
     axis.set_title("Last layer, first head and passage    /    attention only")
     finish_figure(figure, path)
+
+
+# --- What each approach contributes ---
+
+def draw_genre_f1_bars(axis, models, names):
+    """left panel: f1 of every genre for a few models, side by side."""
+    positions = np.arange(len(GENRES))
+    width = 0.8 / len(names)
+    for number, name in enumerate(names):
+        values = []
+        for genre in GENRES:
+            values.append(models[name]["genre_f1"][genre])
+        axis.bar(positions + number * width, values, width, color=COLORS[number], label=name)
+    axis.set_xticks(positions + width * (len(names) - 1) / 2, GENRES)
+    axis.set_ylabel("Validation F1")
+    axis.set_ylim(0, 1)
+    axis.set_title("F1 per genre on the same validation songs")
+    axis.legend(frameon=False, fontsize=8)
+
+
+def draw_difference_bars(axis, differences):
+    """right panel: macro f1 gained by each step, with its paired 95% interval."""
+    names = list(differences)
+    values = []
+    lower_errors = []
+    upper_errors = []
+    for name in names:
+        values.append(differences[name]["difference"])
+        lower_errors.append(differences[name]["difference"] - differences[name]["low"])
+        upper_errors.append(differences[name]["high"] - differences[name]["difference"])
+    positions = np.arange(len(names))
+    axis.barh(positions, values, color=DARK_PINK, xerr=[lower_errors, upper_errors],
+              error_kw={"ecolor": INK, "capsize": 3})
+    axis.axvline(0, color=INK, linewidth=0.8)
+    axis.set_yticks(positions, names)
+    axis.invert_yaxis()
+    axis.set_xscale("symlog", linthresh=0.01)
+    axis.set_xlabel("Macro F1 gained (symmetric log scale)")
+    axis.set_title("Paired difference and 95% interval")
+
+
+def plot_contributions(evidence, path):
+    """f1 per genre of the baselines and models, and the macro f1 each step adds."""
+    figure, axes = plt.subplots(1, 2, figsize=(14, 4.8))
+    names = ["word + character TF-IDF", "RoBERTa (submitted)", "stack of RoBERTa and TF-IDF"]
+    draw_genre_f1_bars(axes[0], evidence["models"], names)
+    draw_difference_bars(axes[1], evidence["differences"])
+    finish_figure(figure, path)
