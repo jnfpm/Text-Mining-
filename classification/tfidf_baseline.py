@@ -41,7 +41,10 @@ def read_excluded_ids():
 
 
 def load_songs():
-    """training and validation songs of the saved grouped split, in the order of the saved predictions."""
+    """training and validation songs of the saved grouped split.
+
+    the validation songs come in the same order as the saved roberta predictions.
+    """
     columns = ["id", "tag", "lyrics"]
     first = pd.read_csv(DATA_FOLDER / "clean_train.csv", usecols=columns, encoding="utf-8")
     second = pd.read_csv(DATA_FOLDER / "clean_val.csv", usecols=columns, encoding="utf-8")
