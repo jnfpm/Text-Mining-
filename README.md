@@ -3,7 +3,18 @@
 Text Mining project 2026/27: genre identification and sentiment analysis of song lyrics.
 Each song gets one of six genres (country, misc, pop, rap, rb, rock) **from its lyrics only**.
 
-## Notebooks (read in this order)
+## Course submission
+
+[Group_12.zip](Group_12.zip) is the current compact submission. It includes the
+updated preprocessing and sentiment notebooks and two modelling notebooks.
+Extract it into a writable folder and follow its own README. For live training,
+place the original competition train.csv in the extracted data folder and
+choose Run All in Notebooks/classification_professor.ipynb. The first run
+requires access to the public RoBERTa-base checkpoint unless it is cached.
+The original full-study notebook can be reviewed offline using aggregate results.
+The earlier group_12_project_v3.zip predates the latest team updates.
+
+## Research checkout (read in this order)
 
 ```
 Notebooks/
@@ -13,10 +24,10 @@ Notebooks/
   classification_model.ipynb   genre classification: model selection, Optuna, final model, explanations
 ```
 
-## Run the submitted classifier
+## Replaying the full research checkpoint
 
-Extract the complete submission ZIP into a writable folder. Open a terminal in its
-Text-Mining folder. Use a clean Python 3.12 environment and install the dependencies
+This section concerns the research checkout with the separate full model bundle.
+The compact course submission omits datasets and weights. Open a terminal in the project folder. Use a clean Python 3.12 environment and install the dependencies
 with internet access.
 
 ```text
@@ -36,12 +47,12 @@ reconstructs the submission in template order. It runs the model on lyrics and e
 versions for the explanation plots. To reproduce the scores and submission without
 generating the notebook figures, run `python -m classification.main`.
 
-The ZIP includes data/final_model with the fine-tuned weights, the local RoBERTa
+The separate full model bundle includes data/final_model with the fine-tuned weights, the local RoBERTa
 tokenizer and encoder configuration, score arrays, reference IDs, split and settings.
 The backbone is [RoBERTa base](https://huggingface.co/FacebookAI/roberta-base).
 Git alone omits the weights, tokenizer bundle and probability arrays.
 For a Git checkout, materialize the Git LFS data and copy the supplied final_model
-directory from the same submission ZIP into data/. Keep the original data files
+directory from the full model bundle into data/. Keep the original data files
 with that model. A failed integrity check means the supplied files are missing
 or differ from the reference run. Extract a fresh copy before replaying.
 
