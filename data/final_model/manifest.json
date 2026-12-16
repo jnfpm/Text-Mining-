@@ -1,0 +1,41 @@
+{
+  "model": "roberta",
+  "epoch": 3,
+  "classes": [
+    "country",
+    "misc",
+    "pop",
+    "rap",
+    "rb",
+    "rock"
+  ],
+  "multipliers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "files": {
+    "weights.pt": "7b36c394156c606306e65a957a05f907c6863482e7a5c30d177c27d52b89776f",
+    "splits.csv": "1a6ae3f757976dc50ad74962cedc785b9fa88ed652fe484ef41635f8bf975985",
+    "validation_probabilities.npy": "543287b27ef394774667f203b79ecc7f1155dcafbbe81d9f9ec238745fc28d13",
+    "test_probabilities.npy": "3e13def6e7704083822b70695659aed6de6edbb9db05d5b517714505e43cd156",
+    "final_settings.json": "cf186cf6c580a6b1fe7cc085f079b1b0ab3122d26827294b32ba6e9e73139862",
+    "training_history.json": "cbd48d99ee4ffe18b508d95a3a9c9b6d5f37b39a6390e5b77403409554122ce8",
+    "validation_order.csv": "435e3fe80f625d615ed78ad7d409705ee4b56a79fbebff79bfb5253fc9e49521",
+    "test_order.csv": "8f75f3b7628463b4fd05293752bf665d46e31f8658e13e5a4b1e89aa644e12f6",
+    "selection.json": "d46d926e3f98e9df90be3741dc553bcec65ba3e38630cf3a3694b70cc2e68ad4",
+    "search_trials.csv": "a9edfe88b4ad5cae51066062c47c703ac222c8a750e8de85e2321171e29cb74e",
+    "encoder/config.json": "354b481ef5d3375c8ba03c9704002e75d085fd6674f0f816e52c0272b7b1211b",
+    "encoder/tokenizer.json": "2bb1a22cfbe25b8e5a232b7fc4d7fc5073923b45724a5f813b00811bb6620f66",
+    "encoder/tokenizer_config.json": "10da2b6e347b32eb6561f6b8d72b8af95ecff01c5bbcbf84e255ae15ff365dd6"
+  },
+  "inputs": {
+    "clean_train.csv": "5f171d3869c45e9e15a3b8316b81b3d6211873452a21e335d26d862265a4e831",
+    "clean_val.csv": "21e4c336b7edefcb0e3bb74b872254d4e59409cbe9bb5641ccdd7781c8eef560",
+    "clean_test.csv": "0bf44c3e0f2696c598c7c59d5912024d5a61db1fba9145ee384c37e1b49da9a0",
+    "excluded_ids.txt": "c3990ed9acb2a35016fad689077f480b8ac3ca32a087ac2175cf7e6e3a95c51b"
+  }
+}

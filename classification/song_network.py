@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 from torch.nn import functional as F
-from transformers import AutoModel
+from transformers import AutoModel, AutoConfig
 
 
 def masked_average(values, mask):
@@ -18,7 +18,11 @@ class SongTransformer(nn.Module):
     def __init__(self, settings, pad):
         """load the pretrained encoder of the checkpoint."""
         super().__init__()
-        self.encoder = AutoModel.from_pretrained(settings["checkpoint"], dtype=torch.float32)
+        if settings.get("local_weights"):
+            config = AutoConfig.from_pretrained(settings["checkpoint"])
+            self.encoder = AutoModel.from_config(config)
+        else:
+            self.encoder = AutoModel.from_pretrained(settings["checkpoint"], dtype=torch.float32)
         self.width = self.encoder.config.hidden_size
         self.token_pool = settings["token_pool"]
         self.pad = pad
@@ -31,7 +35,7 @@ class SongTransformer(nn.Module):
         ids = ids[:, :longest].long()
         mask = mask[:, :longest].long()
         # bfloat16 on the GPU halves the memory and keeps the training stable
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=ids.is_cuda):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=ids.is_cuda and torch.cuda.is_bf16_supported()):
             outputs = self.encoder(input_ids=ids, attention_mask=mask)
         hidden = outputs.last_hidden_state.float()
         if self.token_pool == "mean":
@@ -79,4 +83,4 @@ class GenreNetwork(nn.Module):
 def genre_weights(train_labels, number_of_genres):
     """weights sqrt(mean count / count): rb and country count more, pop counts less."""
     counts = torch.bincount(torch.as_tensor(train_labels), minlength=number_of_genres).float()
-    return (counts.mean() / counts).sqrt()
+    return (counts.mean() / counts.clamp_min(1)).sqrt()

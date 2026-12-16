@@ -1,70 +1,30 @@
-# Text Mining course — pip equivalents of the relevant conda packages
-# Install into the text_mining venv:  pip install -r requirements.txt
-
-# Core scientific stack
-numpy
-pandas
-scipy
-
-# Plotting
-matplotlib
-seaborn
-plotly
-
-# Machine learning
-scikit-learn
-imbalanced-learn
-statsmodels
-
-# Text mining / NLP
-nltk
-vaderSentiment
-textblob
-langdetect
-nrclex
-gensim
-regex
-transformers
-tokenizers
-textdistance
-jellyfish
-unidecode
-python-slugify
-tqdm
-
-# Web scraping (used in TM01 capstone)
-requests
-requests-file
-python-dotenv
-beautifulsoup4
-lxml
-scrapy
-tldextract
-w3lib
-
-# Excel / IO
-openpyxl
-
-# Jupyter (mostly already present)
-jupyter
-notebook
+# Start with Python 3.12 in a clean virtual environment.
+# Core packages used for the submitted classification run
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+torch==2.11.0
+transformers==5.22.2
+tokenizers==0.23.3
+langdetect==1.0.9
+Unidecode==1.4.0
+optuna==5.1.0
+umap-learn==0.6.0
+numba==0.68.1
+tqdm==4.70.1
 ipykernel
 ipywidgets
+jupyterlab
 
-# Optional LLM-based reference labelling (tools/sentiment_analysis_validation.py)
-anthropic
-
-# Mentioned in section 0.3 of the notebook
-geocoder
-
-# Used in tools/ and the EDA notebook
+# EDA, metadata preparation and sentiment analysis
+seaborn==0.13.2
+nltk==3.10.4
+nrclex==4.1.0
+vaderSentiment==3.3.2
+textblob==0.20.1
 wordcloud
 better-profanity
-
-# Genre classification (Notebooks/classification_model.ipynb, runs on the CPU; Python 3.10 or newer)
-torch
-# For an NVIDIA GPU install the CUDA build instead:
-#   python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
-optuna
-umap-learn
-joblib
+requests
+python-dotenv

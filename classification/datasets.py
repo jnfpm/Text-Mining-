@@ -1,5 +1,6 @@
 # Datasets - load the lyrics, keep copies and artists together in one split, save the submission
 
+import hashlib
 import re
 from collections import defaultdict
 from zlib import crc32
@@ -23,8 +24,8 @@ def load_datasets(data_folder):
 
     only the id, lyrics and tag columns are read: title, artist, year, views and features
     never enter the tables used for training, validation and testing.
-    clean_train.csv and clean_val.csv are joined into one table of labelled songs: their
-    random split does not keep artists and copies together, so make_split splits them again.
+    clean_train.csv and clean_val.csv are joined into one table of labelled songs: the
+    classifier uses a separate artist and lyric grouped split.
     """
     columns = ["id", "lyrics", "tag"]
     clean_train = pd.read_csv(data_folder / "clean_train.csv", usecols=columns, encoding="utf-8")
@@ -204,25 +205,51 @@ def make_split(train, artists, seed):
     return frame
 
 
-def load_split(train, split_file, seed, data_folder):
-    """make the grouped split once (a few minutes) and reuse the saved copy afterwards.
-
-    the saved file has only the id, group number, split and pilot of each song.
-    """
-    if split_file.exists():
-        saved = pd.read_csv(split_file, encoding="utf-8")
-        return train.merge(saved, on="id", validate="one_to_one")
-    frame = make_split(train, read_artists(data_folder), seed)
-    split_file.parent.mkdir(parents=True, exist_ok=True)
-    frame[["id", "group", "split", "pilot"]].to_csv(split_file, index=False, encoding="utf-8")
-    return frame
-
-
 def build_submission(test_ids, predictions, template):
     """put the predicted genres in the order of sample_submission.csv."""
+    if test_ids.duplicated().any() or template.id.duplicated().any() or set(test_ids) != set(template.id):
+        raise ValueError("Expected one prediction per template ID.")
     predicted_by_id = pd.Series(list(predictions), index=list(test_ids))
     submission = template[["id"]].copy()
     submission["tag"] = submission["id"].map(predicted_by_id)
     if submission["tag"].isna().any():
         raise ValueError("Some test songs have no prediction.")
     return submission
+
+
+def verify_files(folder, hashes):
+    for name, expected in hashes.items():
+        path = folder / name
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing {name}. Extract the full submission ZIP.")
+        with path.open("rb") as stream:
+            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        # Windows CSV exports can change record terminators without changing any field.
+        if actual != expected and name in {"clean_train.csv", "clean_val.csv", "clean_test.csv"}:
+            actual = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        # Git may check out small text files with LF instead of Windows CRLF.
+        if actual != expected and path.suffix in {".json", ".txt"}:
+            windows = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            actual = hashlib.sha256(windows).hexdigest()
+        if actual != expected:
+            raise ValueError(f"{name} differs from the verified run. Check the dataset and model.")
+
+
+def saved_split(train, saved):
+    if not saved.id.isin(train.id).all() or not set(saved.split) == {"train", "validation"}:
+        raise ValueError("Incompatible split IDs or partitions.")
+    if saved.groupby("group").split.nunique().max() > 1:
+        raise ValueError("A group crosses the split.")
+    return train.merge(saved, on="id", validate="one_to_one")
+
+
+def align_scores(frame, order, scores, classes):
+    """Match scores by ID even if the caller changed the row order."""
+    if order.id.duplicated().any() or frame.id.duplicated().any() or set(order.id) != set(frame.id):
+        raise ValueError("Prediction IDs and data must match one to one.")
+    if scores.shape != (len(order), len(classes)) or not np.isfinite(scores).all():
+        raise ValueError("Invalid probability array.")
+    positions = pd.Index(order.id).get_indexer(frame.id)
+    if "tag" in order and not np.array_equal(order.tag.to_numpy()[positions], frame.tag):
+        raise ValueError("Validation labels changed.")
+    return scores[positions]
