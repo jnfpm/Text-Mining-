@@ -1,9 +1,11 @@
 # Preprocessing pipeline - cleans the lyrics before a transformer reads them
 #
 # Only the lyrics are used: artist, year, title and features never reach the model,
-# so it has to guess the genre from the words. Most steps can be switched on or off,
-# which lets Optuna test which cleaning helps.
+# even though some names may still appear in the lyrics. Frozen settings use the original order.
 
+import re
+from classification.config import ANNOTATIONS
+from tools.lyric_cleaning import BRACKETS, SECTION, SECTION_NAME, UNKNOWN, PRODUCTION, is_performer_credit
 from langdetect import DetectorFactory, detect
 from langdetect.lang_detect_exception import LangDetectException
 from tqdm import tqdm
@@ -21,7 +23,7 @@ from tools.text_quality import LATIN8_CHARACTERS, normalize_lyrics
 
 # langdetect guesses with random numbers; a fixed seed gives the same answer every run
 DetectorFactory.seed = 0
-CHARACTERS_FOR_LANGUAGE = 1000      # the first 1,000 characters are enough to guess the language
+CHARACTERS_FOR_LANGUAGE = 1000      # limit detection to a short prefix for speed
 
 # Unicode code points used by emojis: pictographs, symbols, dingbats, flags,
 # skin tones, the joiner that glues emojis together and the emoji style selectors
@@ -76,6 +78,46 @@ def convert_to_latin8(text):
     return "".join(converted)
 
 
+def handle_annotations(text, strategy):
+    """Keep sung words. Remove unknown markers, likely names and production credits."""
+    if strategy not in ANNOTATIONS:
+        raise ValueError("Unknown annotation strategy")
+
+    def header(section):
+        if strategy == "drop":
+            return " "
+        role = section["header"].lower()
+        if strategy == "generic_role":
+            role = re.match(SECTION_NAME, role).group()
+        return "[" + role + "]"
+
+    def bracket(match):
+        content = match[1].strip()
+        section = SECTION.fullmatch(content)
+        if section:
+            return header(section)
+        if PRODUCTION.fullmatch(content) or UNKNOWN.fullmatch(content):
+            return " "
+        if "\n" not in content and is_performer_credit(content):
+            return " "
+        return content
+
+    lines = []
+    for line in BRACKETS.sub(bracket, text).splitlines():
+        content = line.strip()
+        if PRODUCTION.fullmatch(content):
+            continue
+        section = SECTION.fullmatch(content)
+        if section:
+            line = header(section)
+            payload = section["payload"]
+            if payload and not is_performer_credit(payload):
+                line += " " + payload
+        if line.strip():
+            lines.append(line)
+    return "\n".join(lines)
+
+
 class PreprocessingPipeline:
     """cleans song lyrics. each option switches one cleaning step on or off.
 
@@ -86,8 +128,9 @@ class PreprocessingPipeline:
     def __init__(self, section_roles=False, remove_section_headers=False,
                  remove_repeated_lines=False, remove_sung_brackets=False,
                  remove_unknown_markers=True, shorten_elongations=False,
-                 remove_snippet_notice=True, lowercase=False):
+                 remove_snippet_notice=True, lowercase=False, annotation=None):
         """store which cleaning steps are switched on."""
+        self.annotation = annotation
         self.section_roles = section_roles
         self.remove_section_headers = remove_section_headers
         self.remove_repeated_lines = remove_repeated_lines
@@ -115,20 +158,24 @@ class PreprocessingPipeline:
         if self.shorten_elongations:
             text = shorten_elongations(text)
 
-        # [Verse 1: Drake] becomes [verse]: the structure stays, the artist name goes
-        if self.section_roles:
-            text = clean_roles(text)
+        if self.annotation is not None:
+            text = handle_annotations(text, self.annotation)
+        else:
+            # Historical two-pass cleaner. Preserve exact inputs to the fitted weights.
+            # [Verse 1: Drake] becomes [verse]: the structure stays, the artist name goes
+            if self.section_roles:
+                text = clean_roles(text)
 
-        # Performer names and production credits are always removed, they can name the artist
-        text = clean_brackets(
-            text,
-            remove_section_headers=self.remove_section_headers,
-            remove_performer_names=True,
-            remove_production_credits=True,
-            remove_unknown_markers=self.remove_unknown_markers,
-            remove_sung_brackets=self.remove_sung_brackets,
-        )
-        text = clean_unbracketed_headers(text, remove_section_headers=self.remove_section_headers)
+            # Remove recognized performer and production credits. Unmarked names can remain.
+            text = clean_brackets(
+                text,
+                remove_section_headers=self.remove_section_headers,
+                remove_performer_names=True,
+                remove_production_credits=True,
+                remove_unknown_markers=self.remove_unknown_markers,
+                remove_sung_brackets=self.remove_sung_brackets,
+            )
+            text = clean_unbracketed_headers(text, remove_section_headers=self.remove_section_headers)
 
         # A chorus sung four times is read only once, leaving room for other lines
         if self.remove_repeated_lines:
@@ -147,16 +194,12 @@ class PreprocessingPipeline:
 
 def make_cleaning(options):
     """build the pipeline from a dictionary of options, e.g. the "cleaning" part of the settings."""
-    return PreprocessingPipeline(
-        section_roles=options["section_roles"],
-        remove_section_headers=options["remove_section_headers"],
-        remove_repeated_lines=options["remove_repeated_lines"],
-        remove_sung_brackets=options["remove_sung_brackets"],
-        remove_unknown_markers=options["remove_unknown_markers"],
-        shorten_elongations=options["shorten_elongations"],
-        remove_snippet_notice=options["remove_snippet_notice"],
-        lowercase=options["lowercase"],
-    )
+    if "annotation" in options:
+        conflicting = {"section_roles", "remove_section_headers", "remove_sung_brackets",
+                       "remove_unknown_markers"}
+        if conflicting.intersection(options):
+            raise ValueError("Choose one annotation strategy without historical switches.")
+    return PreprocessingPipeline(**options)
 
 
 def is_english(text):

@@ -1,6 +1,6 @@
 # Song reader - turns cleaned lyrics into the token ids a transformer reads
 #
-# A transformer reads at most a few hundred tokens at once, but many songs are longer.
+# The experiment limits each passage to a few hundred tokens to control memory use.
 # Three ways of reading a song are compared:
 #   head_tail - one passage: the first quarter and the last three quarters of the budget
 #   chunks    - up to 4 passages one after the other, each scored on its own

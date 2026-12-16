@@ -2,7 +2,6 @@
 
 import math
 import re
-from collections import Counter
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,7 +11,8 @@ from sklearn.linear_model import Ridge
 from sklearn.metrics import f1_score
 from umap import UMAP
 
-from classification.classification_model import apply_bias, genre_numbers, predict_candidate
+from classification.evaluation import apply_bias
+from classification.training import genre_numbers, predict_candidate, prepare_ids, predict_ids
 from classification.config import GENRES, SPLIT_SEED
 from tools.lyric_cleaning import deduplicate_lines, remove_punctuation
 from tools.song_structure import edit_words
@@ -24,12 +24,10 @@ INK = "#4A1030"            # dark plum for titles and labels
 COLORS = ["#880E4F", "#D81B60", "#F06292", "#4A1030", "#C2185B", "#F8A5C2"]
 SEQUENTIAL_PINKS = "RdPu"   # light to dark pink, for counts and scores
 SIGNED_PINKS = "PiYG"       # pink for negative, green for positive effects
-NO_DATA_GREY = "#DDDDDD"
 
 EDITS = ["explicit", "deduplicate", "slang", "places", "shuffle_lines", "shuffle_words",
          "punctuation", "headers", "romance", "substitute", "shorten"]
 SHAP_WORDS = 6             # 6 words give 2^6 = 64 combinations to score
-HEATMAP_WORDS = 12
 
 
 # --- Shared drawing helpers ---
@@ -45,6 +43,7 @@ def finish_figure(figure, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, dpi=150, bbox_inches="tight")
     plt.show()
+    plt.close(figure)
 
 
 def text_color(value, dark_from):
@@ -102,7 +101,7 @@ def draw_f1_heatmap(axis, results):
 
 
 def draw_macro_bars(axis, results):
-    """right panel: validation macro f1 of every model, without and with the genre bias."""
+    """right panel: validation macro f1 of every model, plain and selected rules."""
     names = list(results)
     without_bias = []
     with_bias = []
@@ -112,7 +111,7 @@ def draw_macro_bars(axis, results):
 
     positions = np.arange(len(names))
     axis.barh(positions, without_bias, 0.35, color=DARK_PINK, label="Without genre bias")
-    bars = axis.barh(positions + 0.35, with_bias, 0.35, color=LIGHT_PINK, label="With genre bias")
+    bars = axis.barh(positions + 0.35, with_bias, 0.35, color=LIGHT_PINK, label="Selected rule")
     axis.bar_label(bars, fmt="%.3f", padding=2)
     axis.set_xlim(0, 1.12)
     axis.set_yticks(positions, names)
@@ -161,16 +160,18 @@ def plot_errors(results, path):
     finish_figure(figure, path)
 
 
-def plot_confusion(report, title, path):
+def plot_confusion(report, title, path, normalize=False):
     """confusion matrix: rows are the real genres, columns the predicted genres."""
     matrix = np.array(report["confusion"])
+    if normalize:
+        matrix = matrix / matrix.sum(1, keepdims=True).clip(min=1)
     figure, axis = plt.subplots(figsize=(6, 5))
     axis.imshow(matrix, cmap=SEQUENTIAL_PINKS)
     for row in range(len(GENRES)):
         for column in range(len(GENRES)):
             value = matrix[row][column]
             color = text_color(value, matrix.max() * 0.6)
-            axis.text(column, row, f"{value:,}", ha="center", va="center", color=color)
+            axis.text(column, row, f"{value:.1%}" if normalize else f"{value:,}", ha="center", va="center", color=color)
     axis.set_xticks(range(len(GENRES)), GENRES, rotation=35, ha="right")
     axis.set_yticks(range(len(GENRES)), GENRES)
     axis.set_title(title)
@@ -252,20 +253,37 @@ def edit_song(text, edit, random_generator):
 def plot_edits(candidate, sample, bias, path):
     """how many predictions change, and how much macro f1 changes, after each edit.
 
-    a big change after removing explicit words would mean the model relies on them.
+    changes describe sensitivity on this sample and depend on exposure.
     """
     random_generator = np.random.default_rng(SPLIT_SEED)
     labels = genre_numbers(sample)
-    before = apply_bias(predict_candidate(candidate, sample["lyrics"]), bias)
+    model = candidate["model"]
+    original = prepare_ids(model, sample.lyrics)
+    batch = model["settings"]["batch"]
+    before = apply_bias(predict_ids(model["network"], original, batch), bias)
+    exposure = []
+    cleaned = model["cleaning"].transform(sample.lyrics)
     baseline = f1_score(labels, before, average="macro")
 
     percent_changed = []
     macro_change = []
     for edit in EDITS:
-        edited_lyrics = []
-        for text in sample["lyrics"]:
-            edited_lyrics.append(edit_song(text, edit, random_generator))
-        after = apply_bias(predict_candidate(candidate, edited_lyrics), bias)
+        # Edit the body after stripping annotations to avoid exposing performer names.
+        if edit == "headers":
+            edited = [edit_song(text, edit, random_generator) for text in sample.lyrics]
+            ids = prepare_ids(model, edited)
+        else:
+            edited = [edit_song(text, edit, random_generator) for text in cleaned]
+            ids = model["reader"].transform(edited)
+        changed = (ids != original).any(axis=(1, 2))
+        after = before.copy()
+        if changed.any():
+            scores = predict_ids(model["network"], ids[changed], batch)
+            after[changed] = apply_bias(scores, bias)
+        flips = int((before != after).sum())
+        exposure.append({"edit": edit, "changed_inputs": int(changed.sum()), "flips": flips,
+                         "flip_share_changed": flips / changed.sum() if changed.any() else np.nan,
+                         "flip_share_all": flips / len(before)})
         percent_changed.append(100 * np.mean(before != after))
         macro_change.append(f1_score(labels, after, average="macro") - baseline)
 
@@ -275,6 +293,7 @@ def plot_edits(candidate, sample, bias, path):
     axes[1].barh(EDITS, macro_change, color=LIGHT_PINK)
     axes[1].set_xlabel("Change in macro F1 on the sample")
     finish_figure(figure, path)
+    return pd.DataFrame(exposure)
 
 
 # --- Explainable AI: Shapley values of six words ---
@@ -361,6 +380,8 @@ def plot_word_shap(candidate, text, predicted, competitor, path):
     every one of the 2^6 = 64 combinations of the six words is scored by the model.
     """
     words = first_distinct_words(text, SHAP_WORDS)
+    if not words:
+        return
     combinations = all_combinations(len(words))
     edited_songs = []
     for combination in combinations:
@@ -373,10 +394,11 @@ def plot_word_shap(candidate, text, predicted, competitor, path):
 
     figure, axes = plt.subplots(1, 2, figsize=(11, 4))
     limit = max(abs(values).max(), 1e-8)
-    axes[0].imshow(values, cmap=SIGNED_PINKS, vmin=-limit, vmax=limit, aspect="auto")
+    image = axes[0].imshow(values, cmap=SIGNED_PINKS, vmin=-limit, vmax=limit, aspect="auto")
     axes[0].set_xticks(range(len(GENRES)), GENRES)
     axes[0].set_yticks(range(len(words)), words)
     axes[0].set_title("Deletion SHAP by genre")
+    figure.colorbar(image, ax=axes[0], label="Log probability contribution")
 
     rows = np.arange(len(words))
     margin_values = values[:, predicted] - values[:, competitor]
@@ -390,77 +412,24 @@ def plot_word_shap(candidate, text, predicted, competitor, path):
 
 # --- Explainable AI: word deletion heatmaps ---
 
-def most_common_words(lyrics, how_many):
-    """words of four or more letters found in the most songs (each song counts once)."""
-    songs_with_word = Counter()
-    for text in lyrics:
-        words_in_song = set(re.findall(r"\b[a-z]{4,}\b", text.lower()))
-        songs_with_word.update(words_in_song)
-    words = []
-    for word, songs in songs_with_word.most_common(how_many):
-        if songs >= 2:
-            words.append(word)
-    return words
-
-
-def deletion_table(candidate, sample, probabilities, correct, words):
-    """one row per (word, song containing it): the drop of every genre's log-probability."""
-    rows = []
-    for word in words:
-        positions = []
-        edited_songs = []
-        for position in range(len(sample)):
-            text = sample["lyrics"].iloc[position]
-            if re.search(rf"\b{word}\b", text, flags=re.I):
-                positions.append(position)
-                edited_songs.append(remove_word(text, word))
-        new_probabilities = predict_candidate(candidate, edited_songs)
-
-        for i in range(len(positions)):
-            position = positions[i]
-            row = {"word": word, "correct": bool(correct[position])}
-            for genre in range(len(GENRES)):
-                before = np.log(max(probabilities[position][genre], 1e-12))
-                after = np.log(max(new_probabilities[i][genre], 1e-12))
-                row[GENRES[genre]] = before - after
-            rows.append(row)
-    return pd.DataFrame(rows)
-
-
-def draw_effect_heatmap(axis, values, words, title, limit):
-    """one heatmap of words (rows) by genres (columns); grey cells have no songs."""
-    palette = plt.get_cmap(SIGNED_PINKS).copy()
-    palette.set_bad(NO_DATA_GREY)
-    axis.imshow(values, cmap=palette, vmin=-limit, vmax=limit, aspect="auto")
-    axis.set_yticks(range(len(words)), words)
-    axis.set_xticks(range(len(GENRES)), GENRES, rotation=35)
-    axis.set_title(title)
-
-
-def plot_word_heatmaps(candidate, sample, probabilities, correct, path):
-    """delete each of the 12 most common words and measure the drop of every genre.
-
-    songs predicted correctly and wrongly are shown apart, to see which words mislead the model.
-    """
-    words = most_common_words(sample["lyrics"], HEATMAP_WORDS)
-    table = deletion_table(candidate, sample, probabilities, correct, words)
-
-    correct_songs = table[table["correct"] == True]
-    wrong_songs = table[table["correct"] == False]
-    correct_means = correct_songs.groupby("word")[GENRES].mean().reindex(words)
-    wrong_means = wrong_songs.groupby("word")[GENRES].mean().reindex(words)
-    difference = correct_means - wrong_means
-    limit = max(1e-8, float(table[GENRES].abs().max().max()))
-
-    figure, axes = plt.subplots(1, 3, figsize=(14, 6))
-    draw_effect_heatmap(axes[0], correct_means, words, "Correct", limit)
-    draw_effect_heatmap(axes[1], wrong_means, words, "Incorrect", limit)
-    draw_effect_heatmap(axes[2], difference, words, "Correct minus incorrect", limit)
-    figure.suptitle("Log probability drop after deletion    /    Grey means no observations")
+def plot_deletions(candidate, text, path):
+    """Measure the effect of deleting each of the same words used for Shapley values."""
+    words = first_distinct_words(text, SHAP_WORDS)
+    if not words:
+        return
+    versions = [text] + [remove_word(text, word) for word in words]
+    scores = np.log(predict_candidate(candidate, versions).clip(min=1e-12))
+    differences = scores[0] - scores[1:]
+    limit = max(abs(differences).max(), 1e-8)
+    figure, axis = plt.subplots(figsize=(9, 4))
+    image = axis.imshow(differences, cmap=SIGNED_PINKS, vmin=-limit, vmax=limit, aspect="auto")
+    counts = [len(re.findall(rf"\b{re.escape(w)}\b", text, re.I)) for w in words]
+    axis.set_yticks(range(len(words)), [f"{w} ({n})" for w, n in zip(words, counts)])
+    axis.set_xticks(range(len(GENRES)), GENRES)
+    axis.set_title("Deleting one word at a time (occurrences in brackets)")
+    figure.colorbar(image, ax=axis, label="Drop in log probability")
     finish_figure(figure, path)
 
-
-# --- Explainable AI: UMAP map and attention ---
 
 def make_map_table(song_vectors, sample, correct):
     """squeeze the song vectors into two numbers per song with umap, in a table."""
@@ -509,10 +478,13 @@ def attention_of_first_tokens(model, text, how_many):
     ids = torch.tensor([passage], device=device)
 
     # The fast attention code of the GPU does not return the weights, the "eager" code does
-    encoder.set_attn_implementation("eager")
-    with torch.no_grad():
-        output = encoder(input_ids=ids, attention_mask=torch.ones_like(ids), output_attentions=True)
-    encoder.set_attn_implementation("sdpa")
+    previous = encoder.config._attn_implementation
+    try:
+        encoder.set_attn_implementation("eager")
+        with torch.no_grad():
+            output = encoder(input_ids=ids, attention_mask=torch.ones_like(ids), output_attentions=True)
+    finally:
+        encoder.set_attn_implementation(previous)
 
     last_layer = output.attentions[-1]
     first_head = last_layer[0, 0]
@@ -528,7 +500,8 @@ def plot_attention(model, text, path):
     """
     weights, tokens = attention_of_first_tokens(model, text, 24)
     figure, axis = plt.subplots(figsize=(9, 8))
-    axis.imshow(weights, cmap=SEQUENTIAL_PINKS)
+    image = axis.imshow(weights, cmap=SEQUENTIAL_PINKS)
+    figure.colorbar(image, ax=axis, label="Attention weight")
     axis.set_xticks(range(len(tokens)), tokens, rotation=90)
     axis.set_yticks(range(len(tokens)), tokens)
     axis.set_title("Last layer, first head and passage    /    attention only")

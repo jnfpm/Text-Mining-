@@ -1,21 +1,9 @@
-# file used to store relevant functions that we may need
-# In a notebook, install dependencies with:
-#!pip install pandas requests python-dotenv unidecode nltk
-# and then:
-# import nltk
-# nltk.download('punkt')
-# nltk.download('stopwords')
-# nltk.download('wordnet')
-
 import re
 import os
 import time
-import nltk
 import pandas as pd
 import requests
 from dotenv import load_dotenv
-from unidecode import unidecode
-from nltk.tokenize.treebank import TreebankWordDetokenizer
 
 def get_song_info(song_id):
     '''
@@ -113,35 +101,6 @@ def artist_from_title(title):
     )
     parts = re.split(r'\s[-–—]\s', t, maxsplit=1)
     return parts[0].strip() if len(parts) == 2 else None
-
-def fix_translation_artists(df):
-    '''
-    Recebe um dataframe com as colunas id e title, já só com as linhas cujo
-    artista é uma conta da plataforma Genius (e.g. "Genius English Translations",
-    "Rap Genius") e devolve um novo dataframe com id e o artista real extraído
-    do título. Devolve None quando o título não segue o formato "Artista - Título".
-    '''
-    result = df[['id']].copy()
-    result['artist'] = df['title'].fillna('').map(artist_from_title)
-
-    return result
-
-
-def summarize_years(frame, ids, split, status):
-    years = pd.to_numeric(
-        frame.loc[frame['id'].isin(ids), 'year'],
-        errors='coerce'
-    ).dropna()
-
-    return {
-        'split': split,
-        'status': status,
-        'rows_with_year': len(years),
-        'minimum_year': years.min() if not years.empty else None,
-        'years_below_1900': int((years < 1900).sum()),
-        'maximum_year': years.max() if not years.empty else None,
-    }
-
 
 def median_years(training_dataset):
     """Return the median numeric release year for each artist in training data."""
@@ -244,28 +203,3 @@ def checking_duplicates(
         },
         'shared_rows': shared_rows,
     }
-
-
-
-def padding_lyrics(tokenized_lyrics_list, max_len=None, padding_token="0"):
-    """
-    Applies padding to a list of tokenized lyrics so they all have the same length.
-    """
-    # 1. If no len is provided, automatically find the length of the longest song
-    if max_len is None:
-        max_len = max(len(lyrics) for lyrics in tokenized_lyrics_list)
-    
-    padded_dataset = []
-    
-    for lyrics in tokenized_lyrics_list:
-        if len(lyrics) < max_len:
-            # If the song is shorter, append the padding_token at the END (Post-padding)
-            num_padding_needed = max_len - len(lyrics)
-            padded_lyrics = lyrics + [padding_token] * num_padding_needed
-        else:
-            # If the song is longer than max_len, truncate it
-            padded_lyrics = lyrics[:max_len]
-            
-        padded_dataset.append(padded_lyrics)
-        
-    return padded_dataset
