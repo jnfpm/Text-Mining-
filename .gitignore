@@ -27,18 +27,20 @@ reports/*.log
 # Experiment reports stay on the Cicero branch (backup tag cicero-backup-2026-12-15)
 reports/
 
-# The final model weights are about 600 MB, too big for GitHub
-data/final_model/weights.pt
-
-# Outputs of the 24-hour selection script (python -m classification.model_selection)
+# Heavy model artifacts ship in the ZIP. Keep the metadata and reference IDs in Git.
 data/model_selection/
-
-# Everything the classification notebook writes when it runs (settings, scores, figures,
-# weights and the submission); the saved split and the saved results of our GPU run stay in git,
-# because the notebook loads them instead of running the selection and the search again
 data/final_model/*
 !data/final_model/splits.csv
 !data/final_model/selection.json
 !data/final_model/search_trials.csv
 !data/final_model/final_settings.json
 data/submission.csv
+
+!data/final_model/manifest.json
+!data/final_model/validation_order.csv
+!data/final_model/test_order.csv
+!data/final_model/training_history.json
+!data/final_model/contributions.json
+!data/final_model/tfidf_validation.npz
+outputs/
+.env.*
