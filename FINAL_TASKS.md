@@ -30,7 +30,18 @@ Keep the original weights, submission and previous ZIP intact. No full retrainin
 - [x] Experimental Run All on 0.0001 (0.01%) and 0.01 (1%)
 - [x] Synchronize professor copy and execute full saved-model Run All
 - [x] Verify checkpoint hash, 0.622055 macro F1 and all 33,742 submission labels
-- [ ] Build and verify a separate ZIP
-- [ ] Commit branch changes
+- [x] Build and verify a separate ZIP
+- [x] Commit branch changes
 
 Defer further TF-IDF experiments until after acceptance.
+
+## Verification on 16 December 2026
+
+- Both experimental notebook runs completed from fresh kernels. The 0.01% smoke test used only three validation rows and skipped unsupported diagnostics. The 1% demonstration used 1,076 training songs, 269 validation songs and 337 test songs.
+- The full professor notebook ran on CPU with an empty Hugging Face cache in about 7.5 minutes. The original weights were unchanged. All 26,908 cleaned validation texts matched the old cleaner.
+- Full macro F1 was 0.622055 with a grouped 95% interval of 0.610748 to 0.632880. The attempted rule scored 0.621923. Only epoch 3 validation loss was recoverable (1.08414).
+- Both genuine cases matched their saved predictions. All 33,742 labels matched the original submission by ID.
+- Preprocessing reproduced all table values without a Genius key. Windows CSV line endings are accepted. EDA and sentiment retained the team's outputs and were not re-executed.
+- The separate reports/Text-Mining-Final.zip contains 250 files. Extracted replay, live inference for both cases and eight unit tests passed using the local environment. A clean dependency installation was not tested.
+- No new full training or hyperparameter search was launched. An interrupted future trial was tested with a mock.
+- Branch commits 2dc639b and 0a43c0d contain the environment cleanup and implementation respectively.
