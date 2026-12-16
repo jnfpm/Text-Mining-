@@ -77,7 +77,7 @@ def correct_pre_years(treshold, data, split_name, suspicious_year_threshold=1800
 
 ## Duplicates
 
-def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
+def remove_duplicated_lyrics(x_train, y_train, x_test):
     """Remove duplicate lyrics from train while leaving test unchanged.
 
     Within a repeated train-lyrics group, prefer a title without version clues
@@ -87,19 +87,15 @@ def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
     recording reliably.
 
     After within-train deduplication, remove train rows whose lyrics also occur
-    in test. Inputs and outputs retain their original row indexes and target
-    types; targets remain aligned with their feature rows.
+    in test. Only the test lyrics are read; no test labels are used. Outputs
+    retain their original row indexes, and the train targets remain aligned
+    with their feature rows.
     """
-    for name, features, target in (
-        ('train', x_train, y_train),
-        ('test', x_test, y_test),
-    ):
+    for name, features in (('train', x_train), ('test', x_test)):
         if 'lyrics' not in features.columns:
             raise ValueError(f"x_{name} must contain a 'lyrics' column.")
-        if len(features) != len(target):
-            raise ValueError(
-                f"x_{name} and y_{name} must have the same number of rows."
-            )
+    if len(x_train) != len(y_train):
+        raise ValueError("x_train and y_train must have the same number of rows.")
 
     variant_cues = (
         (re.compile(r'\b(?:cover|tribute|karaoke|instrumental)\b', re.I), 100),
@@ -162,7 +158,6 @@ def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
         x_train.iloc[retained_positions].copy(),
         y_train.iloc[retained_positions].copy(),
         x_test.copy(),
-        y_test.copy(),
     )
 
 ##Filling in Nan
