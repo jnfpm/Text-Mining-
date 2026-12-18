@@ -11,12 +11,11 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 
 from genre_search.search_tools import (
-    CACHE_FOLDER, GENRES, RESULTS_FOLDER, STACKER_FOLD_SEED, load_songs, macro_f1,
+    CACHE_FOLDER, GENRES, RESULTS_FOLDER, STACKER_FOLD_SEED, load_songs, macro_f1, make_trees,
 )
 from genre_search.text_search import inverse_f1_weights
 
@@ -41,7 +40,7 @@ def stack_score(inputs, labels, weights, tree_settings):
     folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=STACKER_FOLD_SEED)
     results = []
     for seed in TREE_SEEDS:
-        trees = HistGradientBoostingClassifier(random_state=seed, **tree_settings)
+        trees = make_trees(tree_settings, seed)
         probabilities = cross_val_predict(trees, inputs, labels, cv=folds, method="predict_proba",
                                           n_jobs=5, params={"sample_weight": weights})
         results.append(macro_f1(labels, probabilities.argmax(axis=1)))
@@ -55,7 +54,7 @@ def rank_layout(inputs, labels, weights, layout_columns):
     """
     rows = np.arange(len(labels))
     train_rows, check_rows = train_test_split(rows, test_size=0.2, stratify=labels, random_state=0)
-    trees = HistGradientBoostingClassifier(random_state=0, **TUNED_TREES)
+    trees = make_trees(TUNED_TREES, 0)
     trees.fit(inputs.iloc[train_rows], labels[train_rows], sample_weight=weights[train_rows])
     result = permutation_importance(trees, inputs.iloc[check_rows], labels[check_rows],
                                     scoring="f1_macro", n_repeats=3, random_state=0, n_jobs=5)

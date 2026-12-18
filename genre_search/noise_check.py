@@ -30,7 +30,8 @@ def compare_with_reference(trial, reference_scores, log):
     return {
         "largest_svm_score_difference": round(float(np.abs(scores - reference_scores).max()), 6),
         "share_of_songs_with_same_svm_answer": round(float(same_answer.mean()), 4),
-        "svm_macro_f1_change": round(float(trial_row["svm_macro_f1"] - reference_row["svm_macro_f1"]), 4),
+        "svm_macro_f1_change": round(float(trial_row["svm_macro_f1"]
+                                           - reference_row["svm_macro_f1"]), 4),
         "stack_macro_f1_change": round(float(trial_row["stack_macro_f1"]
                                              - reference_row["stack_macro_f1"]), 4),
     }

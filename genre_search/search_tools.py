@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import StratifiedKFold
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
@@ -42,6 +43,23 @@ def make_folds(labels, seed=SEED):
     splitter = StratifiedKFold(n_splits=NUMBER_OF_FOLDS, shuffle=True, random_state=seed)
     empty_features = np.zeros(len(labels))
     return list(splitter.split(empty_features, labels))
+
+
+def make_trees(settings, seed):
+    """builds the boosted trees from a dictionary of settings.
+
+    settings that are missing keep scikit-learn's default value
+    returns an untrained HistGradientBoostingClassifier
+    """
+    return HistGradientBoostingClassifier(
+        learning_rate=settings.get("learning_rate", 0.1),
+        max_leaf_nodes=settings.get("max_leaf_nodes", 31),
+        max_iter=settings.get("max_iter", 100),
+        l2_regularization=settings.get("l2_regularization", 0.0),
+        min_samples_leaf=settings.get("min_samples_leaf", 20),
+        early_stopping=settings.get("early_stopping", "auto"),
+        random_state=seed,
+    )
 
 
 def macro_f1(labels, predictions):
