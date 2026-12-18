@@ -184,3 +184,35 @@ Final run of `Notebooks/genre_phrases.ipynb` (18 Dec, 13:09-13:41, 32.5 minutes;
 minutes because another training job shared the CPU): holdout macro F1 **0.6302** (character SVM alone 0.5999;
 the old words-and-phrases notebook scored 0.6212 on the same holdout). Kaggle file `Notebooks/genre_phrases.csv`
 (copy: `Downloads/sub_final_simple_8layout.csv`), 95% of its predictions equal to the 0.6365 file.
+
+## 10. Combined cleaning: fix unicode + repair Cyrillic "е" + remove performer names (18 Dec, 14:34-15:00)
+
+Script `genre_search/combo_trial.py`; same final model (character 2-5, C=0.1, 8 layout numbers, tuned trees).
+The Cyrillic repair only runs inside the unicode fix, so this is its first real test.
+
+| Input lyrics | SVM alone | Final model (8 layout, 3 seeds) |
+|---|---|---|
+| Raw (final model) | 0.5946 | **0.6194** |
+| Fix unicode + repair Cyrillic + remove performer names | 0.5896 (-0.005) | 0.6183 +- 0.0003 (-0.0011) |
+
+The cleaning lowers the SVM and does not help the final model, so the final model keeps the raw lyrics.
+Kaggle file: `Downloads/sub_combo_unicode_cyrillic_performers.csv` (not needed for the decision).
+
+## 11. Tree grid on the final model (18 Dec, `genre_search/tree_grid.py`)
+
+Everything before the trees frozen (raw lyrics, character 2-5, C=0.1 squared hinge L2, 8 layout numbers,
+inverse-F1 weights). `ParameterGrid` over learning rate (0.05, 0.08, 0.1) x leaves (15, 31) x L2 (0, 1) x
+min_samples_leaf (20, 50, 100) = 36 settings, max_iter 500 with early stopping, 5-fold CV, one seed:
+7.5 minutes (`tree_grid.csv`). All 36 scored 0.6175-0.6220 against 0.6198 for the current trees.
+
+The top 3 were re-scored with 3 seeds (`tree_grid_confirm.csv`):
+
+| Trees | One seed | 3 seeds |
+|---|---|---|
+| Current: 0.08, 15 leaves, L2 1, min_samples_leaf 20 | 0.6198 | **0.6194 +- 0.0004** |
+| Grid best: 0.05, 31 leaves, L2 1, min_samples_leaf 100 | 0.6220 | 0.6199 +- 0.0003 |
+| 0.05, 31 leaves, L2 1, min_samples_leaf 50 | 0.6215 | 0.6196 +- 0.0001 |
+| 0.05, 15 leaves, L2 1, min_samples_leaf 100 | 0.6210 | 0.6199 +- 0.0005 |
+
+The one-seed lead of +0.0021 shrinks to +0.0005 with 3 seeds: a lucky seed, not a better setting. The
+current trees stay. Learning rate 0.1 with 31 leaves and small leaves was the only clear loser (-0.0024).
