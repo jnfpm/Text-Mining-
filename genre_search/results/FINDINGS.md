@@ -8,7 +8,7 @@ All CV scores below use the same 5-fold stratified split of the 134,967 training
 (seed 42), so they can be compared with each other. The folds split by song, not by
 artist. Kaggle has scored about 0.013 above this CV.
 
-> **Status (18 Dec 2026).** The final model is `Notebooks/6_final_classifier.ipynb`: the preprocessing
+> **Status (18 Dec 2026).** The final model is `notebooks/4_classifier.ipynb`: the preprocessing
 > notebook's data, artist names and production credits removed from the lyrics (project integrity, not score),
 > character 2-5 TF-IDF, LinearSVC (C=0.1), 8 layout numbers and boosted trees tuned by a small `GridSearchCV`
 > (Kaggle 0.6332 for the version without the two cleaning steps). Sections below are the history of how we got
