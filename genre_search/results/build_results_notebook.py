@@ -245,7 +245,7 @@ markdown("""
 markdown("""
 ## 5. Final settings
 
-The search above was run on the raw `train.csv`. The final model, `Notebooks/6_final_classifier.ipynb`, keeps its
+The search above was run on the raw `train.csv`. The final model, `notebooks/4_classifier.ipynb`, keeps its
 conclusions with three later changes: it uses the preprocessing notebook's data, it removes artist names and
 production credits from the lyrics for project integrity (not for score), and it keeps 8 of the 16 layout
 numbers (a simplification that cost 0.003 macro F1, `FINDINGS.md` section 9).

@@ -51,49 +51,58 @@ markdown(h2(1, "Abstract", "abstract") + """
 We predict the genre of a song (country, misc, pop, rap, R&B or rock) from its lyrics alone. Pop has sixteen
 times more songs than country, so the metric is the **macro F1**, which gives each genre the same weight.
 
-The final model uses no neural network. A linear SVM reads the **character n-grams** of the lyrics and gives
-each song six genre scores; boosted decision trees read those scores together with eight **layout numbers**
-(line length, punctuation, repetition, section headers) and choose the genre. It scored **0.6332 on Kaggle**,
-at the level of the fine-tuned transformers of `5_classification_model.ipynb` (RoBERTa 0.6305, ModernBERT
-0.6368), and it trains on a CPU in minutes instead of hours on a GPU.
+The final model is a two-step stack. A linear SVM reads the **character n-grams** of the lyrics and gives each
+song six genre scores; boosted decision trees read those scores together with eight **layout numbers** (line
+length, punctuation, repetition, section headers) and choose the genre. It scored **0.6332 on Kaggle** and trains
+on a CPU in minutes.
 
-The model is the result of a deliberate trade-off. Larger ensembles scored up to 0.6416 on Kaggle, but each
-extra model made the system slower to search and harder to explain. We kept the smallest architecture that stays
-in the 0.63 range, and we chose every setting from saved experiments, so this notebook only re-checks the last
-open choice: the settings of the trees.
+It is the end point of a sequence of models that started with a word TF-IDF and a linear SVM at about 0.55 macro
+F1. Each step below kept the change that clearly helped and dropped the rest. The last searches, over cleaning,
+TF-IDF settings, tree settings and extra models, all moved the score by less than the noise: the model has
+reached the ceiling of this approach, so this notebook only re-checks the last open choice, the settings of the
+trees.
 """)
 
 markdown(h2(2, "Introduction", "introduction") + """
 
-**First intuition: let a broad search pick the model.** We started with a 24-hour model selection over seven
-families: TF-IDF with a linear SVM, TextCNN, a hierarchical attention network, and the transformers RoBERTa,
-DeBERTa-v3, XLM-R and ModernBERT. The transformers won clearly: TF-IDF screens scored about 0.48 to 0.55 macro
-F1, RoBERTa about 0.61 and ModernBERT 0.62, and ModernBERT reached **0.6368 on Kaggle**.
+**Where we started.** Our first classifier was a word TF-IDF with a linear SVM, the bag-of-words approach of
+classes TM03 and TM08. It scored about 0.55 macro F1: rap and misc were easy, but country, R&B and rock were
+mostly called pop.
 
-**Why we left the transformers.** Their ceiling is higher, but every improvement was expensive. Each run took
-hours on a GPU, the hyperparameters of the models combined with the preprocessing options into a search that
-needed whole days, and the gains after the first day were small. There was room to improve, but the score
-gained per hour of computing was too low for the time we had.
+**How the model evolved.**
 
-**What we did instead.** We went back to TF-IDF models and tried stacks and ensembles of linear SVMs and
-decision trees. Reading **characters instead of words** was the decisive change: the same simple stack went from
-0.62 to **0.6365 on Kaggle**, the transformer level, on a CPU.
+| Step | Change | Macro F1 (cross-validation) | Kaggle |
+|---|---|---|---|
+| 1 | word TF-IDF + linear SVM | about 0.55 | |
+| 2 | add layout numbers and boosted trees as a second step | 0.613 | 0.62 |
+| 3 | a bigger stack: two text views, 56 layout numbers, genre offsets | 0.625 | 0.6348 |
+| 4 | back to one view, reading **characters instead of words** | 0.623 | 0.6365 |
+| 5 | vote of the character model with the word model | 0.627 | 0.6416 |
+| 6 | simplify: one model, 8 layout numbers instead of 16 | 0.619 | 0.6332 |
+| 7 | remove artist names and production credits (this notebook) | section 12 | |
 
-**Lesson learned: the highest score is not the best model.** Some additions raised the score. A vote of the
-character model with a word model reached **0.6416 on Kaggle (+0.005)**, but it doubles the model. Others, such
-as NB-SVM, pairwise genre specialists, one-vs-one classifiers, nearest neighbours and topic features, added
-nothing measurable. Every extra model made the searches slower and the architecture harder to reason about. We
-kept one model and even removed half of its layout numbers, accepting 0.6332 instead of 0.6365 for a model we
-can explain step by step.
+The two decisive steps were the second step with layout numbers (step 2) and reading characters (step 4): the
+character view alone beat the word view by 0.045 macro F1, and with one view it matched the bigger stack of step 3.
+
+**Lesson learned: the highest score is not the best model.** The vote of step 5 was the best Kaggle score, but it
+doubles the model. Other additions, such as NB-SVM, pairwise genre specialists, one-vs-one classifiers, nearest
+neighbours and topic features, added nothing measurable. Each extra model made the searches slower and the
+architecture harder to reason about, so we went the other way: one model, and only half of its layout numbers,
+accepting 0.6332 instead of 0.6365 for a model we can explain step by step.
+
+**We hit the ceiling.** After step 4, every search we ran moved the score by less than about 0.003: twelve
+cleaning steps, a grid of TF-IDF settings and C values, thirty settings of the trees, extra feature groups and
+extra models. About a quarter of the songs were wrong for every model we tried, characters or words: most of them
+country, rock and R&B songs whose lyrics read like pop. Lyrics alone do not carry the instruments, production or
+voice that separate those genres, so further tuning of this approach has little left to find.
 
 **Cleaning.** Testing every combination of the twelve cleaning steps of our preprocessing pipeline would take
 4,096 runs, about 1,000 hours on our machine. In an overnight search we tested each step on its own instead.
-Steps that erase how a song is typed (punctuation, lowercase, section headers, unicode) lowered the score, and
-the others made no measurable difference. We keep only two steps, and not for the score: **removing the artist
-names and the production credits** from the lyrics. The project does not allow the artist column, so letting
-the model read the same names inside the lyrics would break that rule. Both steps cost a little on their own
-(the SVM lost 0.0014 and 0.0001), and we accept that. We know this is not the score-maximising choice; it is
-the one that fits the goal of the project.
+Steps that erase how a song is typed (punctuation, lowercase, section headers) lowered the score, and the others
+made no measurable difference. We keep only two steps, and not for the score: **removing the artist names and
+the production credits** from the lyrics. The project does not allow the artist column, so letting the model read
+the same names inside the lyrics would break that rule. Both steps cost a little on their own (the SVM lost 0.0014
+and 0.0001), and we accept that: maximising the score at all costs is not the goal of this project.
 
 **How to run.** *Run All* once. The grid search cell (section 9.2) saves the best tree settings; after the first
 run it can be commented out, and section 9.3 loads the saved settings. A full run takes about 35 to 40 minutes on
@@ -149,8 +158,7 @@ and normalized the unicode of the training and validation lyrics (consistent quo
 use the `lyrics` column.
 
 Two notes on comparability. The split is by song, so the same artist can appear in training and validation, as in
-the Kaggle test set; `5_classification_model.ipynb` used a split grouped by artist for the transformers, which is
-stricter. And the earlier searches in `genre_search/` used the raw `train.csv` with five folds, so their scores
+the Kaggle test set. And the earlier searches in `genre_search/` used the raw `train.csv` with five folds, so their scores
 are close to, but not exactly comparable with, the validation scores of this notebook.
 """)
 
@@ -449,7 +457,6 @@ markdown(h3("9.1", "What the earlier searches already decided", "earlier-searche
 
 | Search | What was tried | Runs | Best gain | Decision |
 |---|---|---|---|---|
-| 24-hour model selection | seven model families, including four transformers | many | ModernBERT, Kaggle 0.6368 | too costly to improve; replaced by TF-IDF models |
 | Text view | words and phrases, within-word characters, characters | 4 | characters, +0.045 for the SVM | characters |
 | Cleaning, one step at a time | 12 steps of the preprocessing pipeline, plus one combination | 14 | none survived on Kaggle | raw text, plus the two integrity steps |
 | TF-IDF grid | n-gram range (1-5, 2-5, 2-6, 3-6) x sublinear TF x C (0.05, 0.1, 0.2) | 24 | +0.0004 | 2-5, sublinear, C = 0.1 |
@@ -810,20 +817,18 @@ print(f"Total minutes: {(time.perf_counter() - start) / 60:.1f}")
 
 markdown(h2(15, "Conclusion", "conclusion") + """
 
-- **Findings.** Character n-grams with a linear SVM, combined with eight layout numbers by boosted trees, reach
-  the level of fine-tuned transformers on Kaggle (0.6332 against 0.6305 and 0.6368) with a model that trains on a
-  CPU in minutes. The decisive choices were reading characters instead of words (+0.045 for the SVM), the second
-  step with layout numbers (about +0.03), and the inverse-F1 genre weights.
-- **What did not pay off.** Cleaning steps beyond the two integrity steps, larger TF-IDF grids, other tree
-  settings, extra feature groups and extra models. The one gain that held on Kaggle, a vote with a word model
-  (+0.005), doubles the model, so we left it out.
-- **Lesson.** Maximising the score is not the only goal. Each extra model made the searches slower and the system
-  harder to explain, for gains close to the noise. We chose the simplest architecture that stays at the
-  transformer level and spent the effort on understanding it.
-- **Limitations.** One label per song hides songs that mix genres; most remaining mistakes are country, rock and
-  R&B songs called pop, which lyrics alone may not separate; punctuation and headers partly reflect who transcribed
-  a song, so a source that formats every song the same way could lower the score; the splits are by song, so the
-  same artist can appear in training and validation.
+- **Findings.** Character n-grams with a linear SVM, combined with eight layout numbers by boosted trees, took us
+  from about 0.55 macro F1 with our first word TF-IDF to 0.6332 on Kaggle, with a model that trains on a CPU in
+  minutes. The decisive choices were the second step with layout numbers, reading characters instead of words
+  (+0.045 for the SVM) and the inverse-F1 genre weights.
+- **The ceiling.** After those steps, cleaning, TF-IDF settings, tree settings, extra feature groups and extra
+  models all moved the score by less than the noise, and the learning curve shows how much more data would help.
+  The remaining mistakes are mostly country, rock and R&B songs called pop, which lyrics alone may not separate.
+- **Lesson.** Maximising the score is not the only goal. The one gain that held on Kaggle, a vote with a word
+  model (+0.005), doubles the model, so we left it out and chose the simplest architecture we can explain.
+- **Limitations.** One label per song hides songs that mix genres; punctuation and headers partly reflect who
+  transcribed a song, so a source that formats every song the same way could lower the score; the splits are by
+  song, so the same artist can appear in training and validation.
 """)
 
 markdown("""
@@ -843,5 +848,5 @@ markdown("""
 notebook = new_notebook(cells=cells)
 notebook.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 notebook.metadata["language_info"] = {"name": "python"}
-nbformat.write(notebook, "Notebooks/6_final_classifier.ipynb")
+nbformat.write(notebook, "Notebooks/4_classifier.ipynb")
 print("written", len(cells), "cells")

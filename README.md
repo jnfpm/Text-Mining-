@@ -9,17 +9,16 @@ The assignment brief is `Text Mining Project 26_27.pdf`.
 
 ## Final model
 
-`notebooks/6_final_classifier.ipynb` is the final classifier. It uses no neural network:
+`notebooks/4_classifier.ipynb` is the final classifier. It uses no neural network:
 
 ```
 lyrics -> remove artist names and production credits -> character 2-5 n-gram TF-IDF -> linear SVM (6 scores)
 lyrics -> 8 layout numbers --------------------------------------------------------> boosted trees -> genre
 ```
 
-It scored 0.6332 on Kaggle (0.6365 with 16 layout numbers), at the level of the fine-tuned transformers
-(RoBERTa 0.6305, ModernBERT 0.6368), and trains on a CPU in about 35-40 minutes. The search behind its settings
-is in `genre_search/` (`genre_search/search_results.ipynb`, `genre_search/results/FINDINGS.md`). The transformer
-route is kept in `notebooks/5_classification_model.ipynb` as the comparison.
+It scored 0.6332 on Kaggle (0.6365 with 16 layout numbers) and trains on a CPU in about 35-40 minutes. The
+search behind its settings is in `genre_search/` (`genre_search/search_results.ipynb`,
+`genre_search/results/FINDINGS.md`).
 
 ## 24-hour GPU model selection
 
@@ -41,9 +40,7 @@ notebooks/                 1. understand the data
   1_EDA.ipynb                  missing values, duplicates, genre balance, artists, years
   2_preprocessing.ipynb        artist / year fixes, unicode, duplicates -> data/processed/
   3_sentiment_analysis.ipynb   VADER / TextBlob sentiment and NRC emotions per genre
-  4_explain_roberta.ipynb      explanations of the transformer comparison model
-  5_classification_model.ipynb transformer route (RoBERTa / ModernBERT), the comparison
-  6_final_classifier.ipynb     FINAL MODEL: character n-grams + SVM + layout numbers + boosted trees
+  4_classifier.ipynb           FINAL MODEL: character n-grams + SVM + layout numbers + boosted trees
 genre_search/              search behind the final model's settings (results, logs, findings)
 
 config.py                  2. every setting of the project in one place
