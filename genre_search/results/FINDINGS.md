@@ -157,3 +157,30 @@ Stack score (SVM score in brackets):
   mistakes, so averaging their probabilities helps, while extra views of the same kind
   (NB-SVM, kNN, more bag-of-words models) did not.
 - M13 run time: about 15 minutes to train on all songs and write the submission.
+
+## 9. Simplification for the final model (18 Dec 2026, 12:50-13:10)
+
+Goal: remove as much of the model as possible while staying in the 0.63s on Kaggle (about CV 0.617 or more).
+Scripts: `genre_search/simplify_stack.py` (results `simplify_stack.csv`, `layout_importance.csv`). Scores are
+5-fold CV macro F1, mean of 3 tree seeds, on the raw character 2-5 SVM scores.
+
+| Change | CV macro F1 | Decision |
+|---|---|---|
+| Raw lyrics instead of removing repeated lines | 0.6224 (Kaggle 0.6365 vs 0.6361) | kept: one step less |
+| Default trees instead of 4 tuned settings | 0.6196 (-0.003) | rejected |
+| 16 -> 8 layout numbers (ranked by permutation importance), tuned trees | **0.6194 (-0.003)** | **kept** |
+| 8 -> 4 layout numbers (default trees) | 0.6114 (-0.006 more) | rejected: would fall below 0.63 on Kaggle |
+| 2 / 0 layout numbers (default trees) | 0.6039 / 0.6010 | rejected |
+| Smaller character vocabulary (2-4 or 300k n-grams) | not finished | dropped: kept the 2-5 view already confirmed on Kaggle |
+
+The 8 kept layout numbers: punctuated end, non-ASCII share, blank breaks, characters per line, verse markers,
+words, repeated line share, distinct word share.
+
+**Final model** (`Notebooks/genre_phrases.ipynb`): raw lyrics -> character 2-5 TF-IDF (sublinear, 1.5M n-grams)
+-> LinearSVC (C=0.1, balanced), 3-fold out-of-fold scores -> 6 scores + 8 layout numbers -> boosted trees
+(15 leaves, 200 rounds, learning rate 0.08, L2 1) with inverse-F1 weights. Expected Kaggle about 0.633-0.634.
+
+Final run of `Notebooks/genre_phrases.ipynb` (18 Dec, 13:09-13:41, 32.5 minutes; the TF-IDF matrix took 24
+minutes because another training job shared the CPU): holdout macro F1 **0.6302** (character SVM alone 0.5999;
+the old words-and-phrases notebook scored 0.6212 on the same holdout). Kaggle file `Notebooks/genre_phrases.csv`
+(copy: `Downloads/sub_final_simple_8layout.csv`), 95% of its predictions equal to the 0.6365 file.
