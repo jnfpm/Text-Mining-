@@ -23,7 +23,8 @@ the CPU).
 **The model being tuned** (the simple model of `Notebooks/genre_phrases.ipynb`):
 1. turn the lyrics into character n-gram TF-IDF,
 2. a linear SVM gives every song six genre scores,
-3. boosted trees read those six scores plus 16 layout numbers and choose the genre.
+3. boosted trees read those six scores plus layout numbers and choose the genre (16 during this search, 8 in the
+   final model, see `genre_search/results/FINDINGS.md` section 9).
 
 **How every setting was judged**: 5-fold stratified cross-validation on all 134,967 training
 songs, macro F1 (each genre counts one sixth). Two scores are kept for each trial:
@@ -244,16 +245,20 @@ markdown("""
 markdown("""
 ## 5. Final settings
 
+The search above was run on the raw `train.csv`. The final model, `Notebooks/6_final_classifier.ipynb`, keeps its
+conclusions with three later changes: it uses the preprocessing notebook's data, it removes artist names and
+production credits from the lyrics for project integrity (not for score), and it keeps 8 of the 16 layout
+numbers (a simplification that cost 0.003 macro F1, `FINDINGS.md` section 9).
+
 | Part | Setting | Evidence |
 |---|---|---|
-| Cleaning | remove repeated lines, nothing else | section 2 |
+| Cleaning | remove artist names and production credits only | section 2 and the project rules |
 | Text features | character 2-5 n-grams, sublinear TF, min_df 5, max_df 0.9 | section 3 |
 | SVM | `LinearSVC`, C = 0.1, balanced classes | section 3 |
-| Second step | 6 SVM scores + 16 layout numbers, boosted trees (15 leaves, 200 rounds, learning rate 0.08), inverse-F1 weights | section 4 |
+| Second step | 6 SVM scores + 8 layout numbers, boosted trees chosen by a small `GridSearchCV`, inverse-F1 weights | section 4 and `FINDINGS.md` sections 9 and 11 |
 
-On Kaggle, the character model on raw lyrics scored **0.6365**. The search adds about +0.003 in
-cross-validation. The full history of the search, including the early experiments, is in
-`results/FINDINGS.md`.
+On Kaggle, the character model scored **0.6365** with 16 layout numbers and **0.6332** with 8. A vote with a
+word model reached 0.6416 but doubles the model, so it was not kept.
 """)
 
 notebook = new_notebook(cells=cells)

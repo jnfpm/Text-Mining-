@@ -8,6 +8,16 @@ All CV scores below use the same 5-fold stratified split of the 134,967 training
 (seed 42), so they can be compared with each other. The folds split by song, not by
 artist. Kaggle has scored about 0.013 above this CV.
 
+> **Status (18 Dec 2026).** The final model is `Notebooks/6_final_classifier.ipynb`: the preprocessing
+> notebook's data, artist names and production credits removed from the lyrics (project integrity, not score),
+> character 2-5 TF-IDF, LinearSVC (C=0.1), 8 layout numbers and boosted trees tuned by a small `GridSearchCV`
+> (Kaggle 0.6332 for the version without the two cleaning steps). Sections below are the history of how we got
+> there: where they call M13 "the best model" (section 8) or say "raw lyrics" or "16 layout numbers", that was
+> true at the time; M13 (Kaggle 0.6416) was later rejected as too complex, and the layout numbers went from 16
+> to 8 (section 9). All scores here use the raw `train.csv`, so they are close to, but not exactly comparable
+> with, the validation scores of the final notebook (`clean_train.csv` / `clean_val.csv`). In section 11 the
+> reference trees used 200 trees and the grid 500; with early stopping both stop well before that.
+
 ## 1. How to read the numbers
 
 - **SVM score**: macro F1 of the linear SVM alone, on out-of-fold predictions (each song is
