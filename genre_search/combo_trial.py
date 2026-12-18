@@ -8,10 +8,10 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
 
 from genre_search.search_tools import (
-    CACHE_FOLDER, GENRES, RESULTS_FOLDER, SEED, load_json, load_songs, make_folds, save_json,
+    CACHE_FOLDER, GENRES, RESULTS_FOLDER, SEED, load_json, load_songs, make_folds, make_trees,
+    save_json,
 )
 from genre_search.simplify_stack import TUNED_TREES, make_inputs, stack_score
 from genre_search.text_search import (
@@ -48,7 +48,7 @@ def main():
           flush=True)
 
     # --- Step 3: Kaggle file with the final model's second step ---
-    trees = HistGradientBoostingClassifier(random_state=SEED, **TUNED_TREES)
+    trees = make_trees(TUNED_TREES, SEED)
     trees.fit(make_inputs(scores, layout, LAYOUT_8), labels, sample_weight=weights)
     test_scores = np.load(files / "test_scores.npy")
     tags = GENRES[trees.predict(make_inputs(test_scores, test_layout, LAYOUT_8))]

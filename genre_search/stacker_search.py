@@ -19,13 +19,13 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import ParameterSampler, StratifiedKFold, cross_val_predict
 from sklearn.utils.class_weight import compute_sample_weight
 
 from genre_search.search_tools import (
     CACHE_FOLDER, GENRES, RESULTS_FOLDER, SEED, STACKER_FOLD_SEED, genre_f1_scores,
-    honest_offset_score, load_json, load_songs, macro_f1, save_json, tune_offsets, write_log,
+    honest_offset_score, load_json, load_songs, macro_f1, make_trees, save_json, tune_offsets,
+    write_log,
 )
 from genre_search.text_search import LOG_PATH as TEXT_LOG_PATH
 from genre_search.text_search import inverse_f1_weights
@@ -134,8 +134,9 @@ def run_trial(trial_number, settings, number_groups, labels, test_ids):
     # --- Step 1: out-of-fold probabilities of the trees ---
     inputs = build_inputs(settings, "train", number_groups)
     weights = song_weights(settings, labels)
-    trees = HistGradientBoostingClassifier(early_stopping=True, random_state=SEED,
-                                           **settings["trees"])
+    tree_settings = dict(settings["trees"])
+    tree_settings["early_stopping"] = True
+    trees = make_trees(tree_settings, SEED)
     folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=STACKER_FOLD_SEED)
     probabilities = cross_val_predict(trees, inputs, labels, cv=folds, method="predict_proba",
                                       n_jobs=5, params={"sample_weight": weights})

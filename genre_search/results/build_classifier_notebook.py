@@ -163,8 +163,9 @@ are close to, but not exactly comparable with, the validation scores of this not
 """)
 
 code("""
-train = pd.read_csv(DATA_FOLDER / "clean_train.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
-validation = pd.read_csv(DATA_FOLDER / "clean_val.csv", usecols=["id", "lyrics", "tag"], encoding="utf-8")
+labelled_columns = ["id", "lyrics", "tag"]
+train = pd.read_csv(DATA_FOLDER / "clean_train.csv", usecols=labelled_columns, encoding="utf-8")
+validation = pd.read_csv(DATA_FOLDER / "clean_val.csv", usecols=labelled_columns, encoding="utf-8")
 test = pd.read_csv(DATA_FOLDER / "clean_test.csv", usecols=["id", "lyrics"], encoding="utf-8")
 
 for table in [train, validation, test]:
@@ -240,7 +241,9 @@ test["clean lyrics"] = clean_songs(test["lyrics"])
 changed = train["lyrics"] != train["clean lyrics"]
 print(f"Training songs changed by the cleaning: {changed.sum():,} ({changed.mean():.1%})")
 
-example = train[train["lyrics"].str.contains("Produced by") & train["lyrics"].str.contains(r"\\[\\w+[^\\]]*: ")]
+has_credit = train["lyrics"].str.contains("Produced by")
+has_performer = train["lyrics"].str.contains(r"\\[\\w+[^\\]]*: ")
+example = train[has_credit & has_performer]
 example_song = example.iloc[0]
 print("Before:", example_song["lyrics"][:250])
 print()
@@ -433,7 +436,8 @@ validation_inputs = make_inputs(validation_scores, validation_layout)
 train_weights = genre_weights(train_labels, train_scores)
 
 svm_only = svm.predict(validation_matrix)
-print(f"SVM alone, validation macro F1: {f1_score(validation_labels, svm_only, average='macro'):.4f}")
+svm_only_macro = f1_score(validation_labels, svm_only, average="macro")
+print(f"SVM alone, validation macro F1: {svm_only_macro:.4f}")
 print("Weight of each genre for the trees:")
 for genre in GENRES:
     genre_rows = (train_labels == genre).to_numpy()
@@ -530,8 +534,12 @@ print("Tree settings used from here on:", best_trees)
 grid_results = grid_results.sort_values("rank_test_score")
 display(grid_results.head(8).round(4))
 
-best_per_cell = grid_results.pivot_table(index="param_learning_rate", columns="param_max_leaf_nodes",
-                                         values="mean_test_score", aggfunc="max")
+best_per_cell = grid_results.pivot_table(
+    index="param_learning_rate",
+    columns="param_max_leaf_nodes",
+    values="mean_test_score",
+    aggfunc="max",
+)
 fig, ax = plt.subplots(figsize=(5, 3.5))
 image = ax.imshow(best_per_cell.to_numpy(), cmap="Blues", aspect="auto")
 ax.set_xticks(range(len(best_per_cell.columns)))
@@ -667,8 +675,10 @@ genre_table.round(3)
 code("""
 fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.8))
 positions = np.arange(len(GENRES))
-left.barh(positions + 0.2, genre_table["SVM F1"], height=0.4, color="#9babc7", label="SVM alone")
-left.barh(positions - 0.2, genre_table["final F1"], height=0.4, color="#4166c4", label="final model")
+left.barh(positions + 0.2, genre_table["SVM F1"], height=0.4, color="#9babc7",
+          label="SVM alone")
+left.barh(positions - 0.2, genre_table["final F1"], height=0.4, color="#4166c4",
+          label="final model")
 left.set_yticks(positions)
 left.set_yticklabels(GENRES)
 left.invert_yaxis()
@@ -715,8 +725,9 @@ fig, ax = plt.subplots(figsize=(7, 6))
 nx.draw_networkx_nodes(graph, layout_positions, node_size=node_sizes, node_color="#9babc7", ax=ax)
 nx.draw_networkx_edges(graph, layout_positions, width=edge_widths, edge_color="#4166c4", ax=ax)
 nx.draw_networkx_labels(graph, layout_positions, font_size=12, ax=ax)
-nx.draw_networkx_edge_labels(graph, layout_positions,
-                             edge_labels=nx.get_edge_attributes(graph, "weight"), font_size=8, ax=ax)
+mistake_labels = nx.get_edge_attributes(graph, "weight")
+nx.draw_networkx_edge_labels(graph, layout_positions, edge_labels=mistake_labels, font_size=8,
+                             ax=ax)
 ax.set_title("Confusions between genres (validation songs)")
 ax.axis("off")
 plt.show()
@@ -848,5 +859,5 @@ markdown("""
 notebook = new_notebook(cells=cells)
 notebook.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 notebook.metadata["language_info"] = {"name": "python"}
-nbformat.write(notebook, "Notebooks/4_classifier.ipynb")
+nbformat.write(notebook, "notebooks/4_classifier.ipynb")
 print("written", len(cells), "cells")

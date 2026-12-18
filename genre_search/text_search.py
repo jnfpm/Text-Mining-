@@ -185,7 +185,9 @@ def clean_songs(songs, cleaning):
             any_step_on = True
     if not any_step_on:
         return songs
-    pipeline = PreprocessingPipeline(n_jobs=CLEANING_WORKERS, **cleaning)
+    pipeline = PreprocessingPipeline(n_jobs=CLEANING_WORKERS)
+    for step in CLEANING_STEPS:
+        setattr(pipeline, step, cleaning[step])
     cleaned = []
     for text, numbers in pipeline.clean_many(songs):
         cleaned.append(text)
@@ -220,13 +222,15 @@ def svm_scores(matrix, test_matrix, labels, folds, c_value):
     for training_rows, validation_rows in folds:
         row_sets.append(training_rows)
     row_sets.append(all_rows)
-    models = Parallel(n_jobs=SVM_WORKERS)(
-        delayed(fit_svm)(matrix, labels, rows, c_value) for rows in row_sets
-    )
+    jobs = []
+    for rows in row_sets:
+        jobs.append(delayed(fit_svm)(matrix, labels, rows, c_value))
+    models = Parallel(n_jobs=SVM_WORKERS)(jobs)
 
     out_of_fold = np.zeros((len(labels), 6), dtype=np.float32)
     for fold_number, (training_rows, validation_rows) in enumerate(folds):
-        out_of_fold[validation_rows] = models[fold_number].decision_function(matrix[validation_rows])
+        fold_svm = models[fold_number]
+        out_of_fold[validation_rows] = fold_svm.decision_function(matrix[validation_rows])
     final_svm = models[-1]
     test_scores = final_svm.decision_function(test_matrix).astype(np.float32)
     return out_of_fold, test_scores, final_svm
@@ -297,7 +301,8 @@ def run_trial(settings, songs, labels, test_songs, layout, folds):
     for c_value in settings["C_values"]:
         c_start = time.perf_counter()
         trial_name = f"{name}_C{c_value}"
-        out_of_fold, test_scores, final_svm = svm_scores(matrix, test_matrix, labels, folds, c_value)
+        out_of_fold, test_scores, final_svm = svm_scores(matrix, test_matrix, labels, folds,
+                                                         c_value)
         svm_f1 = macro_f1(labels, out_of_fold.argmax(axis=1))
         stack_plain, stack_offsets = simple_stack_score(out_of_fold, layout, labels)
 

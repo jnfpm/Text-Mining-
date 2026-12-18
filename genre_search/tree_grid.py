@@ -12,11 +12,10 @@ import time
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import ParameterGrid, StratifiedKFold, cross_val_predict
 
 from genre_search.search_tools import (
-    CACHE_FOLDER, RESULTS_FOLDER, SEED, STACKER_FOLD_SEED, load_songs, macro_f1,
+    CACHE_FOLDER, RESULTS_FOLDER, SEED, STACKER_FOLD_SEED, load_songs, macro_f1, make_trees,
 )
 from genre_search.simplify_stack import make_inputs
 from genre_search.text_search import inverse_f1_weights
@@ -38,7 +37,9 @@ CURRENT_TREES = {"learning_rate": 0.08, "max_leaf_nodes": 15, "l2_regularization
 
 def score_trees(settings, inputs, labels, weights):
     """macro F1 of the trees with these settings, 5-fold CV, one seed."""
-    trees = HistGradientBoostingClassifier(early_stopping=True, random_state=SEED, **settings)
+    tree_settings = dict(settings)
+    tree_settings["early_stopping"] = True
+    trees = make_trees(tree_settings, SEED)
     folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=STACKER_FOLD_SEED)
     probabilities = cross_val_predict(trees, inputs, labels, cv=folds, method="predict_proba",
                                       n_jobs=5, params={"sample_weight": weights})
