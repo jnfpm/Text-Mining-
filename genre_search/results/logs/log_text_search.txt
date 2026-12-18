@@ -1,0 +1,109 @@
+
+trial_000: {'cleaning': {'use_pipeline': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1, 0.05]}
+trial_000: matrix (134967, 1040010), 7.9 min
+trial_000_C0.1: SVM 0.5946 | stack 0.6230 | stack + offsets 0.6254
+trial_000_C0.05: SVM 0.5887 | stack 0.6220 | stack + offsets 0.6236
+
+trial_001: {'cleaning': {'use_pipeline': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 3, 'largest_ngram': 6, 'min_df': 3, 'max_df': 1.0, 'max_features': 2000000, 'sublinear_tf': False}, 'C_values': [0.2, 0.1]}
+baseline already done
+
+single_normalize_unicode: {'name': 'single_normalize_unicode', 'cleaning': {'normalize_unicode': True, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_normalize_unicode: matrix (134967, 988047), 12.9 min
+single_normalize_unicode_C0.1: SVM 0.5914 | stack 0.6230 | stack + offsets 0.6258
+
+single_repair_mixed_script: {'name': 'single_repair_mixed_script', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': True, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_repair_mixed_script: matrix (134967, 1040010), 17.0 min
+single_repair_mixed_script_C0.1: SVM 0.5946 | stack 0.6244 | stack + offsets 0.6251
+
+single_remove_snippet_notice: {'name': 'single_remove_snippet_notice', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': True, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_snippet_notice: matrix (134967, 1039986), 10.0 min
+single_remove_snippet_notice_C0.1: SVM 0.5946 | stack 0.6227 | stack + offsets 0.6244
+
+single_remove_unknown_markers: {'name': 'single_remove_unknown_markers', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': True, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_unknown_markers: matrix (134967, 1038544), 8.1 min
+single_remove_unknown_markers_C0.1: SVM 0.5943 | stack 0.6238 | stack + offsets 0.6263
+
+single_remove_section_headers: {'name': 'single_remove_section_headers', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': True, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_section_headers: matrix (134967, 1042434), 8.0 min
+single_remove_section_headers_C0.1: SVM 0.5810 | stack 0.6219 | stack + offsets 0.6247
+
+single_remove_performer_names: {'name': 'single_remove_performer_names', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': True, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_performer_names: matrix (134967, 1023894), 8.2 min
+single_remove_performer_names_C0.1: SVM 0.5932 | stack 0.6233 | stack + offsets 0.6251
+
+single_remove_production_credits: {'name': 'single_remove_production_credits', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': True, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_production_credits: matrix (134967, 1039735), 8.3 min
+single_remove_production_credits_C0.1: SVM 0.5945 | stack 0.6238 | stack + offsets 0.6243
+
+single_remove_unbracketed_headers: {'name': 'single_remove_unbracketed_headers', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': True, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_unbracketed_headers: matrix (134967, 1040010), 9.0 min
+single_remove_unbracketed_headers_C0.1: SVM 0.5946 | stack 0.6233 | stack + offsets 0.6249
+
+single_remove_repeated_lines: {'name': 'single_remove_repeated_lines', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_remove_repeated_lines: matrix (134967, 1028254), 7.4 min
+single_remove_repeated_lines_C0.1: SVM 0.5956 | stack 0.6255 | stack + offsets 0.6260
+
+single_lowercase: {'name': 'single_lowercase', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': True, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_lowercase: matrix (134967, 846823), 8.3 min
+single_lowercase_C0.1: SVM 0.5880 | stack 0.6197 | stack + offsets 0.6230
+
+single_shorten_elongations: {'name': 'single_shorten_elongations', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': True, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_shorten_elongations: matrix (134967, 1038738), 8.7 min
+single_shorten_elongations_C0.1: SVM 0.5946 | stack 0.6229 | stack + offsets 0.6256
+
+single_strip_punctuation: {'name': 'single_strip_punctuation', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': False, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': True}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.1]}
+single_strip_punctuation: matrix (134967, 748186), 8.3 min
+single_strip_punctuation_C0.1: SVM 0.5724 | stack 0.6150 | stack + offsets 0.6179
+SINGLE STAGE FINISHED
+Steps that helped on their own: ['remove_repeated_lines']
+RANDOM STAGE FINISHED
+Best cleaning so far: single_remove_repeated_lines_C0.1
+
+grid_1to5_sublinearTrue: {'name': 'grid_1to5_sublinearTrue', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 1, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.05, 0.1, 0.2]}
+grid_1to5_sublinearTrue: matrix (134967, 1029135), 7.7 min
+grid_1to5_sublinearTrue_C0.05: SVM 0.5899 | stack 0.6245 | stack + offsets 0.6261
+grid_1to5_sublinearTrue_C0.1: SVM 0.5963 | stack 0.6257 | stack + offsets 0.6279
+grid_1to5_sublinearTrue_C0.2: SVM 0.5983 | stack 0.6225 | stack + offsets 0.6248
+
+grid_1to5_sublinearFalse: {'name': 'grid_1to5_sublinearFalse', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 1, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': False}, 'C_values': [0.05, 0.1, 0.2]}
+grid_1to5_sublinearFalse: matrix (134967, 1029135), 8.2 min
+grid_1to5_sublinearFalse_C0.05: SVM 0.5798 | stack 0.6176 | stack + offsets 0.6203
+grid_1to5_sublinearFalse_C0.1: SVM 0.5860 | stack 0.6177 | stack + offsets 0.6198
+grid_1to5_sublinearFalse_C0.2: SVM 0.5886 | stack 0.6179 | stack + offsets 0.6207
+
+grid_2to5_sublinearTrue: {'name': 'grid_2to5_sublinearTrue', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.05, 0.1, 0.2]}
+grid_2to5_sublinearTrue: matrix (134967, 1028254), 7.1 min
+grid_2to5_sublinearTrue_C0.05: SVM 0.5897 | stack 0.6238 | stack + offsets 0.6248
+grid_2to5_sublinearTrue_C0.1: SVM 0.5956 | stack 0.6251 | stack + offsets 0.6259
+grid_2to5_sublinearTrue_C0.2: SVM 0.5975 | stack 0.6217 | stack + offsets 0.6241
+
+grid_2to5_sublinearFalse: {'name': 'grid_2to5_sublinearFalse', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 5, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': False}, 'C_values': [0.05, 0.1, 0.2]}
+grid_2to5_sublinearFalse: matrix (134967, 1028254), 7.1 min
+grid_2to5_sublinearFalse_C0.05: SVM 0.5799 | stack 0.6172 | stack + offsets 0.6187
+grid_2to5_sublinearFalse_C0.1: SVM 0.5860 | stack 0.6180 | stack + offsets 0.6208
+grid_2to5_sublinearFalse_C0.2: SVM 0.5886 | stack 0.6171 | stack + offsets 0.6202
+
+grid_2to6_sublinearTrue: {'name': 'grid_2to6_sublinearTrue', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 6, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.05, 0.1, 0.2]}
+grid_2to6_sublinearTrue: matrix (134967, 1500000), 10.8 min
+grid_2to6_sublinearTrue_C0.05: SVM 0.5906 | stack 0.6248 | stack + offsets 0.6261
+grid_2to6_sublinearTrue_C0.1: SVM 0.5976 | stack 0.6259 | stack + offsets 0.6276
+grid_2to6_sublinearTrue_C0.2: SVM 0.5993 | stack 0.6232 | stack + offsets 0.6253
+
+grid_2to6_sublinearFalse: {'name': 'grid_2to6_sublinearFalse', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 2, 'largest_ngram': 6, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': False}, 'C_values': [0.05, 0.1, 0.2]}
+grid_2to6_sublinearFalse: matrix (134967, 1500000), 10.8 min
+grid_2to6_sublinearFalse_C0.05: SVM 0.5826 | stack 0.6177 | stack + offsets 0.6192
+grid_2to6_sublinearFalse_C0.1: SVM 0.5891 | stack 0.6187 | stack + offsets 0.6215
+grid_2to6_sublinearFalse_C0.2: SVM 0.5908 | stack 0.6168 | stack + offsets 0.6194
+
+grid_3to6_sublinearTrue: {'name': 'grid_3to6_sublinearTrue', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 3, 'largest_ngram': 6, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': True}, 'C_values': [0.05, 0.1, 0.2]}
+grid_3to6_sublinearTrue: matrix (134967, 1500000), 9.4 min
+grid_3to6_sublinearTrue_C0.05: SVM 0.5885 | stack 0.6228 | stack + offsets 0.6255
+grid_3to6_sublinearTrue_C0.1: SVM 0.5956 | stack 0.6236 | stack + offsets 0.6274
+grid_3to6_sublinearTrue_C0.2: SVM 0.5966 | stack 0.6212 | stack + offsets 0.6237
+
+grid_3to6_sublinearFalse: {'name': 'grid_3to6_sublinearFalse', 'cleaning': {'normalize_unicode': False, 'repair_mixed_script': False, 'remove_snippet_notice': False, 'remove_unknown_markers': False, 'remove_section_headers': False, 'remove_performer_names': False, 'remove_production_credits': False, 'remove_unbracketed_headers': False, 'remove_repeated_lines': True, 'lowercase': False, 'shorten_elongations': False, 'strip_punctuation': False}, 'vectorizer': {'analyzer': 'char', 'smallest_ngram': 3, 'largest_ngram': 6, 'min_df': 5, 'max_df': 0.9, 'max_features': 1500000, 'sublinear_tf': False}, 'C_values': [0.05, 0.1, 0.2]}
+grid_3to6_sublinearFalse: matrix (134967, 1500000), 9.4 min
+grid_3to6_sublinearFalse_C0.05: SVM 0.5799 | stack 0.6171 | stack + offsets 0.6194
+grid_3to6_sublinearFalse_C0.1: SVM 0.5868 | stack 0.6177 | stack + offsets 0.6193
+grid_3to6_sublinearFalse_C0.2: SVM 0.5889 | stack 0.6165 | stack + offsets 0.6192
+GRID STAGE FINISHED

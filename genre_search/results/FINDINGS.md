@@ -1,0 +1,154 @@
+# Genre search: findings and where each number comes from
+
+Goal (17 Dec 2026): a model **without neural networks**, simple enough to explain and defend, as
+close as possible to 0.65 macro F1 on Kaggle. Starting point: `Notebooks/genre_phrases.ipynb`
+(phrases TF-IDF + linear SVM + 16 layout numbers + boosted trees, Kaggle 0.62).
+
+All CV scores below use the same 5-fold stratified split of the 134,967 training songs
+(seed 42), so they can be compared with each other. The folds split by song, not by
+artist. Kaggle has scored about 0.013 above this CV.
+
+## 1. How to read the numbers
+
+- **SVM score**: macro F1 of the linear SVM alone, on out-of-fold predictions (each song is
+  scored by an SVM that never saw it). The same input always gives the same score.
+- **Stack score**: macro F1 of the full simple model (SVM scores + 16 layout numbers ->
+  boosted trees with inverse-F1 weights). This is the model that goes to Kaggle.
+- **Features** (e.g. 1,040,010): the number of different character n-grams the TF-IDF kept,
+  which is the number of columns of the matrix. With 2-5 character n-grams, "love you"
+  gives "lo", "lov", "love", "love ", "ov", ... Only n-grams found in at least 5 songs
+  (`min_df=5`) and in at most 90% of songs (`max_df=0.9`) are kept, up to 1,500,000. When a
+  cleaning step changes the text, the count changes (fixing unicode merges variants of the
+  same character, so it drops to 988,047). When it stays exactly 1,040,010, the step
+  barely changed the text.
+- **Noise**: the stack score moves by up to about 0.0015 even when the input does not
+  change (section 4). Differences smaller than that are not evidence.
+
+## 2. Which text view? (early research, before the search)
+
+Scripts and logs: `early_research/` (rough exploration code, kept for traceability).
+Stack scores were printed by `early_research/stack.py`.
+
+| Text view (alone, linear SVM) | SVM CV macro F1 | Log |
+|---|---|---|
+| Words + phrases, as in genre_phrases (P) | 0.5490 | log_P.txt |
+| Lower-case word 1-2 grams, binary (A) | 0.5436 | log_A.txt |
+| Raw case-sensitive tokens (B) | 0.5548 | log_B.txt |
+| Text inside [brackets] only (T) | 0.3196 | (console) |
+| Character 1-5 n-grams inside words (`char_wb`) | 0.5661-0.5681 | log_cwb.txt |
+| **Character 2-5 n-grams on the raw lyrics (C)** | **0.5946** | log_C.txt |
+
+| Stack (5-fold CV) | Plain | With offsets |
+|---|---|---|
+| genre_phrases recipe: P + 16 layout + trees, inverse-F1 | 0.6132 | 0.6143 |
+| Over-engineered original: A + B + 56 features + trees | 0.5936 | 0.6249 |
+| **C + 16 layout + trees, inverse-F1 (new model)** | **0.6230** | 0.6260 |
+| C + 56 features | 0.5963 | 0.6270 |
+| C + 16 layout + all 29 project numbers | 0.6210 | 0.6251 |
+| A + B + nearest-neighbour genre votes | 0.5946 | 0.6253 |
+| A + B + 40 NMF topics | 0.5931 | 0.6254 |
+
+Conclusion: swapping the word view for character n-grams is the only large gain (+0.010 in the
+stack, +0.045 for the SVM) and keeps the model as simple as before.
+
+**Kaggle check**: C + 16 layout + trees scored **0.6365** (plain) and 0.6364 (with offsets).
+The over-engineered model scored 0.6348 and genre_phrases 0.62. Offsets were dropped:
+no gain on Kaggle.
+
+## 3. Stacker search (30 trials, scikit-learn ParameterSampler)
+
+Log: `stacker_trials.csv`, one JSON per trial in `stacker/`, console output in
+`logs/log_stacker_search.txt`. The 7 trials drawn before switching to ParameterSampler are
+kept in `stacker/archive_python_random/`.
+
+| Question | Best CV (plain) | Answer |
+|---|---|---|
+| Reference (16 layout, inverse-F1, 15 leaves, 200 rounds) | 0.6230 | |
+| Best trial (+7 project number groups, slower and bigger trees) | 0.6234 | +0.0004, within noise |
+| Without the 16 layout numbers | 0.6111 | they matter (-0.012) |
+| Weights: inverse-F1 / square-root balanced / none / balanced | 0.6234 / 0.6209 / 0.5923 / 0.5737 | inverse-F1 is best |
+| Project numbers (sentiment, emotions, swearing, pronouns, ...) | no gain in any combination | leave them out |
+
+Conclusion: the stacker of genre_phrases is already the right one.
+
+## 4. Noise check
+
+Script: `genre_search/noise_check.py`, output `noise_check.json`.
+
+The "repair Cyrillic e" trial did not change the text (in the project pipeline this step only
+runs when unicode fixing is also on). Its SVM scores differ from the raw lyrics by at most
+0.000003 and give the same answer on 100% of songs, yet its stack score is 0.6244 instead
+of 0.6230. So the stack score alone can move by about 0.0015. From the random and grid
+stages on, cleaning steps are judged by the SVM score, which does not have this noise.
+
+## 5. Text search, stage 1: one cleaning step at a time
+
+Log: `text_trials.csv`, one JSON per trial in `text/`, console output in
+`logs/log_text_search.txt`. The TF-IDF and SVM settings are fixed (char 2-5, C=0.1); each
+trial switches on a single step of the project's `PreprocessingPipeline`.
+
+| Cleaning step alone | Features | SVM | Stack | Same SVM answer as raw | Verdict |
+|---|---|---|---|---|---|
+| none (raw lyrics) | 1,040,010 | 0.5946 | 0.6230 | 100% | reference |
+| fix unicode | 988,047 | 0.5914 | 0.6230 | 95.4% | hurts the SVM: typing habits are a genre signal |
+| repair Cyrillic "е" | 1,040,010 | 0.5946 | 0.6244 | 100% | did nothing (needs unicode fixing on) |
+| remove snippet notices | 1,039,986 | 0.5946 | 0.6227 | 99.9% | no effect |
+| remove [?] markers | 1,038,544 | 0.5943 | 0.6238 | 99.6% | no effect |
+| remove section headers | 1,042,434 | 0.5810 | 0.6219 | 88.7% | hurts: [Chorus], [Hook] carry genre information |
+| remove performer names | | 0.5932 | 0.6233 | | slightly hurts |
+| remove production credits | | 0.5945 | 0.6238 | | no effect |
+| remove headers without brackets | | 0.5946 | 0.6233 | | no effect |
+| **remove repeated lines** | | **0.5956** | **0.6255** | | **helps (+0.0010 SVM, +0.0025 stack)** |
+| lowercase | | 0.5880 | 0.6197 | | hurts: capitalisation habits are a signal |
+| shorten elongations | | 0.5946 | 0.6229 | | no effect |
+| remove punctuation | | 0.5724 | 0.6150 | | hurts most: punctuation is a strong signal |
+
+Conclusion: only **removing repeated lines** helps. A chorus repeated eight times no longer
+dominates the TF-IDF, and the repetition itself is still measured by the 16 layout numbers.
+Steps that erase how a song is typed (unicode, case, punctuation, headers) hurt.
+Kaggle file for this model: `Downloads/sub_char_no_repeats.csv` (94% of predictions equal to
+the 0.6365 file).
+
+## 6. Text search, stage 2: random combinations (ParameterSampler)
+
+Only one step beat the raw lyrics on the SVM score, so there were no combinations of two
+or more helpful steps to try; the stage ended without trials.
+
+## 7. Text search, stage 3: grid (ParameterGrid)
+
+On lyrics with repeated lines removed: n-gram range x sublinear TF x C = 24 SVMs.
+Stack score (SVM score in brackets):
+
+| N-grams | Sublinear TF | C = 0.05 | C = 0.1 | C = 0.2 |
+|---|---|---|---|---|
+| 1-5 | on | 0.6245 (0.5899) | 0.6257 (0.5963) | 0.6225 (0.5983) |
+| 1-5 | off | 0.6176 (0.5798) | 0.6177 (0.5860) | 0.6179 (0.5886) |
+| 2-5 | on | 0.6238 (0.5897) | 0.6251 (0.5956) | 0.6217 (0.5975) |
+| 2-5 | off | 0.6172 (0.5799) | 0.6180 (0.5860) | 0.6171 (0.5886) |
+| **2-6** | **on** | 0.6248 (0.5906) | **0.6259 (0.5976)** | 0.6232 (0.5993) |
+| 2-6 | off | 0.6177 (0.5826) | 0.6187 (0.5891) | 0.6168 (0.5908) |
+| 3-6 | on | 0.6228 (0.5885) | 0.6236 (0.5956) | 0.6212 (0.5966) |
+| 3-6 | off | 0.6171 (0.5799) | 0.6177 (0.5868) | 0.6165 (0.5889) |
+
+- **Sublinear TF must stay on**: off loses 0.007-0.008 in every row.
+- **C = 0.1 is best for the stack** in every row. C = 0.2 gives a better SVM but a worse
+  stack, so the SVM score is a good guide for cleaning steps but not for C.
+- **N-gram range barely matters** with sublinear on and C = 0.1: 2-6 (0.6259), 1-5 (0.6257)
+  and 2-5 (0.6251, repeated: 0.6255 in stage 1) are within the 0.0015 noise. 3-6 is lower
+  (0.6236): the 2-character n-grams help.
+- The 2-5 / C = 0.1 row repeats the stage 1 trial: the SVM score is identical (0.5956), the
+  stack differs by 0.0004, consistent with the noise check.
+
+## 8. Overall conclusion
+
+| Model | CV stack | Kaggle |
+|---|---|---|
+| genre_phrases (words + phrases) | 0.6132 | 0.62 |
+| Over-engineered stack (2 SVMs + 56 features + offsets) | 0.6249 | 0.6348 |
+| Character 2-5, raw lyrics | 0.6230 | **0.6365** |
+| Character 2-5, repeated lines removed | 0.6255 | `Downloads/sub_char_no_repeats.csv` |
+| Character 2-6, repeated lines removed (grid best) | 0.6259 | `Downloads/sub_char26_no_repeats.csv` |
+
+The search gives about +0.003 in CV over the 0.6365 model; with the usual CV-to-Kaggle gap
+that is roughly 0.638-0.640 on Kaggle, not 0.65. The final choice should be made on the
+Kaggle score of the two files above; if they tie, 2-5 is the simpler one (fewer features).

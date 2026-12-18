@@ -1,0 +1,4 @@
+char_wb 1 5 (134967, 397475) 197588375 534s
+C_char_wb15_0.05: oof macro F1 0.5661 (192s)
+C_char_wb15_0.1: oof macro F1 0.5681 (205s)
+C_char_wb15_0.2: oof macro F1 0.5680 (200s)
