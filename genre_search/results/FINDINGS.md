@@ -139,16 +139,21 @@ Stack score (SVM score in brackets):
 - The 2-5 / C = 0.1 row repeats the stage 1 trial: the SVM score is identical (0.5956), the
   stack differs by 0.0004, consistent with the noise check.
 
-## 8. Overall conclusion
+## 8. Overall conclusion (with Kaggle results, 18 Dec 2026)
 
 | Model | CV stack | Kaggle |
 |---|---|---|
-| genre_phrases (words + phrases) | 0.6132 | 0.62 |
+| genre_phrases (words + phrases), M07 | 0.6132 | 0.62 |
 | Over-engineered stack (2 SVMs + 56 features + offsets) | 0.6249 | 0.6348 |
-| Character 2-5, raw lyrics | 0.6230 | **0.6365** |
-| Character 2-5, repeated lines removed | 0.6255 | `Downloads/sub_char_no_repeats.csv` |
-| Character 2-6, repeated lines removed (grid best) | 0.6259 | `Downloads/sub_char26_no_repeats.csv` |
+| Character 2-5, raw lyrics (M04) | 0.6230 | 0.6365 |
+| Character 2-5, repeated lines removed (M08) | 0.6255 | 0.6361 |
+| Character 2-6, repeated lines removed (best M08) | 0.6259 | not submitted |
+| **M13: 70% M08 + 30% genre_phrases (soft vote)** | 0.6268 (classifier/ CV) | **0.6416** |
 
-The search gives about +0.003 in CV over the 0.6365 model; with the usual CV-to-Kaggle gap
-that is roughly 0.638-0.640 on Kaggle, not 0.65. The final choice should be made on the
-Kaggle score of the two files above; if they tie, 2-5 is the simpler one (fewer features).
+- Removing repeated lines gained +0.0025 in CV but nothing on Kaggle (-0.0004): a CV gain of
+  this size is not reliable on its own.
+- **M13 is the best model**: +0.0051 on Kaggle over M04, matching the classifier/ CV, where it
+  beat M04 by +0.0057 and won all 5 folds. The character model and the word model make different
+  mistakes, so averaging their probabilities helps, while extra views of the same kind
+  (NB-SVM, kNN, more bag-of-words models) did not.
+- M13 run time: about 15 minutes to train on all songs and write the submission.
