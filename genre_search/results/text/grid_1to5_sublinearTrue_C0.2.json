@@ -1,0 +1,42 @@
+{
+  "trial": "grid_1to5_sublinearTrue_C0.2",
+  "svm_macro_f1": 0.5983,
+  "stack_macro_f1": 0.6225,
+  "stack_offsets_macro_f1": 0.6248,
+  "C": 0.2,
+  "cleaning": {
+    "normalize_unicode": false,
+    "repair_mixed_script": false,
+    "remove_snippet_notice": false,
+    "remove_unknown_markers": false,
+    "remove_section_headers": false,
+    "remove_performer_names": false,
+    "remove_production_credits": false,
+    "remove_unbracketed_headers": false,
+    "remove_repeated_lines": true,
+    "lowercase": false,
+    "shorten_elongations": false,
+    "strip_punctuation": false
+  },
+  "vectorizer": {
+    "analyzer": "char",
+    "smallest_ngram": 1,
+    "largest_ngram": 5,
+    "min_df": 5,
+    "max_df": 0.9,
+    "max_features": 1500000,
+    "sublinear_tf": true
+  },
+  "features": 1029135,
+  "vectorize_minutes": 7.7,
+  "svm_minutes": 7.2,
+  "svm_genre_f1": {
+    "country": 0.3885,
+    "misc": 0.7855,
+    "pop": 0.687,
+    "rap": 0.8817,
+    "rb": 0.3437,
+    "rock": 0.5034
+  },
+  "files": "C:\\Users\\C\u00edceroSantos\\text_mining_project\\Text-Mining-\\data\\cache\\genre_search\\text\\grid_1to5_sublinearTrue_C0.2"
+}

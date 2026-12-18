@@ -1,0 +1,29 @@
+{
+  "trial": "baseline_C0.1",
+  "svm_macro_f1": 0.5946,
+  "stack_macro_f1": 0.623,
+  "stack_offsets_macro_f1": 0.6254,
+  "C": 0.1,
+  "cleaning": {},
+  "vectorizer": {
+    "analyzer": "char",
+    "smallest_ngram": 2,
+    "largest_ngram": 5,
+    "min_df": 5,
+    "max_df": 0.9,
+    "max_features": 1500000,
+    "sublinear_tf": true
+  },
+  "features": 1040010,
+  "vectorize_minutes": 7.9,
+  "svm_minutes": 5.5,
+  "svm_genre_f1": {
+    "country": 0.387,
+    "misc": 0.7723,
+    "pop": 0.687,
+    "rap": 0.8794,
+    "rb": 0.3426,
+    "rock": 0.4992
+  },
+  "files": "C:\\Users\\C\u00edceroSantos\\text_mining_project\\Text-Mining-\\data\\cache\\genre_search\\text\\baseline_C0.1"
+}

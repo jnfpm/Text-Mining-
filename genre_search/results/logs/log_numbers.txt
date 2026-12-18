@@ -1,0 +1,12 @@
+Layout table done after 19s
+Project numbers: 29 columns
+  length: 2
+  richness: 1
+  repetition: 2
+  swearing: 5
+  pronouns: 3
+  sentiment: 4
+  emotions: 10
+  quality: 2
+  style: 0
+Done in 7.5 minutes

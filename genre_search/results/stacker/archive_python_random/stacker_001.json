@@ -1,0 +1,35 @@
+{
+  "trial": "stacker_001",
+  "macro_f1": 0.6021,
+  "offsets_macro_f1": 0.6077,
+  "text_trial": "baseline_C0.1",
+  "layout": false,
+  "groups": "richness+pronouns",
+  "weights": "square_root_balanced",
+  "trees": {
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 31,
+    "max_iter": 1000,
+    "l2_regularization": 0,
+    "min_samples_leaf": 20
+  },
+  "columns": 10,
+  "offsets": {
+    "country": -0.45,
+    "misc": -1.05,
+    "pop": 0.0,
+    "rap": -0.1,
+    "rb": -0.1,
+    "rock": 0.1
+  },
+  "genre_f1_with_offsets": {
+    "country": 0.4036,
+    "misc": 0.8061,
+    "pop": 0.6882,
+    "rap": 0.8798,
+    "rb": 0.3528,
+    "rock": 0.5157
+  },
+  "minutes": 1.0,
+  "files": "C:\\Users\\C\u00edceroSantos\\text_mining_project\\Text-Mining-\\data\\cache\\genre_search\\stacker\\stacker_001"
+}

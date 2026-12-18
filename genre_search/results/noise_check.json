@@ -1,0 +1,32 @@
+{
+  "single_repair_mixed_script_C0.1": {
+    "largest_svm_score_difference": 3e-06,
+    "share_of_songs_with_same_svm_answer": 1.0,
+    "svm_macro_f1_change": 0.0,
+    "stack_macro_f1_change": 0.0014
+  },
+  "single_remove_snippet_notice_C0.1": {
+    "largest_svm_score_difference": 0.681845,
+    "share_of_songs_with_same_svm_answer": 0.9987,
+    "svm_macro_f1_change": 0.0,
+    "stack_macro_f1_change": -0.0003
+  },
+  "single_remove_unknown_markers_C0.1": {
+    "largest_svm_score_difference": 0.437816,
+    "share_of_songs_with_same_svm_answer": 0.9957,
+    "svm_macro_f1_change": -0.0003,
+    "stack_macro_f1_change": 0.0008
+  },
+  "single_normalize_unicode_C0.1": {
+    "largest_svm_score_difference": 1.942925,
+    "share_of_songs_with_same_svm_answer": 0.9544,
+    "svm_macro_f1_change": -0.0032,
+    "stack_macro_f1_change": 0.0
+  },
+  "single_remove_section_headers_C0.1": {
+    "largest_svm_score_difference": 1.577863,
+    "share_of_songs_with_same_svm_answer": 0.887,
+    "svm_macro_f1_change": -0.0136,
+    "stack_macro_f1_change": -0.0011
+  }
+}
