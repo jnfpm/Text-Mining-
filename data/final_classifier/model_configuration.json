@@ -1,0 +1,110 @@
+{
+  "implementation": "final_model.make_classifier",
+  "pipeline_order": [
+    "Unicode normalization",
+    "annotation cleaning",
+    "GenreStack"
+  ],
+  "normalization": {
+    "form": "NFC",
+    "preserve_lines": true,
+    "repair_mixed_script": false
+  },
+  "annotation_cleaning": {
+    "remove_section_headers": false,
+    "remove_performer_names": true,
+    "remove_production_credits": true,
+    "remove_unknown_markers": false,
+    "remove_bracket_symbols": false,
+    "remove_sung_brackets": false
+  },
+  "tfidf": {
+    "analyzer": "char",
+    "binary": false,
+    "decode_error": "strict",
+    "dtype": "float32",
+    "encoding": "utf-8",
+    "input": "content",
+    "lowercase": false,
+    "max_df": 0.9,
+    "max_features": 1500000,
+    "min_df": 5,
+    "ngram_range": [
+      2,
+      5
+    ],
+    "norm": "l2",
+    "preprocessor": null,
+    "smooth_idf": true,
+    "stop_words": null,
+    "strip_accents": null,
+    "sublinear_tf": true,
+    "token_pattern": "(?u)\\b\\w\\w+\\b",
+    "tokenizer": null,
+    "use_idf": true,
+    "vocabulary": null
+  },
+  "svm": {
+    "C": 0.1,
+    "class_weight": "balanced",
+    "dual": "auto",
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "loss": "squared_hinge",
+    "max_iter": 1000,
+    "multi_class": "ovr",
+    "penalty": "l2",
+    "random_state": 42,
+    "tol": 0.0001,
+    "verbose": 0
+  },
+  "layout_columns": [
+    "punctuated end",
+    "non-ASCII share",
+    "blank breaks",
+    "characters per line",
+    "verse markers",
+    "words",
+    "repeated line share",
+    "distinct word share"
+  ],
+  "trees": {
+    "early_stopping": true,
+    "l2_regularization": 5,
+    "learning_rate": 0.05,
+    "max_iter": 500,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 100,
+    "random_state": 42
+  },
+  "weighting": "inverse_f1",
+  "weight_formula": "1 / max(genre out-of-fold F1, 0.1)",
+  "stack_training_folds": 3,
+  "shuffle": true,
+  "seed": 42,
+  "genre_order": [
+    "country",
+    "misc",
+    "pop",
+    "rap",
+    "rb",
+    "rock"
+  ],
+  "input": "A sequence of complete lyric strings; no token truncation",
+  "excluded_inputs": [
+    "artist",
+    "title",
+    "year",
+    "views",
+    "sentiment",
+    "cluster labels"
+  ],
+  "sklearn": "1.9.1",
+  "search_choice": "eight_inverse_f1_19",
+  "source_sha256": {
+    "final_model.py": "f2f90338e0b4a9be52447500dc19644d011e4763b0fecfb841394820ca57c5e9",
+    "final_search.py": "635aea655e417b1e6702a4e2963612f0550b1bac1fea9128c98c35a6bcedfd3b",
+    "tools/lyric_cleaning.py": "fb8e16e0a069269ed17173d0301685c3bad2c102f765115b55379c788bf1d8c1",
+    "tools/text_quality.py": "4920e5ca2c5ac0b73d285c146e4315303ac9854656a99ecc9da918e29e048d34"
+  }
+}

@@ -1,0 +1,4061 @@
+{
+  "source": {
+    "sklearn": "1.9.1",
+    "seed": 42,
+    "folds": 3,
+    "partition": "exclude exact cleaned validation lyrics from training",
+    "preparation_sha256": "aae26b9dc77fea646fd3df8e8c757760383aafbd754c144512c2f9d298ec52dc",
+    "clean_train.csv": "cb6b550941b4874f0d2785f52967cc2b27711dc888d4a14b8b3a3c675f2f7245",
+    "final_model.py": "55b5876b7a66fe9f8cf1a75e744a8a5febc2f71b1ae91c6a506c544dce1f6899",
+    "lyric_cleaning.py": "fb8e16e0a069269ed17173d0301685c3bad2c102f765115b55379c788bf1d8c1",
+    "final_search.py": "c8f6ba6a7cc12f9d5826d584703a977620e1b439d050e2444e572235d0f5191e"
+  },
+  "margin": 0.002,
+  "order": [
+    "models",
+    "features",
+    "weighted",
+    "leaves",
+    "gap"
+  ],
+  "configs": {
+    "svm": {
+      "subset": "none",
+      "columns": [],
+      "settings": {},
+      "weighting": "none"
+    },
+    "zero_uniform_0": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_1": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_2": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_3": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_4": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_5": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_6": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_7": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_8": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_9": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_10": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_11": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_12": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_13": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_14": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_15": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_16": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_17": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_18": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_19": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_20": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_21": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_22": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_23": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_24": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_25": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_26": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_27": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_28": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_29": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_30": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_31": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_32": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_33": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_34": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_uniform_35": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "zero_inverse_f1_0": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_1": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_2": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_3": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_4": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_5": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_6": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_7": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_8": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_9": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_10": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_11": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_12": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_13": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_14": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_15": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_16": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_17": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_18": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_19": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_20": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_21": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_22": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_23": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_24": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_25": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_26": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_27": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_28": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_29": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_30": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_31": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_32": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_33": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_34": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "zero_inverse_f1_35": {
+      "subset": "zero",
+      "columns": [],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_uniform_0": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_1": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_2": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_3": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_4": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_5": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_6": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_7": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_8": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_9": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_10": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_11": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_12": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_13": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_14": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_15": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_16": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_17": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_18": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_19": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_20": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_21": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_22": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_23": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_24": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_25": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_26": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_27": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_28": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_29": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_30": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_31": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_32": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_33": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_34": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_uniform_35": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "four_inverse_f1_0": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_1": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_2": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_3": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_4": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_5": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_6": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_7": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_8": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_9": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_10": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_11": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_12": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_13": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_14": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_15": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_16": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_17": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_18": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_19": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_20": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_21": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_22": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_23": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_24": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_25": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_26": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_27": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_28": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_29": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_30": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_31": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_32": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_33": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_34": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "four_inverse_f1_35": {
+      "subset": "four",
+      "columns": [
+        "words",
+        "characters per line",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_uniform_0": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_1": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_2": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_3": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_4": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_5": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_6": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_7": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_8": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_9": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_10": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_11": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_12": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_13": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_14": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_15": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_16": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_17": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_18": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_19": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_20": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_21": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_22": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_23": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_24": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_25": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_26": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_27": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_28": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_29": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_30": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_31": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_32": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_33": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_34": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_uniform_35": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "uniform"
+    },
+    "eight_inverse_f1_0": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_1": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_2": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_3": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_4": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_5": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_6": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_7": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_8": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_9": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_10": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_11": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_12": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_13": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_14": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_15": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_16": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_17": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 1,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_18": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_19": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_20": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_21": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_22": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_23": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.05,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_24": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_25": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_26": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_27": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_28": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_29": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.08,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_30": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_31": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_32": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_33": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_34": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    },
+    "eight_inverse_f1_35": {
+      "subset": "eight",
+      "columns": [
+        "punctuated end",
+        "non-ASCII share",
+        "blank breaks",
+        "characters per line",
+        "verse markers",
+        "words",
+        "repeated line share",
+        "distinct word share"
+      ],
+      "settings": {
+        "early_stopping": true,
+        "l2_regularization": 5,
+        "learning_rate": 0.12,
+        "max_iter": 500,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 100,
+        "random_state": 42
+      },
+      "weighting": "inverse_f1"
+    }
+  }
+}

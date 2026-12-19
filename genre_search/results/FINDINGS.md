@@ -226,3 +226,39 @@ The top 3 were re-scored with 3 seeds (`tree_grid_confirm.csv`):
 
 The one-seed lead of +0.0021 shrinks to +0.0005 with 3 seeds: a lucky seed, not a better setting. The
 current trees stay. Learning rate 0.1 with 31 leaves and small leaves was the only clear loser (-0.0024).
+
+## 12. Classifier benchmark: is the linear SVM the best first model? (18-19 Dec)
+
+Script `genre_search/classifier_benchmark.py`, results `data/final_classifier/classifier_benchmark.csv`, log
+`logs/log_classifier_benchmark.txt`. Every classifier reads the same input as the final notebook: performer
+names and production credits removed, character 2-5 TF-IDF (sublinear, min_df 5, max_df 0.9), which gives
+867,614 n-grams. Each is trained on `clean_train` (107,746 songs) and scored on `clean_val` (26,937 songs).
+
+| Classifier | Macro F1 | Accuracy | Fit time | Converged |
+|---|---|---|---|---|
+| **LinearSVC (C=0.1, balanced)** | **0.5833** | **0.676** | 83 s | yes |
+| LogisticRegression (C=10, balanced) | 0.5781 | 0.659 | 1,703 s | no (300 iterations) |
+| RidgeClassifier (balanced) | 0.5656 | 0.636 | 451 s | yes |
+| SGDClassifier (hinge, balanced, default alpha) | 0.4791 | 0.566 | 17 s | yes |
+| ComplementNB (alpha 0.1) | 0.3949 | 0.647 | 4 s | yes |
+
+The linear SVM has the best macro F1 and is the fastest of the models that come close. Logistic regression is
+0.005 lower and 20 times slower, and it had not converged. Ridge is 0.018 lower. SGD would need its alpha tuned.
+Complement Naive Bayes has no class weights and almost never predicts country (F1 0.009) or R&B (0.000). Only
+the SVM has tuned settings (C from the grid in section 7), so the comparison slightly favours it.
+
+**Decision: the linear SVM stays as the first model.**
+
+## 13. Benchmark tests of the final model (19 Dec, 05:43-07:09)
+
+Notebook `notebooks/benchmark_tests.ipynb` (built by `results/build_benchmark_notebook.py`, run by
+`genre_search/run_benchmark_tests.py`), tables in `data/benchmark_tests/`. Validation songs, lyrics only.
+
+| Benchmark | Result |
+|---|---|
+| A. Guessing | best guess 0.167; SVM 0.583; final model 0.611 |
+| B. Second model | boosted trees 0.611 > random forest 0.598 > logistic regression 0.593 > SVM alone 0.583 |
+| C. Paired bootstrap (1,000) | gain +0.027, 95% interval [+0.021, +0.033] |
+| D. Near-duplicate lyrics | 640 songs share a fingerprint; 0.5865 ordinary folds vs 0.5856 grouped |
+| E. Logistic regression, C = 3/10/30 | 0.578 / 0.577 / 0.570 (31-44 min each) vs SVM 0.583 |
+| F. Out-of-fold scores | no folds 0.589; 3 folds 0.611; 5 folds 0.607 (-0.003 [-0.007, +0.000] vs 3 folds) |

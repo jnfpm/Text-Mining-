@@ -1,0 +1,50 @@
+running cells [3, 4, 5, 6, 8, 9, 10, 27, 29, 31, 33, 34]
+C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+finished 3
+finished 4
+finished 5
+finished 6
+finished 8
+finished 9
+finished 10
+finished 27
+finished 29
+finished 31
+finished 33
+finished 34
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_25792_a012af78839e4febb01a204dbf9237d4_84ffbe9fcf904afdac4b0998d0391cc2'
+Scores without folds: (107746, 6)
+
+Scores with five folds: (107746, 6)
+Minutes so far: 46.9
+
+no folds: validation macro F1 0.5893
+
+3 folds (final model): validation macro F1 0.6105
+
+5 folds: validation macro F1 0.6074
+
+                   model  SVM macro F1 on its training scores  SVM fits  \
+0               no folds                               0.7761         1   
+1  3 folds (final model)                               0.5859         3   
+2                5 folds                               0.5885         5   
+
+   macro F1  accuracy  F1 country  F1 misc  F1 pop  F1 rap   F1 rb  F1 rock  
+0    0.5893    0.6886      0.3847   0.8016  0.6878  0.8752  0.2858   0.5005  
+1    0.6105    0.6988      0.4145   0.8227  0.7011  0.8805  0.3331   0.5114  
+2    0.6074    0.6996      0.4100   0.8211  0.7034  0.8802  0.3214   0.5085  
+  compared with 3 folds  mean change    2.5%   97.5%  \
+0              no folds      -0.0212 -0.0268 -0.0154   
+1               5 folds      -0.0030 -0.0065  0.0003   
+
+   rounds better than 3 folds  
+0                       0.000  
+1                       0.051  
+<Figure size 1300x380 with 2 Axes>
+DONE

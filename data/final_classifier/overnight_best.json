@@ -1,0 +1,40 @@
+{
+  "subset": "eight",
+  "columns": [
+    "punctuated end",
+    "non-ASCII share",
+    "blank breaks",
+    "characters per line",
+    "verse markers",
+    "words",
+    "repeated line share",
+    "distinct word share"
+  ],
+  "settings": {
+    "early_stopping": true,
+    "l2_regularization": 5,
+    "learning_rate": 0.05,
+    "max_iter": 500,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 100,
+    "random_state": 42
+  },
+  "weighting": "inverse_f1",
+  "name": "eight_inverse_f1_19",
+  "macro": 0.6117929897274829,
+  "top": "eight_inverse_f1_3",
+  "gap": 0.0012168016840813367,
+  "margin": 0.002,
+  "source": {
+    "sklearn": "1.9.1",
+    "seed": 42,
+    "folds": 3,
+    "partition": "exclude exact cleaned validation lyrics from training",
+    "preparation_sha256": "aae26b9dc77fea646fd3df8e8c757760383aafbd754c144512c2f9d298ec52dc",
+    "clean_train.csv": "cb6b550941b4874f0d2785f52967cc2b27711dc888d4a14b8b3a3c675f2f7245",
+    "final_model.py": "55b5876b7a66fe9f8cf1a75e744a8a5febc2f71b1ae91c6a506c544dce1f6899",
+    "lyric_cleaning.py": "fb8e16e0a069269ed17173d0301685c3bad2c102f765115b55379c788bf1d8c1",
+    "final_search.py": "c8f6ba6a7cc12f9d5826d584703a977620e1b439d050e2444e572235d0f5191e"
+  },
+  "run": "07c5d9847770c1e4"
+}

@@ -1,0 +1,14 @@
+Training songs: 107,746, validation songs: 26,937
+TF-IDF matrix (107746, 867614) built in 7.3 minutes
+LinearSVC (ours, C=0.1): macro F1 0.5833 in 83 s
+LogisticRegression: macro F1 0.5781 in 1703 s
+SGDClassifier (hinge): macro F1 0.4791 in 17 s
+RidgeClassifier: macro F1 0.5656 in 451 s
+ComplementNB: macro F1 0.3949 in 4 s
+             classifier  macro F1  accuracy  fit seconds  converged  F1 country  F1 misc  F1 pop  F1 rap  F1 rb  F1 rock
+LinearSVC (ours, C=0.1)    0.5833    0.6761         83.0       True      0.3952   0.7573  0.6750  0.8736 0.3148   0.4840
+     LogisticRegression    0.5781    0.6586       1703.3      False      0.3926   0.7821  0.6435  0.8708 0.2944   0.4853
+        RidgeClassifier    0.5656    0.6362        450.7       True      0.3574   0.7726  0.6022  0.8679 0.3013   0.4924
+  SGDClassifier (hinge)    0.4791    0.5664         16.9       True      0.2523   0.5686  0.4988  0.8466 0.2710   0.4374
+           ComplementNB    0.3949    0.6468          4.0       True      0.0086   0.6125  0.6890  0.8125 0.0000   0.2469
+Total minutes: 45.0

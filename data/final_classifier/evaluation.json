@@ -1,0 +1,47 @@
+{
+  "macro_f1": 0.6085277494546355,
+  "svm_macro_f1": 0.583112465267451,
+  "accuracy": 0.6985558896684857,
+  "bootstrap_95_percent": {
+    "SVM macro F1": {
+      "2.5%": 0.5745587860682562,
+      "97.5%": 0.5909578336723168
+    },
+    "Final macro F1": {
+      "2.5%": 0.5997826141554617,
+      "97.5%": 0.6165820410512861
+    },
+    "Paired gain": {
+      "2.5%": 0.01930281645574603,
+      "97.5%": 0.03155170579354533
+    }
+  },
+  "bootstrap_repeats": 1000,
+  "seed": 42,
+  "training_songs": 107745,
+  "validation_songs": 26937,
+  "removed_training_copies": 1,
+  "tree_settings": {
+    "early_stopping": true,
+    "l2_regularization": 5,
+    "learning_rate": 0.05,
+    "max_iter": 500,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 100,
+    "random_state": 42
+  },
+  "layout_columns": [
+    "punctuated end",
+    "non-ASCII share",
+    "blank breaks",
+    "characters per line",
+    "verse markers",
+    "words",
+    "repeated line share",
+    "distinct word share"
+  ],
+  "weighting": "inverse_f1",
+  "model": "frozen_seven_leaf_credit_cleaning",
+  "removed_training_test_copies": 0,
+  "removed_validation_test_copies": 0
+}

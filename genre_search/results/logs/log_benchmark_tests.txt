@@ -1,0 +1,54 @@
+Windows will not go to sleep while the experiments run.
+2026-12-19 04:56:12 Waiting for final_search.py and run_classifier.py to finish
+2026-12-19 05:43:30 No other job for five minutes, starting the benchmarks
+C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-12-19 05:43:36 finished cell 3 after 0.1 minutes
+2026-12-19 05:43:37 finished cell 4 after 0.1 minutes
+2026-12-19 05:43:40 finished cell 5 after 0.2 minutes
+2026-12-19 05:43:57 finished cell 6 after 0.4 minutes
+2026-12-19 05:59:06 finished cell 8 after 15.6 minutes
+2026-12-19 05:59:13 finished cell 9 after 15.7 minutes
+2026-12-19 05:59:13 finished cell 10 after 15.7 minutes
+2026-12-19 05:59:14 finished cell 12 after 15.7 minutes
+2026-12-19 05:59:14 finished cell 13 after 15.7 minutes
+2026-12-19 05:59:38 finished cell 15 after 16.1 minutes
+2026-12-19 05:59:38 finished cell 16 after 16.1 minutes
+2026-12-19 06:01:01 finished cell 18 after 17.5 minutes
+2026-12-19 06:01:01 finished cell 19 after 17.5 minutes
+2026-12-19 06:01:09 finished cell 21 after 17.6 minutes
+2026-12-19 06:20:05 finished cell 22 after 36.6 minutes
+2026-12-19 07:09:38 finished cell 24 after 86.1 minutes
+2026-12-19 07:09:38 finished cell 26 after 86.1 minutes
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_5bcaab24c8344cc686aca459ae73972f_c46de2e8a2884fe38f8d663137d305b8'
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_a5934b45954f4a19a5a43e65c43fc8be_37d6873f8459489db47eab05fe4c28d5'
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_5bcaab24c8344cc686aca459ae73972f_d2a89a99ba154a5b9a3ea7a91c13f4e8'
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_d19085716e9148b0a7c20987b423ec7d_29f17f0b489c437f8d298e119fc1f595'
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_5bcaab24c8344cc686aca459ae73972f_30d95bb2656e4822bbbde87fd4d95a1a'
+Traceback (most recent call last):
+  File "C:\Users\CíceroSantos\text_mining_project\Text-Mining-\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 386, in main
+    del cache[rtype][name]
+        ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\CCEROS~1\\AppData\\Local\\Temp\\joblib_memmapping_folder_28412_5bcaab24c8344cc686aca459ae73972f_925848272f234a70ac2985b93fa711ae'
+2026-12-19 07:09:39 Benchmarks done in 86.1 minutes
