@@ -1,0 +1,5 @@
+setting,macro F1 (3 seeds),seed SD
+"current (0.08, 15 leaves, L2 1, msl 20, 200 trees)",0.6194,0.0004
+"grid #1 (0.05, 31 leaves, L2 1, msl 100)",0.6199,0.0003
+"grid #2 (0.05, 31 leaves, L2 1, msl 50)",0.6196,0.0001
+"grid #3 (0.05, 15 leaves, L2 1, msl 100)",0.6199,0.0005

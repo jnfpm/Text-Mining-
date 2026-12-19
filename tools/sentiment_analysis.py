@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+import nltk
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -24,6 +24,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import cohen_kappa_score
 from textblob import TextBlob
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+
 from scipy.stats import pearsonr
 from sklearn.feature_extraction.text import CountVectorizer
 from vaderSentiment.vaderSentiment import normalize
@@ -35,16 +37,12 @@ from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+WORD_ANALYZER = SentimentIntensityAnalyzer()
 RANDOM_STATE = 42
 LANGUAGE_CONFIDENCE = 0.80
-PRIMARY_COLOR = "#AD1457"
-SECONDARY_COLOR = "#D81B60"
-LIGHT_COLOR = "#F48FB1"
-WORD_CLOUD_COLORS = LinearSegmentedColormap.from_list(
-    "word_pinks", ["#4A1030", "#AD1457", "#D81B60", "#F48FB1"]
-)
+PRIMARY_COLOR = "#4166c4"
+SECONDARY_COLOR = "#597edb"
 SENTIMENT_ORDER = ["Negative", "Neutral", "Positive"]
-WORD_ANALYZER = SentimentIntensityAnalyzer()
 EMOTION_NAMES = [
     "anger",
     "anticipation",
@@ -57,6 +55,7 @@ EMOTION_NAMES = [
 ]
 
 DetectorFactory.seed = RANDOM_STATE
+nltk.data.path.insert(0, str(Path(__file__).resolve().parents[1] / "resources" / "nltk_data"))
 plt.rcParams.update(
     {"axes.titlecolor": SECONDARY_COLOR, "axes.titleweight": "normal"}
 )
@@ -224,7 +223,7 @@ def score_lyric_lines(df_sample, *, score_texts=None):
             textblob_subjectivity=("textblob_subjectivity", "mean"),
         )
     )
-    metadata_columns = ["song_key", "id", "title", "tag", "artist", "year"]
+    metadata_columns = ["song_key", "id", "title", "tag", "artist", "year", "year_source"]
     df_song = song_scores.merge(
         df_sample[metadata_columns],
         on="song_key",
@@ -236,7 +235,6 @@ def score_lyric_lines(df_sample, *, score_texts=None):
         classify_polarity
     )
     return df_lines, df_song
-
 
 
 def _score_line(text):
@@ -272,8 +270,8 @@ def score_lyrics_in_batches(df_sample, checkpoint_dir, batch_size=1000):
     if df_sample.empty or not df_sample["song_key"].is_unique:
         raise ValueError("Expected a non-empty song table with unique song keys.")
 
-    # Reuse checkpoints only for the same ordered songs, batch size and code.
-    columns = ["song_key", "id", "title", "tag", "artist", "year", "lyrics_clean"]
+
+    columns = ["song_key", "id", "title", "tag", "artist", "year", "year_source", "lyrics_clean"]
     fingerprint = hashlib.sha256(Path(__file__).read_bytes())
     fingerprint.update(pd.util.hash_pandas_object(df_sample[columns], index=False).to_numpy().tobytes())
     for package in ("pandas", "vaderSentiment", "textblob"):
@@ -311,7 +309,7 @@ def score_lyrics_in_batches(df_sample, checkpoint_dir, batch_size=1000):
                     "features": genre_features.to_dict(orient="tight"),
                 }
                 del lines
-                # Publish each checkpoint only after the compressed file is complete.
+
                 with NamedTemporaryFile(dir=folder, delete=False) as file:
                     temporary_path = Path(file.name)
                 try:
@@ -329,7 +327,7 @@ def score_lyrics_in_batches(df_sample, checkpoint_dir, batch_size=1000):
             if batch == 1 or batch % 5 == 0 or batch == batch_count:
                 print(f"Sentiment batches ready: {batch:,}/{batch_count:,}", flush=True)
 
-    # Every song contributes once per occupied interval, including across batches.
+
     arc = pd.concat(arcs)
     scores = ["vader_compound", "textblob_polarity"]
     weighted = arc[scores].mul(arc["song_count"], axis=0)
@@ -377,7 +375,7 @@ def summarize_metadata(df_song_primary):
             song_count=("song_key", "nunique"),
             vader_mean=("vader_compound", "mean"),
             textblob_mean=("textblob_polarity", "mean"),
-            vader_positive_share=(
+            positive_share=(
                 "vader_label",
                 lambda values: values.eq("Positive").mean(),
             ),
@@ -397,6 +395,7 @@ def summarize_metadata(df_song_primary):
 
     valid_years = df_song_primary[
         df_song_primary["year"].between(1900, 2024)
+        & df_song_primary["year_source"].isin(["observed", "recorded_correction"])
     ].copy()
     valid_years["decade"] = (valid_years["year"] // 10) * 10
     decade_summary = (
@@ -413,7 +412,7 @@ def summarize_metadata(df_song_primary):
 
 def summarize_song_arc(df_lines):
     """Average sentiment by song position, weighting every song equally."""
-    arc_lines = df_lines[df_lines["line_version"].eq("deduplicated")].copy()
+    arc_lines = df_lines[df_lines["line_version"].eq("all_lines")].copy()
     arc_lines["position_bin"] = pd.cut(
         arc_lines["line_position"],
         bins=np.linspace(0, 1, 11),
@@ -439,6 +438,7 @@ def summarize_sentiment_over_time(df_song_primary, min_songs=8):
     """Summarize valid release years and smooth over calendar years."""
     valid_years = df_song_primary[
         df_song_primary["year"].between(1900, 2024)
+        & df_song_primary["year_source"].isin(["observed", "recorded_correction"])
     ]
     year_summary_all = (
         valid_years.groupby("year")
@@ -488,8 +488,7 @@ def summarize_themes_and_emotions(df_sample, df_song_primary):
     }
 
     df_themes = df_song_primary.copy()
-    topic_by_song = pd.Series(topic_weights.argmax(axis=1), index=df_sample["song_key"])
-    df_themes["topic_id"] = df_themes["song_key"].map(topic_by_song)
+    df_themes["topic_id"] = topic_weights.argmax(axis=1)
     df_themes["topic_terms"] = df_themes["topic_id"].map(topic_terms)
     theme_summary = (
         df_themes.groupby(["topic_id", "topic_terms"])
@@ -524,6 +523,58 @@ def summarize_subjectivity(df_song_primary):
     )
 
 
+def validate_cleaning():
+    """Check that cleaning removes scrape noise but preserves sentiment cues."""
+    example = clean_lyrics(
+        "[Chorus]\nI DON'T want to go!!!\nWritten by Sample Writer\n"
+        "[Verse 1]\nMaybe tomorrow...\nEmbed"
+    )
+    assert "[Chorus]" not in example
+    assert "Written by" not in example
+    assert "DON'T" in example and "!!!" in example
+    assert get_lyric_lines(
+        "Stay!\nStay!\nGo.", deduplicate=True
+    ) == ["Stay!", "Go."]
+    return example
+
+
+def score_validation_examples():
+    """Score short example lines to inspect both tools' polarity behavior."""
+    examples = [
+        "I love this song!",
+        "I do not love this song.",
+        "I NEVER said I hated you!!!",
+        "I'm gonna be alright...",
+    ]
+    sentiment_analyzer = SentimentIntensityAnalyzer()
+    rows = [
+        {
+            "line": line,
+            "vader_compound": sentiment_analyzer.polarity_scores(line)["compound"],
+            "textblob_polarity": TextBlob(line).sentiment.polarity,
+        }
+        for line in examples
+    ]
+    return pd.DataFrame(rows)
+
+
+def summarize_chorus_sensitivity(df_song):
+    """Measure how retaining repeated lines changes scores and labels."""
+    sensitivity = df_song.pivot(
+        index="song_key",
+        columns="line_version",
+        values="vader_compound",
+    ).dropna()
+    sensitivity["absolute_score_change"] = (
+        sensitivity["all_lines"] - sensitivity["deduplicated"]
+    ).abs()
+    sensitivity["label_changed"] = (
+        sensitivity["all_lines"].map(classify_polarity)
+        != sensitivity["deduplicated"].map(classify_polarity)
+    )
+    return sensitivity
+
+
 def plot_sentiment_distribution(distribution):
     """Plot song-level VADER and TextBlob sentiment shares."""
     distribution.plot(
@@ -537,7 +588,6 @@ def plot_sentiment_distribution(distribution):
     plt.xticks(rotation=0)
     plt.tight_layout()
     plt.show()
-
 
 
 def plot_genre_sentiment(genre_summary):
@@ -557,8 +607,7 @@ def plot_genre_sentiment(genre_summary):
 
 def plot_song_arc(arc_summary):
     """Plot average sentiment from the first to the last lyric line."""
-    arc_summary[["vader_compound", "textblob_polarity"]].plot(
-    marker="o", figsize=(9, 4), color=[PRIMARY_COLOR, LIGHT_COLOR])
+    arc_summary[["vader_compound", "textblob_polarity"]].plot(marker="o", figsize=(9, 4))
     plt.title("Average sentiment across the song")
     plt.xlabel("Relative line position (first to last)")
     plt.ylabel("Mean sentiment score")
@@ -576,7 +625,6 @@ def plot_sentiment_over_time(year_summary):
     year_summary[["vader_median", "vader_rolling_median"]].plot(
         figsize=(10, 4),
         alpha=0.8,
-        color=[PRIMARY_COLOR, LIGHT_COLOR],
     )
     plt.title("VADER sentiment over time")
     plt.xlabel("Release year")
@@ -586,14 +634,13 @@ def plot_sentiment_over_time(year_summary):
 
 
 def plot_emotions(emotion_summary):
-    """Plot average NRC emotion proportions across genres."""
-    emotion_summary.mean().sort_values().plot(
-        kind="barh",
-        color=SECONDARY_COLOR,
-        figsize=(7, 4),
-    )
-    plt.title("Mean NRC emotion proportions across sampled songs")
-    plt.xlabel("Mean lexicon proportion")
+    """Compare mean NRC association proportions between genres."""
+    plt.figure(figsize=(10, 4))
+    sns.heatmap(emotion_summary, annot=True, fmt=".2f", cmap="Blues",
+                cbar_kws={"label": "Share of all NRC associations"})
+    plt.title("Mean NRC association proportions by genre")
+    plt.xlabel("Emotion category")
+    plt.ylabel("Genre")
     plt.tight_layout()
     plt.show()
 
@@ -611,10 +658,9 @@ def plot_subjectivity(df_song_primary):
     plt.tight_layout()
     plt.show()
 
-    ## Vocabulary Exploration
 
-def summarize_vocabulary(df_sample, top_n=20):   
-    #Count frequent words...                   
+def summarize_vocabulary(df_sample, top_n=20):
+
     vectorizer = CountVectorizer(
         stop_words="english",
         ngram_range=(1, 2),
@@ -631,7 +677,7 @@ def plot_vocabulary(frequencies, top_terms):
     """Plot a word cloud next to the most frequent terms."""
     cloud = WordCloud(
         background_color="white", max_words=120, width=700, height=400,
-        colormap=WORD_CLOUD_COLORS,
+        colormap="Blues",
         random_state=RANDOM_STATE,
         prefer_horizontal=1.0,
         font_path=plt.matplotlib.font_manager.findfont("DejaVu Sans"),
@@ -748,7 +794,10 @@ def build_sentiment_features(df_lines, df_song_primary):
 def evaluate_genre_classification(df_features, df_sample, n_splits=5):
     """Compare genre classifiers using sentiment features, TF-IDF, or both."""
     data = df_features.merge(df_sample[["song_key", "lyrics_clean"]], on="song_key")
-    sentiment_cols = [c for c in df_features.columns if c not in ("song_key", "tag")]
+    sentiment_cols = [
+        "vader_mean", "vader_std", "vader_pos_share", "vader_neg_share",
+        "textblob_mean", "textblob_std", "subjectivity_mean",
+    ]
     text = ("text", TfidfVectorizer(
         stop_words="english", min_df=3, max_features=3000,
         token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z']+\b"), "lyrics_clean")
@@ -768,7 +817,7 @@ def evaluate_genre_classification(df_features, df_sample, n_splits=5):
     for name, (blocks, model) in setups.items():
         pipeline = Pipeline([("features", ColumnTransformer(blocks)), ("model", model)])
         scores = cross_validate(pipeline, data, data["tag"], cv=cv,
-                                scoring=["accuracy", "f1_macro"])
+                                error_score="raise", scoring=["accuracy", "f1_macro"])
         rows[name] = {
             "accuracy": scores["test_accuracy"].mean(),
             "macro_f1": scores["test_f1_macro"].mean(),

@@ -1,65 +1,45 @@
-# Text-Mining-
+# Group 12: lyrics, genre and emotion
 
-Text Mining project 2026/27: genre identification and sentiment analysis of song lyrics.
-Each song gets one of six genres (country, misc, pop, rap, rb, rock) **from its lyrics only**.
+The project predicts one of six recorded genres from lyrics and studies sentiment in a reproducible English-language sample. Four executed notebooks form the main report; a fifth contains optional theory and commented experiments.
 
-## Notebooks (read in this order)
+## Run the project
 
-```
-Notebooks/
-  EDA.ipynb                    missing values, duplicates, genre balance, artists, years
-  preprocessing.ipynb          artist / year fixes, unicode, duplicates, clustering
-  sentiment_analysis.ipynb     sentiment and emotions per genre
-  classification_model.ipynb   genre classification: model selection, Optuna, final model, explanations
-```
+Use Python 3.12. From the extracted project folder:
 
-## Genre classification
-
-`Notebooks/classification_model.ipynb` runs everything with **Run All**:
-
-1. the English songs cleaned by `Notebooks/preprocessing.ipynb`, split once into 80% training and 20% validation, balanced by genre (artists and copies of a song never cross the split)
-2. ModernBERT vs RoBERTa on a pilot sample: RoBERTa won and is the final model (validation macro F1 0.622, Kaggle 0.6305)
-3. an Optuna search of cleaning options and hyperparameters of the winner
-4. the final training on all training songs, the evaluation on the validation songs and the explanations
-5. the submission in `data/submission.csv`
-
-**Run All works on any computer, on the CPU.** The model selection and the Optuna search took
-about 6 hours on our 16 GB NVIDIA GPU, so their training lines are commented and our saved
-results (`data/final_model/selection.json`, `search_trials.csv`, `final_settings.json`) are
-loaded. The final RoBERTa is trained with our winning settings, written out in their own cell.
-`data_percentage`, the first line of the first code cell, sets the share of the songs:
-`0.001` (the default) runs the whole notebook in about 15 minutes on a CPU; `1` uses all the
-songs. To repeat our full run, set `data_percentage = 1` and remove the `#` signs of the CUDA,
-selection and search lines (about 11 hours on a GPU).
-
-The outputs saved in the notebook are from our full GPU run. Running it writes new results
-to `data/final_model/` (and replaces the local `weights.pt`, about 500 MB, which is too big for
-GitHub).
-
-```
-classification/
-  config.py                  folders, seeds, genres, the starting settings, the search space, time budgets
-  preprocessing_pipeline.py  lyric cleaning options
-  classification_model.py    training, prediction, per-genre bias and metrics
-  hyperparameter_search.py   comparison of ModernBERT and RoBERTa and the Optuna search
-  figures.py                 comparison, errors, confusion matrix and explainable AI plots
-  main.py                    the final training without the notebook: python -m classification.main
-  model_selection.py         the 24-hour model selection: python -m classification.model_selection --hours 24
-  song_reader.py             tokenizer and the passages of each song
-  song_network.py            the transformer and its genre layer
-tools/                       cleaning, data, Genius API, clustering and sentiment helpers
-data/                        train.csv, test.csv, sample_submission.csv, excluded_ids.txt
-```
-
-Run the scripts from the project folder. The 24-hour comparison of seven model families is
-archived in `past_models/`. The full history of the experiments (old models,
-reports of every run) is on the `Cicero` branch, tag `cicero-backup-2026-12-15`.
-
-## Installation
-
-```
+```powershell
 python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
 
-This installs the CPU build of PyTorch. For an NVIDIA GPU, install the CUDA build first:
-`python -m pip install torch --index-url https://download.pytorch.org/whl/cu128`.
+Place the competition files in `data/train.csv`, `data/test.csv` and `data/sample_submission.csv`. Keep the extracted folder structure. Run **Restart Kernel and Run All** in this order:
+
+1. `notebooks/1_EDA.ipynb`: project abstract, research questions and exploration.
+2. `notebooks/2_preprocessing.ipynb`: text repair, duplicate checks, recorded metadata corrections and train/validation exports.
+3. `notebooks/3_sentiment_analysis.ipynb`: lexicon-based analysis, aggregation checks and descriptive comparisons.
+4. `notebooks/4_classifier.ipynb`: the complete classifier, evaluation, independent final refit and submission.
+
+`notebooks/5_appendix.ipynb` contains additional explanations and historical experiment code. Its experimental cells are commented and do not run by default.
+
+## Classifier
+
+The complete model is defined inside notebook 4: character TF-IDF, a linear SVM and boosted trees using six SVM scores and eight lyric-layout measurements. Its only imported preprocessing utilities are shared Unicode and annotation-cleaning functions. The classifiers receive lyrics only; genre is the target and ID only associates predictions with rows. Artist, title, year and views are not classifier inputs or grouping variables.
+
+The prediction pipeline embeds normalization and removal of recognized performer headers and production credits, including standalone credit lines. Calling `fit` and `predict` applies those steps automatically. It reads entire lyrics and requires no GPU or distributed model weights.
+
+The chosen hyperparameters are a literal dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the parameters frozen for the deadline run. Run All has no dependency on a search-session variable or parameter JSON. Only an explicit decision to uncomment that cell starts a new search, which can take hours; the ordinary Run All uses the recorded configuration immediately.
+
+The final classification execution completed both fits and the submission in 41.5 minutes on our machine. This is a full training notebook; runtime depends on the computer. Its final refit trains on the retained labelled songs and writes `data/final_classifier/submission.csv`. Historical complete-fold search results are included as CSV evidence; they used the preceding cleaning version and do not replace the revised validation result. The revised cleaning was evaluated with parameters fixed before viewing validation results.
+
+## Sentiment and metadata
+
+Sentiment analysis is a separate project objective. VADER, TextBlob and NRC are exploratory lexical signals, not human sentiment ground truth. The main sample contains 2% of each training genre before English-language filtering. The song arc preserves original line positions; the sensitivity analysis compares repeated and deduplicated lines. Primary temporal summaries exclude imputed years.
+
+Metadata corrections are supplied as a small recorded lookup table, so preprocessing requires no Genius API key. English tokenizer tables and WordNet are included under `resources/`; after package installation, notebook execution needs no additional downloads.
+
+## Delivery
+
+The ZIP includes notebooks with outputs, required utilities, Python requirements, language resources, concise experiment evidence and the submission CSV. It excludes song datasets, fitted genre weights, virtual environments, caches and historical classifier/search scripts.
+
+Macro F1 is the primary selection and evaluation metric. Accuracy, per-genre precision/recall/F1 and normalized confusion matrices provide context. Bootstrap intervals describe sampling variation conditional on the fitted predictions; they do not undo previous exploration or establish universal superiority.
+
+The wider Cicero branch contains additional historical work outside this delivery. Its old experiment scripts are not dependencies of the submitted notebooks.

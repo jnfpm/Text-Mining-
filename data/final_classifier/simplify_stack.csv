@@ -1,0 +1,8 @@
+setting,layout numbers,macro F1,seed SD,columns
+"tuned trees, 16 layout",16,0.6224,0.0006,
+"default trees, 16 layout",16,0.6196,0.0008,
+"default trees, top 8 layout",8,0.6174,0.0001,"punctuated end, non-ASCII share, blank breaks, characters per line, verse markers, words, repeated line share, distinct word share"
+"default trees, top 4 layout",4,0.6114,0.0009,"punctuated end, non-ASCII share, blank breaks, characters per line"
+"default trees, top 2 layout",2,0.6039,0.0001,"punctuated end, non-ASCII share"
+"default trees, top 0 layout",0,0.601,0.0003,
+"tuned trees, top 8 layout",8,0.6194,0.0004,"punctuated end, non-ASCII share, blank breaks, characters per line, verse markers, words, repeated line share, distinct word share"

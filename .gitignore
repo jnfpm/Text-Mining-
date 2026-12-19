@@ -1,5 +1,6 @@
 # Environment variables - never commit secrets
 .env
+.env.off
 
 
 # Virtual environment
@@ -17,28 +18,26 @@ __pycache__/
 .idea/
 .DS_Store
 
-# Local cache and run logs (regenerable, results are in the json reports)
+.Rhistory
+.RData
+.Ruserdata
+data/predictions*.csv
+*.keras
+*.joblib
+
+# Project virtualenv
+.venv/
 data/cache/
+
+# Run logs (progress bars, results are in the json reports)
 reports/*.log
 
-# Virtual environment of the project (each person creates their own)
-.venv/
-
-# Experiment reports stay on the Cicero branch (backup tag cicero-backup-2026-12-15)
-reports/
-
-# The final model weights are about 600 MB, too big for GitHub
-data/final_model/weights.pt
-
-# Outputs of the 24-hour selection script (python -m classification.model_selection)
-data/model_selection/
-
-# Everything the classification notebook writes when it runs (settings, scores, figures,
-# weights and the submission); the saved split and the saved results of our GPU run stay in git,
-# because the notebook loads them instead of running the selection and the search again
-data/final_model/*
-!data/final_model/splits.csv
-!data/final_model/selection.json
-!data/final_model/search_trials.csv
-!data/final_model/final_settings.json
-data/submission.csv
+# Saved fitted models (hundreds of MB each, too big for GitHub)
+saved_models/
+reports/selection_*/
+reports/delivery_validation/
+reports/final_revision/
+reports/final_delivery_main/
+delivery/
+data/final_classifier/overnight_before_duplicate_filter/
+data/final_classifier/overnight.log
