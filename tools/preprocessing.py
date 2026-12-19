@@ -1,14 +1,8 @@
-# Preprocessing - artist, year and duplicate fixes used by notebooks/2_preprocessing.ipynb
-
 import re
 
 import pandas as pd
 from tools.utils import artist_from_title, get_info_batch, median_years
 
-
-#_____ BASE PREPROCESSING FUNCTIONS/ PIPELINE _____#
-
-##Functions that fix inconsistencies
 
 def fix_all_translation_artists(df):
     """Return a copy with Genius translation-account artists inferred from titles.
@@ -74,9 +68,8 @@ def correct_pre_years(treshold, data, split_name, suspicious_year_threshold=1800
           f"{suspicious.sum()} suspicious; {not_found.sum()} not found")
     return data, resolved_ids, suspicious_ids, not_found_ids
 
-## Duplicates
 
-def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
+def remove_duplicated_lyrics(x_train, y_train, x_test):
     """Remove duplicate lyrics from train while leaving test unchanged.
 
     Within a repeated train-lyrics group, prefer a title without version clues
@@ -86,19 +79,15 @@ def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
     recording reliably.
 
     After within-train deduplication, remove train rows whose lyrics also occur
-    in test. Inputs and outputs retain their original row indexes and target
-    types; targets remain aligned with their feature rows.
+    in test. Only the test lyrics are read; no test labels are used. Outputs
+    retain their original row indexes, and the train targets remain aligned
+    with their feature rows.
     """
-    for name, features, target in (
-        ('train', x_train, y_train),
-        ('test', x_test, y_test),
-    ):
+    for name, features in (('train', x_train), ('test', x_test)):
         if 'lyrics' not in features.columns:
             raise ValueError(f"x_{name} must contain a 'lyrics' column.")
-        if len(features) != len(target):
-            raise ValueError(
-                f"x_{name} and y_{name} must have the same number of rows."
-            )
+    if len(x_train) != len(y_train):
+        raise ValueError("x_train and y_train must have the same number of rows.")
 
     variant_cues = (
         (re.compile(r'\b(?:cover|tribute|karaoke|instrumental)\b', re.I), 100),
@@ -161,10 +150,8 @@ def remove_duplicated_lyrics(x_train, y_train, x_test, y_test):
         x_train.iloc[retained_positions].copy(),
         y_train.iloc[retained_positions].copy(),
         x_test.copy(),
-        y_test.copy(),
     )
 
-##Filling in Nan
 
 def imputing_years(dataset, training_dataset):
     """Impute missing years using training artist medians and an overall fallback.
@@ -191,78 +178,3 @@ def imputing_years(dataset, training_dataset):
     artist_imputations = artists.map(artist_medians)
     result['year'] = years.fillna(artist_imputations).fillna(overall_median)
     return result
-
-
-#_____ PREPROCESSING FOR GENRE CLASSIFICATION _____#
-
-import os
-import time
-import nltk
-import pandas as pd
-import requests
-from dotenv import load_dotenv
-from unidecode import unidecode
-from nltk.tokenize.treebank import TreebankWordDetokenizer
-
-def ensure_nltk_data():
-    """Download the corpora used by the text-preprocessing functions if missing."""
-    required = ['punkt', 'stopwords', 'wordnet']
-    for resource in required:
-        try:
-            nltk.data.find(resource)
-        except LookupError:
-            nltk.download(resource)
-
-
-ensure_nltk_data()
-
-load_dotenv(override=True)   # override=True: re-read .env even if the variable was already loaded earlier in this kernel
-token = os.getenv('GENIUS_API_KEY')
-
-# basic functions that will probably be needed to clean/preprocess the Lyrics
-
-def removing_stopwords(lyrics):
-    '''Remove stopwords from the lyrics'''
-    stopwords = nltk.corpus.stopwords.words('english') #defines a list of stopwords in english
-    lyrics = [word for word in lyrics if word not in stopwords]
-    return lyrics
-
-def clean_lyrics(lyrics):
-    '''Remove unwanted characters and patterns from the lyrics
-    Not removing words between parentheses because they usually represent choruses example: "I need you (need you)".'''
-    
-    lyrics = unidecode(lyrics)  # Convert to ASCII (basically takes accentuation)
-    lyrics = re.sub(r'\[.*?\]', '', lyrics)  # Remove text within brackets
-    lyrics = lyrics.lower() #ower case all the lyrics
-    lyrics = re.sub(r'[^a-zA-Z0-9\s]', '', lyrics)  # Remove special characters
-    lyrics = re.sub(r'\s+', ' ', lyrics)  # replace multiple spaces with a single space
-    return lyrics.strip()  # remove leading and trailing whitespace
-
-def tokenize_lyrics(lyrics):
-    '''Tokenize the lyrics and remove unwanted characters like abreviations and contractions'''
-    tokenized_text = nltk.tokenize.word_tokenize(clean_lyrics(lyrics)) #separate the lyrics into tokens
-
-    tokenized_text = [re.sub("'m","am",token) for token in tokenized_text]
-    tokenized_text = [re.sub("n't","not",token) for token in tokenized_text]
-    tokenized_text = [re.sub("'s","is",token) for token in tokenized_text]
-    return tokenized_text
-
-# turning tokens into lemmas (using literally the function from class notebooks)
-def lemmatize_all(token, list_pos=["n","v","a","r","s"]):
-    """Apply WordNet lemmatization for each requested part-of-speech tag.
-
-    Inputs are one token and an ordered list of WordNet POS tags. The function
-    repeatedly updates the token with each lemmatization pass and returns the
-    final lemma.
-    """
-    wordnet_lem = nltk.stem.WordNetLemmatizer() 
-
-    return [wordnet_lem.lemmatize(token, arg_1) for arg_1 in list_pos] #only difference: comprehension instead of for loop, but same result
-
-#in case we need steemming instead of lemmatization
-def stemming_all(token):
-    """Apply Porter stemming to a token."""
-    porter_stemmer = nltk.stem.PorterStemmer()
-    return [[porter_stemmer.stem(token) for token in token]]
-
-#______ PREPROCESSING FOR SENTIMENT ANALYSIS _____#

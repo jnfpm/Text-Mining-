@@ -1,5 +1,6 @@
 # Environment variables - never commit secrets
 .env
+.env.off
 
 
 # Virtual environment
@@ -24,7 +25,7 @@ data/predictions*.csv
 *.keras
 *.joblib
 
-# Project virtualenv (CUDA PyTorch)
+# Project virtualenv
 .venv/
 data/cache/
 
@@ -34,3 +35,9 @@ reports/*.log
 # Saved fitted models (hundreds of MB each, too big for GitHub)
 saved_models/
 reports/selection_*/
+reports/delivery_validation/
+reports/final_revision/
+reports/final_delivery_main/
+delivery/
+data/final_classifier/overnight_before_duplicate_filter/
+data/final_classifier/overnight.log

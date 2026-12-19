@@ -1,4 +1,4 @@
-# Lyric cleaning - functions that clean brackets, headers, credits and punctuation
+
 
 import re
 import unicodedata
@@ -171,9 +171,9 @@ def remove_punctuation(text):
     return result.strip(" ")
 
 
-# --- Incomplete transcriptions ---
-# Some songs start with a notice like "Lyrics from Snippet" or "[Lyrics from the snippets]":
-# only part of the song was heard. The notice is not part of the lyrics.
+
+
+
 _SNIPPET_NOTICE = re.compile(
     r"^[\s\[\(\*]*lyrics\s+from\b[^\n]{0,40}?\bsnippets?\b[^\n]{0,40}$",
     re.IGNORECASE | re.MULTILINE,
@@ -204,7 +204,7 @@ def transcription_flags(text):
     if _SNIPPET_NOTICE.search(text):
         is_snippet = 1
 
-    # Count the brackets that only hold an unknown-word marker, like [?] or [inaudible]
+
     unknown_markers = 0
     for match in _BRACKETS.finditer(text):
         content = match.group(1).strip()
@@ -213,7 +213,7 @@ def transcription_flags(text):
     return {"is_snippet": is_snippet, "unknown_markers": unknown_markers}
 
 
-# The same letter three or more times in a row ("ooooh", "yeaaah")
+
 _STRETCHED_LETTERS = re.compile(r"([^\W\d_])\1{2,}")
 
 

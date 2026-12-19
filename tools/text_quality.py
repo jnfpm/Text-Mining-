@@ -1,5 +1,3 @@
-# Text quality - unicode normalization of the lyrics
-
 """Unicode-safe lyric normalization and reproducible character diagnostics.
 
 UTF-8 is the file encoding. ISO-8859-14 (Latin-8) compatibility is only a
@@ -21,15 +19,15 @@ _PUNCTUATION = str.maketrans({
     "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "―": "-",
     "…": "...",
 })
-# Keep ZWJ/ZWNJ: these have linguistic and emoji meaning. A zero-width
-# space marks a boundary; BOM, soft hyphens and directional marks do not.
+
+
 _FORMAT = str.maketrans({
     "\u200b": " ", "\ufeff": "", "\u00ad": "", "\u2060": "",
     **{chr(cp): "" for cp in (0x200E, 0x200F, *range(0x202A, 0x202F),
                               *range(0x2066, 0x206A))},
 })
-# This corpus overwhelmingly contains Cyrillic IE inside otherwise Latin words.
-# Deliberately do not generalize this to transliteration or all confusables.
+
+
 _CYRILLIC_IE = str.maketrans({"е": "e", "Е": "E"})
 _C1 = {}
 for _cp in range(0x80, 0xA0):
@@ -37,7 +35,7 @@ for _cp in range(0x80, 0xA0):
         _C1[_cp] = bytes([_cp]).decode("cp1252")
     except UnicodeDecodeError:
         _C1[_cp] = " "
-# NEL is a genuine Unicode line ending; do not reinterpret it as an ellipsis.
+
 _C1[0x85] = "\n"
 
 
@@ -66,7 +64,7 @@ def _repair_mixed_word(match):
     if "е" not in word and "Е" not in word:
         return word
     latin = sum(character_kind(c) == "latin_letter" for c in word)
-    # Only IE may be non-Latin, and at least half of the word must be Latin.
+
     if latin and latin * 2 >= len(word) and all(
         character_kind(c) == "latin_letter" or c in "еЕ" for c in word
     ):
@@ -93,10 +91,10 @@ def normalize_lyrics(text, *, repair_mixed_script=False, preserve_lines=True):
             return text
         raise TypeError("lyrics must be a string or a missing scalar")
     text = ud.normalize("NFC", text.replace("\r\n", "\n").replace("\r", "\n"))
-    # These code points are a recognizable legacy artifact, not a file re-decode.
+
     text = text.translate(_C1).translate(_PUNCTUATION)
-    # In this scrape, zero-width spaces also occur inside English words. Remove
-    # only those inside Latin-letter runs; preserve a boundary in other contexts.
+
+
     def inside_latin_word(match):
         left, right = match.group(1), match.string[match.end()]
         if character_kind(left) == character_kind(right) == "latin_letter":
