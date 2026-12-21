@@ -149,14 +149,14 @@ def plot_results(results, path=None):
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), constrained_layout=True)
     genres = pd.DataFrame(results["genre_impact"]).sort_values("pct_lost_if_dropped")
-    axes[0].barh(genres["tag"], genres["pct_lost_if_dropped"], color="#ca5288")
+    axes[0].barh(genres["tag"], genres["pct_lost_if_dropped"], color="#4166C4")
     axes[0].set(xlabel="% of genre removed", title="Dropping Latin-8 failures biases genres", xlim=(0, 65))
     for i, pct in enumerate(genres["pct_lost_if_dropped"]):
         axes[0].text(pct + .6, i, f"{pct:.1f}%", va="center", fontsize=10)
     stages = results["normalization_stages"]
     counts = [s["latin8_incompatible_rows"] for s in stages]
     axes[1].bar(["Original", "Normalize\nUnicode", "+ optional\nе → e repair"], counts,
-                color=["#ca5288", "#8d76b5", "#537d93"])
+                color=["#4166C4", "#9BABC7", "#597EDB"])
     axes[1].set(ylabel="Lyrics incompatible with Latin-8", title="Compatibility is a diagnostic, not a target", ylim=(0, max(counts) * 1.17))
     for i, count in enumerate(counts):
         axes[1].text(i, count + 900, f"{count:,}", ha="center", fontsize=10)

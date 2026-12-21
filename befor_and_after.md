@@ -2,7 +2,7 @@
 
 Branch `Cicero`, 21 December 2026. This file is for the group: it says what changed in each notebook, why, and how we checked it. The full plan is in `improvements.md` and every decision is logged in `DECISIONS.md` (section 9).
 
-**What did not change.** The classifier (notebook 4) has exactly the same code, settings and submission. The `id`, `lyrics` and `tag` columns of `data/clean_train.csv`, `clean_val.csv` and `clean_test.csv` are identical to before (107,746 / 26,937 / 33,742 rows), so the model sees the same data. Validation macro F1 stays **0.6085**. The Kaggle score of the submitted file is **0.6281**. These two numbers come from different song sets, so they are not compared with each other. Year handling (corrections, imputation, which years are plotted) was not changed, as agreed. The sentiment notebook was not changed either (see below).
+**What did not change.** The classifier (notebook 4) gives exactly the same results and submission (one setting, `max_features`, was changed with no effect; see below). The `id`, `lyrics` and `tag` columns of `data/clean_train.csv`, `clean_val.csv` and `clean_test.csv` are identical to before (107,746 / 26,937 / 33,742 rows), so the model sees the same data. Validation macro F1 stays **0.6085**. The Kaggle score of the submitted file is **0.6281**. These two numbers come from different song sets, so they are not compared with each other. Year handling (corrections, imputation, which years are plotted) was not changed, as agreed. The sentiment notebook keeps its analysis and text; only its chart colours changed (see below).
 
 ## Visual summary
 
@@ -14,8 +14,8 @@ What moved where:
 flowchart LR
     E["1_EDA<br/>featured-artist counts<br/>most-viewed artists"] --> A1["5_appendix<br/>EDA supporting descriptions"]
     P["2_preprocessing<br/>structure clustering<br/>(21,882 proposed relabels)"] --> A2["5_appendix<br/>Structure clustering: not adopted"]
-    S["3_sentiment_analysis"] --> S2["unchanged<br/>(colleague's version)"]
-    C["4_classifier"] --> C2["same code and submission<br/>new conclusion text"]
+    S["3_sentiment_analysis"] --> S2["same analysis and text<br/>blue charts only"]
+    C["4_classifier"] --> C2["same results and submission<br/>max_features=None, new conclusion text"]
 ```
 
 How the songs flow through preprocessing (now one table at the end of notebook 2):
@@ -30,6 +30,34 @@ flowchart LR
 
 Every screenshot below is taken from the real notebooks: "Before" is the version committed on 21 December before this work, "After" is the current version. Click an image to see it full size.
 
+## One colour palette for the whole project
+
+All charts and headings now use the classifier notebook's blues: `#4166C4` (main), `#597EDB` (titles, h3 headings), `#9BABC7` (light) and `#1F3A7A` (dark). Before, EDA, preprocessing and sentiment used pinks. Only colour values changed. EDA, sentiment and the appendix elbow chart were rerun and compared. EDA and the elbow chart give exactly the same numbers. In sentiment, every number quoted in the text is the same (107,436 English songs, Spearman 0.582, agreement 55.4%, kappa 0.303, TextBlob 58.1% neutral). A handful of songs (about 6 of 107,436) got a different label than in the saved run, which moves two printed shares in the fourth decimal and one median view count from 151 to 150.
+
+| Before (pink) | After (classifier blue) |
+|---|---|
+| `#AD1457` main pink | `#4166C4` |
+| `#D81B60` title pink | `#597EDB` |
+| `#F48FB1` light pink | `#9BABC7` |
+| `#4A1030`, `#880E4F` dark pinks | `#1F3A7A` |
+| sentiment labels green / grey / red | positive `#4166C4`, neutral `#E3E8F2`, negative `#9BABC7` |
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/colour_eda_heatmap_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/colour_eda_heatmap_after.png" width="100%"></td>
+</tr>
+</table>
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/colour_sentiment_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/colour_sentiment_after.png" width="100%"></td>
+</tr>
+</table>
+
 ## Size of the notebooks
 
 | Notebook | Cells before | Cells after | Markdown characters before → after |
@@ -37,7 +65,7 @@ Every screenshot below is taken from the real notebooks: "Before" is the version
 | 1_EDA | 98 | 91 | 17,220 → 17,186 |
 | 2_preprocessing | 84 | 75 | 17,460 → 13,848 |
 | 3_sentiment_analysis | 87 | 87 | unchanged |
-| 4_classifier | 42 | 42 | 24,252 → 24,158 |
+| 4_classifier | 42 | 42 | 24,252 → 24,292 |
 | 5_appendix | 25 | 42 | the material moved out of notebooks 1 and 2 |
 
 The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 moved to the appendix with their saved outputs, and their code stays commented there.
@@ -47,12 +75,12 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 | Before | After | Why |
 |---|---|---|
 | No project abstract or research questions, although notebook 4 pointed to them. | Abstract, three research questions and two related studies (Fell and Sporleder 2014; Napier and Shamir 2018) at the start. | The brief asks for an abstract and related work; every notebook now answers one of these questions. |
-| Pie chart of genres. | Bar chart with counts and percentages (pop 41.3% … country 2.6%, 16 pop songs per country song). | Bars are easier to compare; the shares explain why we use macro F1. |
-| Artist ranking only. | Ranking next to real titles: `Genius English Translations` (555 records) has titles like "Ferbinho - Lionel English Translation", which is why preprocessing can recover the artist. | Shows the evidence behind the correction instead of only announcing it. |
+| Pie chart of genres. | The original pie chart and its text are kept (now in the blue palette). A bar chart was tried and dropped. | The counts are printed just above it, and the text gives the shares (pop 41.3% … country 2.6%) that explain why we use macro F1. *(updated after group review: original kept)* |
+| Artist ranking only. | The original ranking and text are kept, plus a table of `Genius English Translations` records with their titles ("Ricky Martin - Náufrago English Translation"), and one sentence saying the artist before the dash is what preprocessing recovers. | Shows that we saw the problem in the titles, not only in the counts. *(updated after group review: original kept)* |
 | Count of years before 1900 only. | Examples of records with year 1 next to real 19th-century texts (Dickens 1846, Marx 1867). | Not every old year is an error, so we review them instead of deleting them. |
 | Duplicate counts. | Same counts plus one conflicting example (the same Stevie Wonder lyrics labelled `rb` and `pop`). | Keeping one copy does not tell us which genre is true. |
-| Literary `misc` texts mentioned in passing. | Small table of the top `misc` credits (Emily Dickinson, KJV Bible, Abraham Lincoln) with their line counts and line lengths. | Explains why `misc` lyrics are so long and why `misc` sentiment mixes text types. |
-| Ends with a list of steps. | Ends with a table "evidence → decision". | Links every preprocessing step to what EDA found. |
+| Literary `misc` texts mentioned in passing. | The original text is kept. The top-3 artists per genre table is followed by a `misc` table with artist, an example title and song count (Emily Dickinson "I could not drink it Sweet" 74, Abraham Lincoln 59, Holy Bible (KJV) "Esther 8" 50). | The titles show that `misc` holds poems, speeches and scripture, which explains its long lyrics. *(updated after group review: original kept)* |
+| Ends with a list of steps. | The original five-step plan is kept. Only step 4 now says the clustering experiment was not adopted and is kept in the appendix. | The list already links each step to the EDA findings. *(updated after group review: original kept)* |
 | Collaboration counts and most-viewed artists. | Moved to the appendix. | Descriptive only; nothing later depends on them. |
 
 ### Screenshots: 1_EDA
@@ -67,7 +95,7 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 </tr>
 </table>
 
-**Genre balance.** The pie chart became a bar chart with counts and percentages.
+**Genre balance.** The original pie chart and text are kept; only the colours changed to the classifier blue.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -77,7 +105,7 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 </tr>
 </table>
 
-**Artist frequency.** The ranking now shows real titles, which explain why the translation account can be corrected.
+**Artist frequency.** The original text and ranking, plus a table of `Genius English Translations` records with their titles.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -107,7 +135,7 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 </tr>
 </table>
 
-**Who is behind `misc`?** A small table of the top `misc` credits and their layout replaces a long artist list.
+**Who is behind `misc`?** The original text, the top-3 artists per genre, and a `misc` table with artist, title and song count.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -117,7 +145,7 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 </tr>
 </table>
 
-**From EDA to preprocessing.** The closing list became an evidence → decision table.
+**From EDA to preprocessing.** The original plan list is kept (step 4 now points to the appendix).
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -132,15 +160,16 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 | Before | After | Why |
 |---|---|---|
 | "Genius confirmed 260 of the old dates" (our own wording from 21 December, also wrong). | 265 accepted training dates: **244 unchanged, 21 changed**. 260 of them are still before 1900, which describes the range, not confirmations. | The old sentence mixed up two different counts. |
-| Artist fix without before/after. | Table of original credit → inferred credit, the cases the rule could not fix, and coverage: 590 of 606 flagged training rows; 5 still unresolved after the saved Genius answers. | Coverage is not proof the name is right; the notebook now says so. |
+| Artist fix without before/after. | The original text is kept. The result is printed as text, not tables: "Title rule: 590 of 606 flagged training rows corrected", four examples such as `Ricky Martin - Náufrago English Translation -> Ricky Martin`, and three titles the rule could not correct; 5 stay unresolved after the saved Genius answers. | Coverage is not proof the name is right; the notebook says so. *(updated after group review: original kept)* |
 | Several duplicate checks repeated. | One audit plus assertions that no training lyric repeats and none is shared with test. | Same result, fewer cells. |
 | No overall count. | Flow table: 134,967 raw → 284 removed → 107,746 train + 26,937 validation; all 33,742 test ids kept in order. | One place to check that the numbers add up. |
+| "The EDA highlighted two metadata issues." | Same wording, now naming the three issues in text: translation accounts (555 `Genius English Translations` records), years before 1900 (653, including the impossible year 1) and inconsistent lyric formatting (curly and straight apostrophes, special spaces, line endings, repeated lyrics). | The reader sees what EDA found before each fix, without an extra table. *(updated after group review: original kept)* |
 | Clustering experiment that proposed relabelling 21,882 songs. | Short note "not adopted"; the full experiment is in the appendix. | Clusters overlap genres; changing labels without checking them is not justified. |
 | Normalisation described only. | Three before/after examples (curly apostrophes and special spaces become plain ones) and the count of changed texts (50,614 of 134,967). | Shows that only formatting changes. |
 
 ### Screenshots: 2_preprocessing
 
-**Which findings need a change?** The opening links each EDA finding to a step and to what stays uncertain.
+**Which findings need a change?** The original wording, now describing the three EDA issues in text: translation accounts, years before 1900 and inconsistent lyric formatting.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -150,7 +179,7 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 </tr>
 </table>
 
-**Artist correction.** Original credit next to the inferred one, cases the rule cannot fix, and the coverage line.
+**Artist correction.** The original wording; the coverage and examples are printed as text lines instead of tables.
 
 <table>
 <tr><th>Before</th><th>After</th></tr>
@@ -202,6 +231,8 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 
 ## 3_sentiment_analysis
 
+**Update:** only the chart colours changed to the classifier blue, at the group's request; the analysis, its code logic and its text are as committed.
+
 **Unchanged.** It is a colleague's work, so it stays exactly as committed on 21 December (`a52037e`), including its conclusion with the measured numbers, and `tools/sentiment_analysis.py` stays as it was too.
 
 The Codex plan had proposed changes here: keeping sung bracketed lines, computing the song arc from all lines, an NRC heatmap by genre, threshold and repetition checks, and moving NMF, subjectivity and TTR to the appendix. A rerun with those changes was started and then stopped on purpose, and every one of those changes was undone. The colleague can still take them from `improvements.md` (Task 4) if they want them.
@@ -210,7 +241,9 @@ The EDA and preprocessing text that mentions sentiment was adjusted to describe 
 
 ## 4_classifier
 
-Code and outputs are unchanged. Only text changed: two typos in the introduction, and a new conclusion that reports the measured numbers (validation 0.6085 on 26,937 songs; Kaggle 0.6281) and drops the claim that the model needs "10% of the time" of a neural network, which we never measured on the same setup.
+**Update:** `max_features=1_500_000` became `max_features=None` (keep every n-gram that passes `min_df` and `max_df`). The cap was never reached (867,342 n-grams), and the rerun gave the same validation report and a byte-identical `submission.csv`.
+
+Apart from that, code and outputs are unchanged. Only text changed: two typos in the introduction, and a new conclusion that reports the measured numbers (validation 0.6085 on 26,937 songs; Kaggle 0.6281) and drops the claim that the model needs "10% of the time" of a neural network, which we never measured on the same setup.
 
 ## 5_appendix
 
