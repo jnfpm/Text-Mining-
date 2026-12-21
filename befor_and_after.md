@@ -290,6 +290,14 @@ We checked these rewrites by running the notebooks again: every text output of E
 </tr>
 </table>
 
+## Abstract and project conclusion (final round)
+
+| Before | After | Why |
+|---|---|---|
+| A 239-word abstract in a stiff, technical register (and an older 320-word version on `conclusion_correction`). | A 252-word abstract in plain academic English that follows the guidelines' order: context, question, data problems, hypothesis, method, results (0.6085 validation, 0.6281 Kaggle) and what we conclude. | The guidelines ask for 200-300 words covering exactly these points; the new text reads like a person explaining the project. |
+| A short classifier conclusion with a link to `DECISIONS.md`, which is not in the delivery. | A project conclusion in notebook 4: how our expectations changed, the data problems, what the sentiment analysis taught us, why we chose a simpler model over neural networks and the 0.6416 two-model vote, the integrity cleaning, and future work (audio, ensembles of stacks, genre specialists). | The guidelines' conclusion asks for a summary, a comparison with expectations, limitations and future work. |
+| The sentiment notebook downloaded `punkt`, `punkt_tab` and `brown`. | It also downloads `wordnet`. | NRCLex lemmatises words with WordNet, so a fresh computer without it would stop with an error. Nothing else in the notebook changed. |
+
 ## How it was verified
 
 | Check | Result |
