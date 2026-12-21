@@ -1,5 +1,7 @@
 # Group 12: lyrics, genre and emotion
 
+**Group 12:** Joana Martins, Maiara Almada, Mariana Martins, Cícero Santos
+
 The project predicts one of six recorded genres from lyrics and studies sentiment in all English-language training songs. Four executed notebooks form the main report; a fifth contains optional theory and commented experiments.
 
 ## Run the project
@@ -28,7 +30,7 @@ The recorded validation macro F1 is **0.6085** on 26,937 held-out songs; the sub
 
 The prediction pipeline embeds normalization and removal of recognized performer headers and production credits, including standalone credit lines. 
 
-The chosen hyperparameters are a dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the parameters frozen for the deadline run. Run All has no dependency on a search-session variable or parameter JSON. 
+The chosen hyperparameters are a dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the ones we use. Run All has no dependency on a search-session variable or parameter JSON. 
 
 The final classification execution completed both fits and the submission in 41.5 minutes on our machine. This is a full training notebook; runtime depends on the computer. Its final refit trains on the retained labelled songs and writes `data/final_classifier/submission.csv`. Historical complete-fold search results are included as CSV evidence; they used the preceding cleaning version and do not replace the revised validation result. The revised cleaning was evaluated with parameters fixed before viewing validation results.
 

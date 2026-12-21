@@ -99,18 +99,6 @@ def artist_from_title(title):
     parts = re.split(r'\s[-–—]\s', t, maxsplit=1)
     return parts[0].strip() if len(parts) == 2 else None
 
-def fix_translation_artists(df):
-    '''
-    Recebe um dataframe com as colunas id e title, já só com as linhas cujo
-    artista é uma conta da plataforma Genius (e.g. "Genius English Translations",
-    "Rap Genius") e devolve um novo dataframe com id e o artista real extraído
-    do título. Devolve None quando o título não segue o formato "Artista - Título".
-    '''
-    result = df[['id']].copy()
-    result['artist'] = df['title'].fillna('').map(artist_from_title)
-
-    return result
-
 
 def summarize_years(frame, ids, split, status):
     years = pd.to_numeric(
