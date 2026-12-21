@@ -4,6 +4,32 @@ Branch `Cicero`, 21 December 2026. This file is for the group: it says what chan
 
 **What did not change.** The classifier (notebook 4) has exactly the same code, settings and submission. The `id`, `lyrics` and `tag` columns of `data/clean_train.csv`, `clean_val.csv` and `clean_test.csv` are identical to before (107,746 / 26,937 / 33,742 rows), so the model sees the same data. Validation macro F1 stays **0.6085**. The Kaggle score of the submitted file is **0.6281**. These two numbers come from different song sets, so they are not compared with each other. Year handling (corrections, imputation, which years are plotted) was not changed, as agreed. The sentiment notebook was not changed either (see below).
 
+## Visual summary
+
+![Notebook sizes before and after](docs/before_after/notebook_sizes.png)
+
+What moved where:
+
+```mermaid
+flowchart LR
+    E["1_EDA<br/>featured-artist counts<br/>most-viewed artists"] --> A1["5_appendix<br/>EDA supporting descriptions"]
+    P["2_preprocessing<br/>structure clustering<br/>(21,882 proposed relabels)"] --> A2["5_appendix<br/>Structure clustering: not adopted"]
+    S["3_sentiment_analysis"] --> S2["unchanged<br/>(colleague's version)"]
+    C["4_classifier"] --> C2["same code and submission<br/>new conclusion text"]
+```
+
+How the songs flow through preprocessing (now one table at the end of notebook 2):
+
+```mermaid
+flowchart LR
+    R["train.csv<br/>134,967 labelled songs"] -->|"284 repeated or test-shared lyrics removed"| K["134,683 kept"]
+    K -->|"80%, stratified, random_state=42"| TR["clean_train.csv<br/>107,746"]
+    K -->|"20%"| VA["clean_val.csv<br/>26,937"]
+    T["test.csv<br/>33,742 songs"] -->|"all ids kept, same order"| TE["clean_test.csv<br/>33,742"]
+```
+
+Every screenshot below is taken from the real notebooks: "Before" is the version committed on 21 December before this work, "After" is the current version. Click an image to see it full size.
+
 ## Size of the notebooks
 
 | Notebook | Cells before | Cells after | Markdown characters before → after |
@@ -29,6 +55,78 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 | Ends with a list of steps. | Ends with a table "evidence → decision". | Links every preprocessing step to what EDA found. |
 | Collaboration counts and most-viewed artists. | Moved to the appendix. | Descriptive only; nothing later depends on them. |
 
+### Screenshots: 1_EDA
+
+**Project framing.** The introduction now has the abstract, the research questions and related work.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_intro_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_intro_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Genre balance.** The pie chart became a bar chart with counts and percentages.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_genres_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_genres_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Artist frequency.** The ranking now shows real titles, which explain why the translation account can be corrected.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_artists_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_artists_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Release years.** Examples show that year 1 is an error but 1846 or 1867 can be real (Dickens, Marx).
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_years_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_years_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Lyric structure.** Line length on a log scale, readable axis labels and a title with the sample size.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_structure_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_structure_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Who is behind `misc`?** A small table of the top `misc` credits and their layout replaces a long artist list.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_misc_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_misc_after.png" width="100%"></td>
+</tr>
+</table>
+
+**From EDA to preprocessing.** The closing list became an evidence → decision table.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/eda_plan_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/eda_plan_after.png" width="100%"></td>
+</tr>
+</table>
+
 ## 2_preprocessing
 
 | Before | After | Why |
@@ -39,6 +137,68 @@ The main notebooks got shorter. Detailed side analyses of notebooks 1 and 2 move
 | No overall count. | Flow table: 134,967 raw → 284 removed → 107,746 train + 26,937 validation; all 33,742 test ids kept in order. | One place to check that the numbers add up. |
 | Clustering experiment that proposed relabelling 21,882 songs. | Short note "not adopted"; the full experiment is in the appendix. | Clusters overlap genres; changing labels without checking them is not justified. |
 | Normalisation described only. | Three before/after examples (curly apostrophes and special spaces become plain ones) and the count of changed texts (50,614 of 134,967). | Shows that only formatting changes. |
+
+### Screenshots: 2_preprocessing
+
+**Which findings need a change?** The opening links each EDA finding to a step and to what stays uncertain.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_findings_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_findings_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Artist correction.** Original credit next to the inferred one, cases the rule cannot fix, and the coverage line.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_artists_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_artists_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Year review.** Unchanged and changed dates are counted separately (244 and 21); the old text called 260 dates "confirmed".
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_years_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_years_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Normalisation.** Before/after excerpts show that only apostrophes and spaces change.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_normalisation_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_normalisation_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Clustering experiment.** The full experiment moved to the appendix; a short note stays.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_clustering_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_clustering_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Export and conclusion.** A flow table checks that all counts add up before the files are used.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/prep_export_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/prep_export_after.png" width="100%"></td>
+</tr>
+</table>
 
 ## 3_sentiment_analysis
 
@@ -64,6 +224,38 @@ All active code in notebooks 1 and 2 follows the student style: no `lambda`, no 
 - `PROJECT_ROOT = next((path for path in ...), None)` became a two-folder `for` loop.
 
 We checked these rewrites by running the notebooks again: every text output of EDA (25 code cells) and preprocessing (22 code cells) is identical to before.
+
+### Screenshots: code before and after
+
+**Profanity counts (EDA).** `lambda`s and a nested generator became named functions and loops.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/code_profanity_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/code_profanity_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Finding the project folder (preprocessing).** `next(...)` over a generator became a plain loop.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/code_root_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/code_root_after.png" width="100%"></td>
+</tr>
+</table>
+
+**Normalising the lyrics (preprocessing).** The `lambda` wrapper was not needed: `normalize_lyrics` already skips missing values.
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td valign="top"><img src="docs/before_after/code_normalise_before.png" width="100%"></td>
+<td valign="top"><img src="docs/before_after/code_normalise_after.png" width="100%"></td>
+</tr>
+</table>
 
 ## How it was verified
 
