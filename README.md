@@ -24,9 +24,9 @@ Place the competition files in `data/train.csv`, `data/test.csv` and `data/sampl
 
 The complete model is defined inside notebook 4: character TF-IDF, a linear SVM and boosted trees using six SVM scores and eight lyric-layout measurements. Its only imported preprocessing utilities are shared Unicode and annotation-cleaning functions. The classifiers receive lyrics only; genre is the target and ID only associates predictions with rows. Artist, title, year and views are not classifier inputs or grouping variables.
 
-The prediction pipeline embeds normalization and removal of recognized performer headers and production credits, including standalone credit lines. Calling `fit` and `predict` applies those steps automatically. It reads entire lyrics and requires no GPU or distributed model weights.
+The prediction pipeline embeds normalization and removal of recognized performer headers and production credits, including standalone credit lines. 
 
-The chosen hyperparameters are a literal dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the parameters frozen for the deadline run. Run All has no dependency on a search-session variable or parameter JSON. Only an explicit decision to uncomment that cell starts a new search, which can take hours; the ordinary Run All uses the recorded configuration immediately.
+The chosen hyperparameters are a dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the parameters frozen for the deadline run. Run All has no dependency on a search-session variable or parameter JSON. 
 
 The final classification execution completed both fits and the submission in 41.5 minutes on our machine. This is a full training notebook; runtime depends on the computer. Its final refit trains on the retained labelled songs and writes `data/final_classifier/submission.csv`. Historical complete-fold search results are included as CSV evidence; they used the preceding cleaning version and do not replace the revised validation result. The revised cleaning was evaluated with parameters fixed before viewing validation results.
 
@@ -36,10 +36,5 @@ Sentiment analysis is a separate project objective. VADER, TextBlob and NRC are 
 
 Metadata corrections are supplied as a small recorded lookup table, so preprocessing requires no Genius API key. English tokenizer tables and WordNet are included under `resources/`; after package installation, notebook execution needs no additional downloads.
 
-## Delivery
 
-The ZIP includes notebooks with outputs, required utilities, Python requirements, language resources, concise experiment evidence and the submission CSV. It excludes song datasets, fitted genre weights, virtual environments, caches and historical classifier/search scripts.
 
-Macro F1 is the primary selection and evaluation metric. Accuracy, per-genre precision/recall/F1 and normalized confusion matrices provide context. Bootstrap intervals describe sampling variation conditional on the fitted predictions; they do not undo previous exploration or establish universal superiority.
-
-The wider Cicero branch contains additional historical work outside this delivery. Its old experiment scripts are not dependencies of the submitted notebooks.

@@ -1,6 +1,6 @@
 # Classifier evidence
 
-The actual model and its chosen hyperparameter dictionary are defined in notebook 4. No parameter JSON or trained weights are required.
+The actual model and its chosen hyperparameter dictionary are defined in notebook 4. 
 
 `overnight_comparison.csv` and `overnight_folds.csv` record the previous complete-pipeline search: three outer folds, three inner folds, 216 tree candidates and the SVM. Each vocabulary was fitted within its training fold. Those results used bracket-credit cleaning. The final revision also removes recognized standalone production-credit lines; parameters were frozen to meet the 17:00 deadline, and the final notebook reports its separate validation evaluation.
 
