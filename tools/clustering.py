@@ -22,7 +22,7 @@ def plot_cluster_elbow(curve, *, title):
     """Plot inertia against k."""
     # Plot total squared distance to cluster centres for each fitted k.
     fig, axis = plt.subplots(figsize=(8, 4))
-    axis.plot(curve["k"], curve["inertia"], "o-", color="#AD1457")
+    axis.plot(curve["k"], curve["inertia"], "o-", color="#4166C4")
     axis.set(
         title=title,
         xlabel="Number of clusters (k)",

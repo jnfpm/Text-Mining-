@@ -37,11 +37,11 @@ from sklearn.preprocessing import StandardScaler
 
 RANDOM_STATE = 42
 LANGUAGE_CONFIDENCE = 0.80
-PRIMARY_COLOR = "#AD1457"
-SECONDARY_COLOR = "#D81B60"
-LIGHT_COLOR = "#F48FB1"
+PRIMARY_COLOR = "#4166C4"
+SECONDARY_COLOR = "#597EDB"
+LIGHT_COLOR = "#9BABC7"
 WORD_CLOUD_COLORS = LinearSegmentedColormap.from_list(
-    "word_pinks", ["#4A1030", "#AD1457", "#D81B60", "#F48FB1"]
+    "word_blues", ["#1F3A7A", "#4166C4", "#597EDB", "#9BABC7"]
 )
 SENTIMENT_ORDER = ["Negative", "Neutral", "Positive"]
 WORD_ANALYZER = SentimentIntensityAnalyzer()
