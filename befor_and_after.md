@@ -298,6 +298,8 @@ We checked these rewrites by running the notebooks again: every text output of E
 | A short classifier conclusion with a link to `DECISIONS.md`, which is not in the delivery. | A project conclusion in notebook 4: how our expectations changed, the data problems, what the sentiment analysis taught us, why we chose a simpler model over neural networks and the 0.6416 two-model vote, the integrity cleaning, and future work (audio, ensembles of stacks, genre specialists). | The guidelines' conclusion asks for a summary, a comparison with expectations, limitations and future work. |
 | The sentiment notebook downloaded `punkt`, `punkt_tab` and `brown`. | It also downloads `wordnet`. | NRCLex lemmatises words with WordNet, so a fresh computer without it would stop with an error. Nothing else in the notebook changed. |
 
+**Verified (21 December, 22:43):** the delivery `group_12_updated_final.zip` (22 files, 2.6 MB) was extracted into an empty folder with only `train.csv`, `test.csv` and `sample_submission.csv` added, and each notebook was run with Run All in its own fresh kernel: EDA 37 s, preprocessing 88 s, sentiment 52 min, classifier 47 min, appendix 1 s, no errors. Preprocessing rebuilt identical clean CSVs, and the classifier reproduced the same validation report and a `submission.csv` identical to the delivered one.
+
 ## How it was verified
 
 | Check | Result |
