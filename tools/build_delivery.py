@@ -8,6 +8,7 @@ OUTPUT = ROOT / "delivery" / "Group_12.zip"
 FILES = [
     "README.md",
     "requirements.txt",
+    "data/genius_cache.csv",
     "notebooks/1_EDA.ipynb",
     "notebooks/2_preprocessing.ipynb",
     "notebooks/3_sentiment_analysis.ipynb",

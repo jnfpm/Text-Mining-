@@ -215,7 +215,6 @@ def ensure_nltk_data():
             nltk.download(resource)
 
 
-ensure_nltk_data()
 
 load_dotenv(override=True)   # override=True: re-read .env even if the variable was already loaded earlier in this kernel
 token = os.getenv('GENIUS_API_KEY')

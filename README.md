@@ -24,6 +24,8 @@ Place the competition files in `data/train.csv`, `data/test.csv` and `data/sampl
 
 The complete model is defined inside notebook 4: character TF-IDF, a linear SVM and boosted trees using six SVM scores and eight lyric-layout measurements. Its only imported preprocessing utilities are shared Unicode and annotation-cleaning functions. The classifiers receive lyrics only; genre is the target and ID only associates predictions with rows. Artist, title, year and views are not classifier inputs or grouping variables.
 
+The recorded validation macro F1 is **0.6085** on 26,937 held-out songs; the submitted predictions scored **0.6281** on the Kaggle competition test set. These are different evaluation sets.
+
 The prediction pipeline embeds normalization and removal of recognized performer headers and production credits, including standalone credit lines. 
 
 The chosen hyperparameters are a dictionary in the notebook. The preceding GridSearchCV cell is fully commented and preserves the 36 tree combinations, including the parameters frozen for the deadline run. Run All has no dependency on a search-session variable or parameter JSON. 
