@@ -1,21 +1,9 @@
-# file used to store relevant functions that we may need
-# In a notebook, install dependencies with:
-#!pip install pandas requests python-dotenv unidecode nltk
-# and then:
-# import nltk
-# nltk.download('punkt')
-# nltk.download('stopwords')
-# nltk.download('wordnet')
-
 import re
 import os
 import time
-import nltk
 import pandas as pd
 import requests
 from dotenv import load_dotenv
-from unidecode import unidecode
-from nltk.tokenize.treebank import TreebankWordDetokenizer
 
 def get_song_info(song_id):
     '''
@@ -27,17 +15,17 @@ def get_song_info(song_id):
     if not token:
         raise RuntimeError('GENIUS_API_KEY is not configured in the environment or .env file.')
 
-    r = requests.get(f'https://api.genius.com/songs/{song_id}', #site do genius para fazer calls a API
-                     headers={'Authorization': f'Bearer {token}'}, timeout=20) #usa a API key no .env para ser auturizado a fazer a call
+    r = requests.get(f'https://api.genius.com/songs/{song_id}',
+                     headers={'Authorization': f'Bearer {token}'}, timeout=20)
     
-    r.raise_for_status() # verefica se pedido correu bem
+    r.raise_for_status()
     
-    s = r.json()['response']['song'] # transforma a resposta que vem em json em um dict, vai para a informação util do pedido
+    s = r.json()['response']['song']
     
-    # nas traduções o primary_artist é o tradutor; o artista original vem em 'translation_of'
+
     artist = s['primary_artist']['name']
     
-    # devolve um dicionario com a id,titulo, artista e year tirado do json
+
     for rel in s['song_relationships']:
         if rel['relationship_type'] == 'translation_of' and rel['songs']:
             artist = rel['songs'][0]['primary_artist']['name']
@@ -49,7 +37,6 @@ def get_song_info(song_id):
         'release_date': s.get('release_date'),
     }
     
-# Saved Genius answers, so the notebook also runs without an API key
 GENIUS_CACHE_FILE = os.path.join(os.path.dirname(__file__), '..', 'data', 'genius_cache.csv')
 GENIUS_COLUMNS = ['id', 'title', 'artist', 'release_date']
 
@@ -69,46 +56,44 @@ def save_genius_cache(songs):
     cache.reindex(columns=GENIUS_COLUMNS[1:]).to_csv(GENIUS_CACHE_FILE, index_label='id')
 
 
-def get_info_batch(ids : pd.DataFrame or list[int],title = False,artist = False,release_date = False) :
-    '''
-    Recebe uma lista ou dataframe de song_id e transforma em um dataframe com os argumentos que queremos saídos do Genius.
-    Com GENIUS_API_KEY: chama a API ao vivo e guarda as respostas em data/genius_cache.csv.
-    Sem GENIUS_API_KEY: lê as respostas guardadas nesse ficheiro.
-    '''
+def get_info_batch(ids, title=False, artist=False, release_date=False):
+    '''Read cached details and fetch missing records only with a configured key.'''
     load_dotenv(os.path.join(os.path.dirname(__file__), '..', '.env'))
+    if isinstance(ids, pd.DataFrame):
+        ids = ids['id']
     ids = list(ids)
-
+    songs = read_genius_cache()
     if os.getenv('GENIUS_API_KEY'):
         rows = []
-        for song_id in ids:
+        for song_id in pd.Index(ids).unique():
+            if song_id in songs.index:
+                continue
             try:
                 rows.append(get_song_info(song_id))
-            except requests.RequestException:   # 404 (música apagada), timeout, erro na rede
-                rows.append({'id': song_id})    # fica só o id, o resto NaN
+            except requests.RequestException:
+                print(f"Could not retrieve song {song_id}.")
             time.sleep(0.25)
-        # recebe todos os id e transforma-os em um dataframe
-        songs = pd.DataFrame(rows, columns=GENIUS_COLUMNS).set_index('id')
-        save_genius_cache(songs)
-    else:
-        if not os.path.isfile(GENIUS_CACHE_FILE):
-            raise RuntimeError('No GENIUS_API_KEY and no saved answers in data/genius_cache.csv.')
-        songs = read_genius_cache()
-        missing = [song_id for song_id in ids if song_id not in songs.index]
-        if missing:
-            print(f'No GENIUS_API_KEY: {len(missing)} ids are not in data/genius_cache.csv and stay unchanged.')
-        print(f'No GENIUS_API_KEY: using the saved Genius answers for {len(ids) - len(missing)} songs.')
-        songs = songs.reindex(ids)
+        if rows:
+            save_genius_cache(pd.DataFrame(rows).set_index('id'))
+            songs = read_genius_cache()
 
-    wanted = [name for name, keep in [('title', title), ('artist', artist), ('release_date', release_date)] if keep]
-    return songs.reindex(columns=wanted)
+    wanted = []
+    if title:
+        wanted.append('title')
+    if artist:
+        wanted.append('artist')
+    if release_date:
+        wanted.append('release_date')
+    return songs.reindex(index=ids, columns=wanted)
+
 
 def artist_from_title(title):
-    # Strip common translation suffixes before trying to extract the artist
+
     t = re.sub(
         r'\s*(english\s+)?translations?\s*$'
-        r'|\s*traduc\w*\s*$'           # Spanish/Portuguese: traducción, tradução
-        r'|\s*traduction\s*$'          # French
-        r'|\s*\(.*?translat\w*\)\s*$', # e.g. "(Official English Translation)"
+        r'|\s*traduc\w*\s*$'
+        r'|\s*traduction\s*$'
+        r'|\s*\(.*?translat\w*\)\s*$',
         '', title, flags=re.I
     )
     parts = re.split(r'\s[-–—]\s', t, maxsplit=1)
@@ -244,28 +229,3 @@ def checking_duplicates(
         },
         'shared_rows': shared_rows,
     }
-
-
-
-def padding_lyrics(tokenized_lyrics_list, max_len=None, padding_token="0"):
-    """
-    Applies padding to a list of tokenized lyrics so they all have the same length.
-    """
-    # 1. If no len is provided, automatically find the length of the longest song
-    if max_len is None:
-        max_len = max(len(lyrics) for lyrics in tokenized_lyrics_list)
-    
-    padded_dataset = []
-    
-    for lyrics in tokenized_lyrics_list:
-        if len(lyrics) < max_len:
-            # If the song is shorter, append the padding_token at the END (Post-padding)
-            num_padding_needed = max_len - len(lyrics)
-            padded_lyrics = lyrics + [padding_token] * num_padding_needed
-        else:
-            # If the song is longer than max_len, truncate it
-            padded_lyrics = lyrics[:max_len]
-            
-        padded_dataset.append(padded_lyrics)
-        
-    return padded_dataset
