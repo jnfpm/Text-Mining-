@@ -1,6 +1,6 @@
 # Group 12: lyrics, genre and emotion
 
-The project predicts one of six recorded genres from lyrics and studies sentiment in a reproducible English-language sample. Four executed notebooks form the main report; a fifth contains optional theory and commented experiments.
+The project predicts one of six recorded genres from lyrics and studies sentiment in all English-language training songs. Four executed notebooks form the main report; a fifth contains optional theory and commented experiments.
 
 ## Run the project
 
@@ -34,9 +34,6 @@ The final classification execution completed both fits and the submission in 41.
 
 ## Sentiment and metadata
 
-Sentiment analysis is a separate project objective. VADER, TextBlob and NRC are exploratory lexical signals, not human sentiment ground truth. The analysis scores all 107,436 training songs that pass the English-language filter. The song arc preserves original line positions; the sensitivity analysis compares repeated and deduplicated lines. Primary temporal summaries exclude imputed years.
+Sentiment analysis is a separate project objective. VADER, TextBlob and NRC are exploratory lexical signals, not human sentiment ground truth. The analysis scores all 107,436 training songs that pass the English-language filter. Song scores and the song arc use each song's distinct lines; a sensitivity check compares them with scores that keep repeated lines. Temporal summaries use the corrected and imputed release years, and uneven coverage across decades limits how far they can be read.
 
-Metadata corrections use the saved Genius answers in `data/genius_cache.csv`, so preprocessing requires no Genius API key. English tokenizer tables and WordNet are included under `resources/`. The sentiment notebook downloads the small NLTK `punkt` and `brown` resources on its first run if they are missing.
-
-
-
+Metadata corrections use the saved Genius answers in `data/genius_cache.csv`, so preprocessing requires no Genius API key. The sentiment notebook downloads the NLTK `punkt`, `punkt_tab`, `brown` and `wordnet` resources on its first run if they are missing, so that run needs an internet connection.
