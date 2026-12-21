@@ -107,3 +107,14 @@ says what was decided, why, and where the evidence lives. Numbers are macro F1 u
 | # | Decision | Evidence |
 |---|---|---|
 | 8.1 | The delivered `data/final_classifier/submission.csv` (notebook 4, identical to the file in `Group_12.zip` and on all branches) was submitted to Kaggle: **0.6281**. | Consistent with the validation macro F1 of 0.6085-0.6090 (Kaggle has run about 0.013-0.02 above our held-out scores). 0.005 below the earlier 8-layout version (0.6332), which used raw lyrics without the integrity cleaning, the duplicate removal and the search-chosen trees; the share of each change is not measured. The integrity cleaning (performer names and production credits removed) is kept on purpose. |
+
+## 9. Notebook improvements (21 December)
+
+| Decision | Reason | Affected sections and verification |
+|---|---|---|
+| Preserve the full earlier plan and apply the later amendments. | Recovered the previous public conversation; do not reconstruct or omit approved scope. | `improvements.md`; baseline in `reports/notebook_improvements/baseline.json`. |
+| Keep all year handling, splits, labels and classifier computation fixed. | Explicit amendment; metadata uncertainty is disclosed without filtering. | Compare ordered classifier inputs after preprocessing; compare temporal function source. |
+| Reuse selective bracket cleaning for sentiment and compute the arc from all lines. | Sung brackets and chorus positions carry meaning. | `tools/sentiment_analysis.py`; targeted regression checks and full recomputation pending. |
+| Move optional clustering and secondary sentiment experiments to the appendix with historical outputs. | Focus the main narrative without losing evidence. | Notebook sources and historical labels; no experimental relabelling in exports. |
+| Remove active-path NLTK downloads and deliver the Genius cache. | Normal execution should use supplied resources. | Extracted package execution without API key or checkpoints pending. |
+| 8.2 | Keep the full character vocabulary (every 2-5-gram in at least 5 songs and at most 90% of them; 867,342 on the training songs). The `max_features=1_500_000` cap is never reached. | Vocabulary size test (`genre_search/vocabulary_size_test.py`, `data/final_classifier/vocabulary_size.csv`), SVM alone, train → validation: 25,000 n-grams 0.5695, 100,000 0.5781, 300,000 0.5813, 600,000 0.5826, all 0.5833. Smaller vocabularies are never better and not faster (75 s for all vs 164 s for 25,000). One split, SVM only. |

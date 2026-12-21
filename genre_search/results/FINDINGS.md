@@ -262,3 +262,21 @@ Notebook `notebooks/benchmark_tests.ipynb` (built by `results/build_benchmark_no
 | D. Near-duplicate lyrics | 640 songs share a fingerprint; 0.5865 ordinary folds vs 0.5856 grouped |
 | E. Logistic regression, C = 3/10/30 | 0.578 / 0.577 / 0.570 (31-44 min each) vs SVM 0.583 |
 | F. Out-of-fold scores | no folds 0.589; 3 folds 0.611; 5 folds 0.607 (-0.003 [-0.007, +0.000] vs 3 folds) |
+
+## 14. Vocabulary size (21 Dec)
+
+Script `genre_search/vocabulary_size_test.py`, results `data/final_classifier/vocabulary_size.csv`, log
+`logs/log_vocabulary_size.txt`. Same cleaning, character 2-5 TF-IDF (sublinear, min_df 5, max_df 0.9) and
+LinearSVC (C = 0.1, balanced) as notebook 4; train on `clean_train`, score on `clean_val`; only the number of
+most frequent n-grams kept changes.
+
+| max_features | n-grams per song | SVM macro F1 | vs all | seconds |
+|---|---|---|---|---|
+| 25,000 | 1,892 | 0.5695 | -0.0138 | 164 |
+| 100,000 | 2,330 | 0.5781 | -0.0052 | 195 |
+| 300,000 | 2,495 | 0.5813 | -0.0020 | 70 |
+| 600,000 | 2,544 | 0.5826 | -0.0007 | 78 |
+| all (867,342) | 2,561 | **0.5833** | - | 75 |
+
+The 1.5 million cap is never reached: `min_df` and `max_df` decide the vocabulary. Keeping all of it is best and
+not slower; returns diminish above about 300,000 n-grams.
