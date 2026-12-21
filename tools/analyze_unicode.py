@@ -1,5 +1,3 @@
-# Analyze unicode - checks the characters used in train.csv (diagnostic only)
-
 """Reproduce the train.csv Unicode investigation without modifying the dataset.
 
 Run from the project root: python -m tools.analyze_unicode --input data/train.csv --output reports
