@@ -101,3 +101,9 @@ says what was decided, why, and where the evidence lives. Numbers are macro F1 u
 | 7.7 | Update `Cicero`, `cicero_last_model` and `main` by adding and replacing files only; nothing historical is deleted. Each branch keeps its own folder spelling (`notebooks/` or `Notebooks/`). | The user's instruction. |
 | 7.8 | Record every decision in this file (`DECISIONS.md`). | The user's request. |
 | 7.9 | Check every markdown cell of notebooks 1-3 against their outputs and code (one independent reviewer per notebook) and fix the mismatches: 3 in EDA, 8 in preprocessing, 5 in sentiment. Only markdown changed; code and outputs are untouched. | The user asked whether the markdown matches. Examples: the preprocessing notebook pointed to `classification_model.ipynb` and said the classifier keeps an artist's songs on one side of the split (it does not use the artist at all); "Genius confirmed most old dates" was about two fifths; the NRC annex described the emotion shares wrongly; the sentiment conclusion said "most" of the tool disagreement comes from the neutral label, which the outputs do not show. |
+
+## 8. Kaggle score of the delivered model (21 December)
+
+| # | Decision | Evidence |
+|---|---|---|
+| 8.1 | The delivered `data/final_classifier/submission.csv` (notebook 4, identical to the file in `Group_12.zip` and on all branches) was submitted to Kaggle: **0.6281**. | Consistent with the validation macro F1 of 0.6085-0.6090 (Kaggle has run about 0.013-0.02 above our held-out scores). 0.005 below the earlier 8-layout version (0.6332), which used raw lyrics without the integrity cleaning, the duplicate removal and the search-chosen trees; the share of each change is not measured. The integrity cleaning (performer names and production credits removed) is kept on purpose. |
