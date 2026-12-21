@@ -1,6 +1,6 @@
 # Notebook improvements: before and after
 
-Branch `Cicero`, 21 December 2026. This file is for the group: it says what changed in each notebook, why, and how we checked it. The full plan is in `improvements.md` and every decision is logged in `DECISIONS.md` (section 9).
+Branch `Cicero`, 21 December 2026. This file is for the group: it says what changed in each notebook, why, and how we checked it. The full plan is in `improvements.md` and every decision is logged in `DECISIONS.md` (section 9, on the `Cicero` branch).
 
 **What did not change.** The classifier (notebook 4) gives exactly the same results and submission (one setting, `max_features`, was changed with no effect; see below). The `id`, `lyrics` and `tag` columns of `data/clean_train.csv`, `clean_val.csv` and `clean_test.csv` are identical to before (107,746 / 26,937 / 33,742 rows), so the model sees the same data. Validation macro F1 stays **0.6085**. The Kaggle score of the submitted file is **0.6281**. These two numbers come from different song sets, so they are not compared with each other. Year handling (corrections, imputation, which years are plotted) was not changed, as agreed. The sentiment notebook keeps its analysis and text; only its chart colours changed (see below).
 
