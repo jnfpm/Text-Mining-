@@ -38,4 +38,4 @@ The final classification execution completed both fits and the submission in 41.
 
 Sentiment analysis is a separate project objective. VADER, TextBlob and NRC are exploratory lexical signals, not human sentiment ground truth. The analysis scores all 107,436 training songs that pass the English-language filter. Song scores and the song arc use each song's distinct lines; a sensitivity check compares them with scores that keep repeated lines. Temporal summaries use the corrected and imputed release years, and uneven coverage across decades limits how far they can be read.
 
-Metadata corrections use the saved Genius answers in `data/genius_cache.csv`, so preprocessing requires no Genius API key. The sentiment notebook downloads the NLTK `punkt`, `punkt_tab`, `brown` and `wordnet` resources on its first run if they are missing, so that run needs an internet connection.
+Metadata corrections use the saved Genius answers in `data/genius_cache.csv`, so preprocessing requires no Genius API key. The sentiment notebook reads the NLTK `punkt_tab` and `wordnet` files from `resources/nltk_data`, so it runs without an internet connection.
