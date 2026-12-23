@@ -1,7 +1,6 @@
 
 
 import re
-import unicodedata
 
 
 _SECTION_NAME = (
@@ -23,8 +22,6 @@ _PRODUCTION = re.compile(
 )
 _UNKNOWN = re.compile(r"(?:[?*.…]+|inaudible|unintelligible|unknown)", re.IGNORECASE)
 _BRACKETS = re.compile(r"\[([^\[\]]*)\]")
-_JOINERS = "\u200c\u200d"
-_APOSTROPHES = "'’"
 _LINE_ENDINGS = "\r\n\v\f\x85\u2028\u2029"
 
 
@@ -109,119 +106,3 @@ def clean_unbracketed_headers(
             output.append(section.group("payload") + ending)
     result = "".join(output)
     return "" if result != text and not result.strip() else result
-
-
-def deduplicate_lines(text):
-    _require_text(text)
-    output, seen = [], set()
-    for line in text.splitlines(keepends=True):
-        key = " ".join(unicodedata.normalize("NFC", line).split()).casefold()
-        if key and key in seen:
-            continue
-        if key:
-            seen.add(key)
-        output.append(line)
-    return "".join(output)
-
-
-def _word_character(char):
-    return char.isalnum() or unicodedata.category(char).startswith("M")
-
-
-def _internal_connector(text, position):
-    return (
-        0 < position < len(text) - 1
-        and _word_character(text[position - 1])
-        and _word_character(text[position + 1])
-    )
-
-
-def tokenize_text(text):
-    _require_text(text)
-    tokens, current = [], []
-    for position, char in enumerate(text):
-        if (_word_character(char) and (char.isalnum() or current)) or (
-            char in _APOSTROPHES + _JOINERS and _internal_connector(text, position)
-        ):
-            current.append(char)
-        elif current:
-            tokens.append("".join(current))
-            current = []
-    if current:
-        tokens.append("".join(current))
-    return tokens
-
-
-def remove_punctuation(text):
-    _require_text(text)
-    output = []
-    for position, char in enumerate(text):
-        if char in _APOSTROPHES + _JOINERS:
-            output.append(char if _internal_connector(text, position) else " ")
-        elif unicodedata.category(char).startswith(("P", "S")):
-            output.append(" ")
-        elif unicodedata.category(char).startswith("M") and (
-            not output or not (_word_character(output[-1]) or output[-1] in _JOINERS)
-        ):
-            output.append(" ")
-        else:
-            output.append(char)
-    result = re.sub(r"[ \t]+", " ", "".join(output))
-    result = re.sub(r" *([\r\n]) *", r"\1", result)
-    return result.strip(" ")
-
-
-
-
-
-_SNIPPET_NOTICE = re.compile(
-    r"^[\s\[\(\*]*lyrics\s+from\b[^\n]{0,40}?\bsnippets?\b[^\n]{0,40}$",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-
-def remove_snippet_notice(text):
-    """Removes the "Lyrics from Snippet" notice lines and keeps the rest of the song.
-
-    text: the lyrics of one song
-    returns the lyrics without the notice
-    """
-    _require_text(text)
-    cleaned = _SNIPPET_NOTICE.sub("", text)
-    if cleaned == text:
-        return text
-    return cleaned.strip()
-
-
-def transcription_flags(text):
-    """Measures how complete the transcription of one song is.
-
-    text: the original lyrics (before the [?] markers are removed)
-    returns a dict with is_snippet (1 or 0) and unknown_markers (how many [?] spans)
-    """
-    _require_text(text)
-    is_snippet = 0
-    if _SNIPPET_NOTICE.search(text):
-        is_snippet = 1
-
-
-    unknown_markers = 0
-    for match in _BRACKETS.finditer(text):
-        content = match.group(1).strip()
-        if content and _UNKNOWN.fullmatch(content):
-            unknown_markers = unknown_markers + 1
-    return {"is_snippet": is_snippet, "unknown_markers": unknown_markers}
-
-
-
-_STRETCHED_LETTERS = re.compile(r"([^\W\d_])\1{2,}")
-
-
-def shorten_elongations(text):
-    """Writes stretched words with two letters: "ooooooh" -> "ooh", "yeaaah" -> "yeaah".
-
-    Stretched words use many RoBERTa tokens and many different TF-IDF words for the
-    same sound. Digits are not touched ("1000" stays "1000").
-    """
-    _require_text(text)
-    return _STRETCHED_LETTERS.sub(r"\1\1", text)

@@ -1,6 +1,6 @@
 # Group 12: lyrics, genre and emotion
 
-**Group 12:** Joana Martins, Maiara Almada, Mariana Martins, Cícero Santos
+**Group 12:** Joana Martins (20241676), Maiara Almada (20241723), Mariana Martins (20241791), Cícero Santos (20221995)
 
 The project predicts one of six recorded genres from lyrics and studies sentiment in all English-language training songs. Four executed notebooks form the main report; a fifth contains optional theory and commented experiments.
 

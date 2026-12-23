@@ -41,3 +41,12 @@ reports/final_delivery_main/
 delivery/
 data/final_classifier/overnight_before_duplicate_filter/
 data/final_classifier/overnight.log
+
+# Competition data and files the notebooks rebuild (not part of the delivery)
+data/train.csv
+data/test.csv
+data/sample_submission.csv
+data/clean_*.csv
+data/normalized_x_*.csv
+data/final_classifier/validation_*.csv
+data/final_classifier/evaluation.json
