@@ -1,0 +1,62 @@
+{
+  "started": "2026-12-14T01:06:09.216876",
+  "hours": 24.0,
+  "device": "cuda",
+  "data_dir": "C:\\Users\\CíceroSantos\\text_mining_project\\Text-Mining-\\data",
+  "models": [
+    "tfidf",
+    "textcnn",
+    "han",
+    "roberta",
+    "deberta",
+    "xlmr",
+    "modernbert"
+  ],
+  "counts": {
+    "holdout": {
+      "country": 346,
+      "misc": 564,
+      "pop": 5575,
+      "rap": 3859,
+      "rb": 620,
+      "rock": 2533
+    },
+    "train": {
+      "country": 2773,
+      "misc": 4512,
+      "pop": 44593,
+      "rap": 30867,
+      "rb": 4962,
+      "rock": 20266
+    },
+    "validation": {
+      "country": 347,
+      "misc": 564,
+      "pop": 5574,
+      "rap": 3858,
+      "rb": 621,
+      "rock": 2533
+    }
+  },
+  "training_counts": {
+    "pop": 44588,
+    "rap": 30855,
+    "rock": 20264,
+    "rb": 4960,
+    "misc": 4512,
+    "country": 2768
+  },
+  "screen_counts": {
+    "pop": 2786,
+    "rap": 1930,
+    "rock": 1267,
+    "rb": 310,
+    "misc": 282,
+    "country": 173
+  },
+  "group_artists": true,
+  "quick": false,
+  "seed": 39,
+  "primary_metric": "f1_macro",
+  "method": "Optuna TPE"
+}

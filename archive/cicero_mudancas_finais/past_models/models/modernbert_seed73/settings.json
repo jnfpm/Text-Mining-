@@ -1,0 +1,21 @@
+{
+  "model": "modernbert",
+  "cleaning": {
+    "n_jobs": 1,
+    "section_roles": true,
+    "lowercase": false
+  },
+  "seed": 73,
+  "objective": "weighted",
+  "checkpoint": "answerdotai/ModernBERT-base",
+  "lr": 1.3489489799179314e-05,
+  "epochs": 2,
+  "dropout": 0.2,
+  "token_pool": "cls",
+  "reading": "overlap",
+  "length": 256,
+  "pieces": 4,
+  "batch": 4,
+  "stage": "repeat",
+  "optuna_trial": 3
+}

@@ -1,8 +1,4 @@
-"""Unicode-safe lyric normalization and reproducible character diagnostics.
-
-UTF-8 is the file encoding. ISO-8859-14 (Latin-8) compatibility is only a
-diagnostic, never a language detector or a reason to discard a song.
-"""
+"""Unicode-safe lyric normalization."""
 
 from collections import Counter
 from functools import lru_cache
@@ -10,9 +6,7 @@ import re
 import unicodedata as ud
 
 
-LATIN8_CHARACTERS = frozenset(bytes(range(256)).decode("iso8859_14"))
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
-_MOJIBAKE = re.compile(r"â[€\x80-\x9f]|Ã[\x80-\xbf]|Â[\x80-\xbf]|ï»¿|ï¿½|ðŸ")
 _PUNCTUATION = str.maketrans({
     "‘": "'", "’": "'", "‚": "'", "‛": "'",
     "“": '"', "”": '"', "„": '"', "‟": '"',
@@ -116,79 +110,3 @@ def normalize_lyrics(text, *, repair_mixed_script=False, preserve_lines=True):
     text = re.sub(r" +", " ", text)
     text = re.sub(r" *\n *", "\n", text)
     return ud.normalize("NFC", text.strip())
-
-
-def audit_lyrics(lyrics):
-    """Return (per-row diagnostics, non-ASCII character inventory) for a Series.
-
-    Character row counts count a character once per song. Diagnostic flags
-    overlap. Script ratios use Unicode letter names/categories as a heuristic,
-    not the complete Unicode Script property, and do not detect English.
-    No input is modified. Output keeps the input index, including duplicate labels.
-    """
-    import pandas as pd
-
-    records, occurrences, row_counts = [], Counter(), Counter()
-    for text in lyrics:
-        if not isinstance(text, str):
-            if not (pd.api.types.is_scalar(text) and pd.isna(text)):
-                raise TypeError("lyrics must contain strings or missing scalars")
-            records.append({"is_text": False})
-            continue
-        counts = Counter(text)
-        non_ascii = {c: n for c, n in counts.items() if ord(c) > 127}
-        occurrences.update(non_ascii)
-        row_counts.update(non_ascii.keys())
-        letters = Counter()
-        for c, n in counts.items():
-            if c.isalpha():
-                letters[character_kind(c)] += n
-        non_latin = letters["cyrillic_letter"] + letters["other_script_letter"]
-        total_letters = sum(letters.values())
-        mixed_words = sum(
-            any(character_kind(c) == "latin_letter" for c in word)
-            and any(character_kind(c) in ("cyrillic_letter", "other_script_letter") for c in word)
-            for word in _WORD.findall(text) if not word.isascii()
-        )
-        records.append({
-            "is_text": True,
-            "latin8_compatible": all(c in LATIN8_CHARACTERS for c in counts),
-            "has_non_ascii": bool(non_ascii),
-            "has_unicode_punctuation": any(character_kind(c) == "punctuation" for c in non_ascii),
-            "has_unicode_whitespace": any(c.isspace() for c in non_ascii),
-            "has_format_controls": any(ud.category(c) == "Cf" for c in counts),
-            "has_c1_controls": any("\x80" <= c <= "\x9f" for c in counts),
-            "has_unexpected_controls": any(ud.category(c) == "Cc" and c not in "\n\r\t" for c in counts),
-            "has_replacement": "\ufffd" in counts,
-            "has_object_placeholder": "\ufffc" in counts,
-            "mojibake_suspected": bool(_MOJIBAKE.search(text)),
-            "has_non_latin_letters": bool(non_latin),
-            "has_other_script_letters": bool(letters["other_script_letter"]),
-            "has_cyrillic_letters": bool(letters["cyrillic_letter"]),
-            "mixed_script_words": mixed_words,
-            "latin_letters": letters["latin_letter"],
-            "non_latin_letters": non_latin,
-            "letter_count": total_letters,
-            "non_latin_letter_ratio": non_latin / total_letters if total_letters else 0.0,
-        })
-    row_columns = ["is_text", "latin8_compatible", "has_non_ascii",
-                   "has_unicode_punctuation", "has_unicode_whitespace",
-                   "has_format_controls", "has_c1_controls", "has_unexpected_controls", "has_replacement",
-                   "has_object_placeholder", "mojibake_suspected", "has_non_latin_letters",
-                   "has_other_script_letters", "has_cyrillic_letters", "mixed_script_words",
-                   "latin_letters", "non_latin_letters", "letter_count", "non_latin_letter_ratio"]
-    rows = pd.DataFrame(records, index=lyrics.index, columns=row_columns)
-    for col in row_columns:
-        if col == "is_text" or col == "latin8_compatible" or col.startswith("has_") or col == "mojibake_suspected":
-            rows[col] = rows[col].astype("boolean")
-    character_columns = ["character", "escaped", "codepoint", "name", "category",
-                         "kind", "latin8_compatible", "occurrences", "rows"]
-    characters = pd.DataFrame([
-        {"character": c, "escaped": ascii(c), "codepoint": f"U+{ord(c):04X}",
-         "name": ud.name(c, "UNNAMED"), "category": ud.category(c),
-         "kind": character_kind(c), "latin8_compatible": c in LATIN8_CHARACTERS,
-         "occurrences": n, "rows": row_counts[c]}
-        for c, n in occurrences.items()
-    ], columns=character_columns)
-    characters = characters.sort_values(["rows", "codepoint"], ascending=[False, True]).reset_index(drop=True)
-    return rows, characters
